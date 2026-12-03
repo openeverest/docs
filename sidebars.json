@@ -549,6 +549,11 @@
         },
         {
           "type": "doc",
+          "id": "release-notes/OpenEverest-1.18.0-2026-12-03",
+          "label": "OpenEverest-1.18.0-(2026-12-03)"
+        },
+        {
+          "type": "doc",
           "id": "release-notes/OpenEverest-1.17.1-2026-11-13",
           "label": "OpenEverest-1.17.1-(2026-11-13)"
         },
