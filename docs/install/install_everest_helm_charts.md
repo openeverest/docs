@@ -184,7 +184,10 @@ You can pass values with `--set` or with a values file (`-f values.yaml`). The m
 | `server.apiRequestsRateLimit` | `100` | API requests allowed per second. See [API rate limiting](../use/API_rate_limit.md). |
 | `ingress.*` | disabled | Ingress for the UI and API. |
 | `plugins.hub.enabled` | `true` | Install the [Plugin Hub](../extend/hub.md). |
-| `telemetry` | `true` | Send anonymous usage data. See [Telemetry](../reference/telemetry.md). |
+| `telemetry.enabled` | `true` | Send anonymous usage data. See [Telemetry](../reference/telemetry.md). |
+| `telemetry.url` | empty | Override the destination to which the server sends telemetry. |
+| `telemetry.interval` | `24h` | Reporting interval. The minimum is `1h`. |
+| `telemetry.dryRun` | `false` | Write the report to the server log instead of sending it. |
 
 `server.initialAdminPassword`, `server.oidc` and `server.rbac` are applied at installation only. To change these settings later, follow the linked pages.
 

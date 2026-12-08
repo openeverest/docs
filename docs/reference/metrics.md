@@ -54,8 +54,9 @@ Instances, namespaces and providers are named by the `openeverest_instance`, `op
 
 | Metric | Labels | Description |
 | --- | --- | --- |
-| `openeverest_extension_info` | `type`, `name`, `version` | An extension installed from a catalog (`InstalledExtension`). |
+| `openeverest_extension_info` | `type`, `name`, `version` | An extension installed through an `InstalledExtension` resource, such as with `everestctl plugin install`. |
 | `openeverest_extension_phase` | `type`, `name`, `phase` | Its phase: `Pending`, `Installed`, `Upgrading`, `Failed` or `Uninstalling`. |
+| `openeverest_plugin_info` | `name`, `version` | A plugin, however it was installed. |
 | `openeverest_provider_info` | `openeverest_provider`, `contract_version` | A provider, however it was installed. |
 | `openeverest_provider_condition` | `openeverest_provider`, `condition`, `status` | Each condition of a provider. |
 
@@ -66,6 +67,7 @@ Instances, namespaces and providers are named by the `openeverest_instance`, `op
 | `openeverest_class_info` | `kind`, `name`, `controller` | A `MonitoringClass`, `BackupClass` or `BackupStorageClass`. `controller` is the monitoring class's controller, or the provider that runs a provider-managed backup class. |
 | `openeverest_class_accepted` | `kind`, `name`, `status` | Whether a class is accepted. |
 | `openeverest_backup_storage_info` | `openeverest_namespace`, `name`, `class` | A backup storage. |
+| `openeverest_backup_storage_accepted` | `openeverest_namespace`, `name`, `status` | Whether a backup storage is accepted. |
 | `openeverest_monitoring_destination_info` | `openeverest_namespace`, `name`, `class` | A monitoring destination. |
 | `openeverest_monitoring_destination_ready` | `openeverest_namespace`, `name`, `status` | Whether a monitoring destination is ready. |
 
@@ -80,7 +82,7 @@ Instances, namespaces and providers are named by the `openeverest_instance`, `op
 | `openeverest_instance_resource_requests` | `openeverest_namespace`, `openeverest_instance`, `component`, `resource` | CPU (cores), memory (bytes) and storage (bytes) a component requests, times its replicas. |
 | `openeverest_instance_resource_limits` | `openeverest_namespace`, `openeverest_instance`, `component`, `resource` | CPU (cores) and memory (bytes) limits of a component, times its replicas. |
 | `openeverest_instance_pitr_available` | `openeverest_namespace`, `openeverest_instance`, `storage` | Whether the point-in-time recovery window on a backup storage is available. Only for storages with PITR enabled. |
-| `openeverest_instance_last_successful_backup_timestamp_seconds` | `openeverest_namespace`, `openeverest_instance`, `storage` | When the latest successful backup to a backup storage completed. |
+| `openeverest_instance_last_successful_backup_timestamp_seconds` | `openeverest_namespace`, `openeverest_instance`, `storage` | When the latest successful backup to a backup storage completed. The value is `0` when a backup schedule is enabled but no successful backup has run yet. |
 
 Resources come from the instance spec, so they are a lower bound: components the provider adds by default, sidecars and exporters aren't counted, and neither are resources a spec doesn't set.
 
@@ -110,6 +112,8 @@ Instances without a successful backup in the last 25 hours:
 ```promql
 time() - openeverest_instance_last_successful_backup_timestamp_seconds > 25 * 3600
 ```
+
+This alert also fires for an instance with an enabled backup schedule that has not completed its first successful backup yet.
 
 CPU requested per namespace:
 
