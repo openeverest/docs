@@ -2,38 +2,88 @@
 
 OpenEverest sends anonymous usage data to help the project understand how it is used and decide what to build next. Participation is optional, and you can turn it off at any time. Read the Linux Foundation [privacy policy](https://lfprojects.org/policies/privacy-policy/) to learn more.
 
+The OpenEverest server sends the report to `https://telemetry.openeverest.tech/v2/heartbeat`, an OpenEverest endpoint hosted through Scarf. The first report is sent five minutes after the server starts, and subsequent reports are sent once every 24 hours by default. Telemetry does not block OpenEverest if the collector is unavailable.
+
 ## What is collected
 
-Periodically, the OpenEverest server sends a report with:
+Each report is a JSON object whose values are strings:
 
-- a random identifier of the installation;
-- the OpenEverest version;
-- the number of database deployments per technology.
+| Key | Value |
+| --- | --- |
+| `event`, `schema_version` | `heartbeat` and the telemetry report schema version. |
+| `instance_id` | The UID of the namespace in which OpenEverest is installed. |
+| `build_channel`, `openeverest_version`, `contract_version` | The build channel, OpenEverest version and provider contract version. |
+| `clusters_total`, `clusters_stale` | The clusters the installation manages and the number excluded because their inventory is older than 48 hours. |
+| `providers_distinct`, `providers`, `provider_installations` | The official providers and the number of provider installations. |
+| `provider.<name>.instances` | The number of instances managed by a provider. |
+| `plugins_total`, `plugin.<name>` | The total number of plugin installations and the official plugins installed. |
+| `instances_total`, `instances_ready`, `instances_stalled`, `namespaces_with_instances` | How many instances there are and in what state. |
+| `cpu_requested_cores`, `memory_requested_bytes`, `storage_requested_bytes` | The resources the instance specifications request. |
+| `backups_succeeded`, `backups_failed`, `restores_total`, `instances_with_backup_storage`, `instances_with_pitr` | Backup and restore usage. |
+| `monitoring_classes`, `monitoring_destinations`, `monitoring_bindings`, `backup_classes`, `backup_storage_classes`, `backup_storages` | Monitoring and backup integrations in use. |
+| `monitoring_class.<name>`, `backup_storage_class.<name>` | The monitoring and backup storage classes installed. |
 
-No names, addresses, credentials, configuration or data are collected, and the reports can't be traced back to a person or organization.
+Provider, plugin and class names are included only when they are part of the official OpenEverest catalog. Other providers and classes are reported as `custom`; other plugins are included only in `plugins_total`.
+
+The report does not contain namespace, instance, storage or other user-selected resource names. It also does not contain host names, IP addresses, credentials, configuration or database content.
 
 ## Turn telemetry off
 
-Telemetry is on by default. To turn it off, set the Helm value `telemetry` to `false` when you install OpenEverest:
+Telemetry is on by default in OpenEverest releases. When the server starts, it logs whether telemetry is on, where it sends the report and how to turn it off.
+
+To turn it off during installation:
 
 ```sh
 helm install everest-core openeverest/openeverest \
-  --version 2.0.0-alpha.1 \
   --namespace everest-system \
   --create-namespace \
-  --set telemetry=false
+  --set telemetry.enabled=false
 ```
 
 Or on an existing installation:
 
 ```sh
 helm upgrade everest-core openeverest/openeverest \
-  --version 2.0.0-alpha.1 \
   --namespace everest-system \
   --reuse-values \
-  --set telemetry=false
+  --set telemetry.enabled=false
 ```
 
-This sets the `DISABLE_TELEMETRY` environment variable of the server. Providers may install Operators that have their own telemetry settings — check the provider's README.
+The older form `--set telemetry=false` works too, as does `everestctl install --disable-telemetry`. `everestctl upgrade` keeps telemetry off once it has been turned off.
 
-To turn telemetry back on, set `telemetry=true`.
+You can also set the server's `DISABLE_TELEMETRY` environment variable, or the cross-tool [`DO_NOT_TRACK`](https://consoledonottrack.com) variable. Any `DO_NOT_TRACK` value except an empty value, `0` or `false` opts out.
+
+To turn telemetry back on, set `telemetry.enabled=true` and make sure the opt-out environment variables are unset or `false`.
+
+Providers may install Operators that have their own telemetry settings. Check the provider's documentation if you also want to disable telemetry from a provider.
+
+## Inspect and configure reports
+
+To see the exact report, enable dry-run mode. The server then writes the report to its log instead of sending it:
+
+```sh
+helm upgrade everest-core openeverest/openeverest \
+  --namespace everest-system \
+  --reuse-values \
+  --set telemetry.dryRun=true
+```
+
+The first report comes five minutes after the server starts:
+
+```sh
+kubectl logs -n everest-system deploy/everest-server | grep "Telemetry dry run"
+```
+
+Disable dry-run mode by setting `telemetry.dryRun=false`.
+
+To use your own collector or a proxy, set `telemetry.url`. The collector must accept an unauthenticated HTTP `POST` containing a JSON object of string values:
+
+```yaml
+telemetry:
+  enabled: true
+  url: https://collector.example.com/openeverest
+  interval: 24h
+  dryRun: false
+```
+
+`telemetry.interval` changes how often the report is sent. The minimum interval is `1h`; an empty value uses the default of `24h`.
