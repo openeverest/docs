@@ -11,6 +11,11 @@
       "label": "Quickstart"
     },
     {
+      "type": "doc",
+      "id": "use/duckdb-ducklake",
+      "label": "DuckDB and DuckLake quickstart"
+    },
+    {
       "type": "category",
       "label": "Concepts",
       "collapsed": true,
