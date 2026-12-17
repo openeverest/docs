@@ -142,7 +142,7 @@ const config: Config = {
           customCss: './src/css/custom.css',
         },
         gtag: {
-          trackingID: 'G-J4J70BNH0G',
+          trackingID: 'G-JNB0XD7Y6M',
           anonymizeIP: true,
         },
       } satisfies Preset.Options,
