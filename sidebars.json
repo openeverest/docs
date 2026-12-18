@@ -251,7 +251,13 @@
             "type": "doc",
             "id": "how-tos/kserve/index"
           },
-          "items": []
+          "items": [
+            {
+              "type": "doc",
+              "id": "how-tos/kserve/serve-sklearn-model",
+              "label": "Serve an sklearn model"
+            }
+          ]
         },
         {
           "type": "category",
