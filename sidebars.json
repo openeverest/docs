@@ -261,6 +261,22 @@
         },
         {
           "type": "category",
+          "label": "Valkey",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "how-tos/valkey/index"
+          },
+          "items": [
+            {
+              "type": "doc",
+              "id": "how-tos/valkey/create-replication-instance",
+              "label": "Create a replicated instance"
+            }
+          ]
+        },
+        {
+          "type": "category",
           "label": "KServe",
           "collapsed": true,
           "link": {
