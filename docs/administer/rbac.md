@@ -180,7 +180,15 @@ everestctl settings rbac validate --policy-file policy.csv
 
 The validator does not know the `plugin/<name>` resources yet and reports them as unknown; you can ignore that error. `everestctl` is built from source for OpenEverest 2 — see [Users](manage_users.md#manage-built-in-users-with-everestctl).
 
-To see the effective permissions of the current user, call `GET /v1/permissions` in the [API](../API.md).
+To see who the [API](../API.md) takes the current user to be — subject, groups, the roles the policy binds to them and how many rules apply — call `GET /v1/whoami`. To check whether the user may perform specific operations, call `POST /v1/self-access-reviews`:
+
+```sh
+curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  http://localhost:8080/v1/self-access-reviews \
+  -d '{"items": [{"id": "create", "operation": "createInstance", "params": {"cluster": "main", "namespace": "dev"}}]}' | jq
+```
+
+Each item names an API operation and its parameters. An item that sets every parameter the check depends on is answered with a `decision`: `allowed`, `denied`, `conditional` — allowed, except that some fields need more permissions — or `error`. An item that leaves one out, such as the instance name above, asks about every object in that position and is answered with a `scope`: `all`, `some` or `none`.
 
 ## Use groups from your identity provider
 

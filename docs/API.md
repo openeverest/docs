@@ -68,7 +68,7 @@ curl -s -H "Authorization: Bearer $TOKEN" \
   http://localhost:8080/v1/clusters/main/namespaces/demo/instances | jq
 ```
 
-Every request is checked against [RBAC](administer/rbac.md). `GET /v1/permissions` returns what the current user is allowed to do.
+Every request is checked against [RBAC](administer/rbac.md). `GET /v1/whoami` shows who the server takes the current user to be: subject, groups, roles and how many rules apply to them. `POST /v1/self-access-reviews` answers, for each API operation you name, whether the current user may perform it. `GET /v1/authorization/revision` returns an opaque revision that changes when the user's effective permissions change; every authenticated response also carries it in the `Everest-Authz-Revision` header.
 
 ## Rate limits
 
