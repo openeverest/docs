@@ -217,6 +217,22 @@
         },
         {
           "type": "category",
+          "label": "MongoDB",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "how-tos/mongodb/index"
+          },
+          "items": [
+            {
+              "type": "doc",
+              "id": "how-tos/mongodb/create-replica-set-instance",
+              "label": "Create a replica set"
+            }
+          ]
+        },
+        {
+          "type": "category",
           "label": "KServe",
           "collapsed": true,
           "link": {
