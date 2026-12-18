@@ -4,6 +4,11 @@ The OpenEverest controller exposes Prometheus metrics about everything OpenEvere
 
 These metrics describe OpenEverest objects. Metrics of the database engines themselves come from [monitoring extensions](../use/monitoring.md).
 
+| Source | Use it for |
+| --- | --- |
+| OpenEverest metrics | Inventory, status, class/destination health, requested resources, backups and restores. |
+| Provider and monitoring extensions | Database and engine metrics, such as queries, replication and engine resource use. |
+
 ## Scrape the metrics
 
 The controller serves the metrics at `https://everest-controller-metrics.everest-system.svc:8443/metrics`. Clients must authenticate with a Kubernetes token that is allowed to `get` the `/metrics` URL. The chart creates the `everest-metrics-reader` ClusterRole for that: bind it to the service account your Prometheus runs as.
@@ -26,6 +31,23 @@ helm upgrade everest-core openeverest/openeverest \
 
 The controller serves a self-signed certificate, so the ServiceMonitor skips certificate verification.
 
+For a Prometheus installation without the Prometheus Operator, scrape the service with a Kubernetes service-account token:
+
+```yaml
+scrape_configs:
+  - job_name: openeverest
+    scheme: https
+    static_configs:
+      - targets:
+          - everest-controller-metrics.everest-system.svc:8443
+    authorization:
+      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    tls_config:
+      insecure_skip_verify: true
+```
+
+Bind the Prometheus service account to `everest-metrics-reader` as shown above. Use a proper CA bundle instead of `insecure_skip_verify` if your deployment supplies one.
+
 :::warning
 
 The metrics name every namespace, instance and backup storage in the cluster. Anyone allowed to read them sees the whole inventory, whatever their OpenEverest permissions.
@@ -37,6 +59,23 @@ To turn the endpoint off, set `controller.metricsBindAddress` to `"0"`.
 Only the controller replica that holds the leader election lease reports the inventory, so scraping every replica gives one copy of each series. The other replicas report `openeverest_build_info` only.
 
 The series carry no cluster label. To tell clusters apart, add one when you scrape, for example with Prometheus `external_labels`.
+
+## Check access
+
+Check the metrics role before changing Prometheus configuration:
+
+```sh
+kubectl auth can-i get /metrics \
+  --as=system:serviceaccount:<prometheus-namespace>:<prometheus-service-account>
+```
+
+The result must be `yes`. You can also scrape from a Pod that uses the Prometheus service account:
+
+```sh
+TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+curl -sk -H "Authorization: Bearer $TOKEN" \
+  https://everest-controller-metrics.everest-system.svc:8443/metrics
+```
 
 ## Metrics
 
@@ -120,3 +159,33 @@ CPU requested per namespace:
 ```promql
 sum by (openeverest_namespace) (openeverest_instance_resource_requests{resource="cpu"})
 ```
+
+Provider not ready:
+
+```promql
+openeverest_provider_condition{condition="Ready",status="true"} == 0
+```
+
+Monitoring destination not ready:
+
+```promql
+openeverest_monitoring_destination_ready{status="true"} == 0
+```
+
+Backup storage not accepted:
+
+```promql
+openeverest_backup_storage_accepted{status="true"} == 0
+```
+
+## Troubleshoot
+
+| Symptom | Check |
+| --- | --- |
+| `401 Unauthorized` | The request has no token or the token is invalid. |
+| `403 Forbidden` | Bind the Prometheus service account to `everest-metrics-reader`. |
+| Certificate verification fails | Use the ServiceMonitor's generated TLS setting, configure a CA, or verify the endpoint's self-signed certificate policy explicitly. |
+| Only `openeverest_build_info` appears | That controller replica is not the leader. Scrape every replica; only the elected leader emits inventory metrics. |
+| An expected inventory series is absent | Check that the object exists and that its current status was observed by the leader. A non-leader emits build information only. |
+| Multiple Prometheus installations show the same series | Add a cluster label during scraping or through `external_labels`. |
+| Resource requests are lower than container usage | The metric uses the Instance spec, not observed process usage. Sidecars and defaults not present in the spec are not included. |
