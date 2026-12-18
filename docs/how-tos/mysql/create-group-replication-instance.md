@@ -230,7 +230,7 @@ that `mysql`, `proxy`, or `groupreplication` have identical contracts.
 
 ## Next steps
 
-- [Connect to an instance](../../use/connect.md)
+- [Connect to an instance](../general/connect-to-instance.md)
 - [Configure backup storage](../../backups_and_restore/backup_storage.md)
 - [Require a specific TLS policy](../../security/database_tls.md)
 - [Change and delete instances](../../use/manage_instances.md)

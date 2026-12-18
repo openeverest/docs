@@ -214,6 +214,6 @@ control.
 
 ## Next steps
 
-- [Connect to an instance](../../use/connect.md)
+- [Connect to an instance](../general/connect-to-instance.md)
 - [KServe Provider](../../extend/providers.md)
 - [TLS](../../security/tls_setup.md)
