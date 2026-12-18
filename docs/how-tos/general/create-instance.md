@@ -62,7 +62,6 @@ spec:
     name: provider-cloudnative-pg
   topology:
     type: replicaSet
-  version: "18.7"
   components:
     engine:
       type: postgresql
