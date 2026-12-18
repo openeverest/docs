@@ -29,12 +29,12 @@ Check the [prerequisites](prerequisites.md) first.
 
     ```sh
     helm install everest-core openeverest/openeverest \
-      --version 2.0.0-alpha.1 \
+      --version 2.0.0-alpha.2 \
       --namespace everest-system \
       --create-namespace
     ```
 
-    Always pass `--version`. Without it, Helm installs or upgrades to the newest stable release, OpenEverest 1.x. `--devel` is not enough either: Helm ranks pre-release labels alphabetically, so it picks 2.0.0-dev.4 over 2.0.0-alpha.1. List the available versions with `helm search repo openeverest/openeverest --devel --versions`.
+    Always pass `--version`. Without it, Helm installs or upgrades to the newest stable release, OpenEverest 1.x. `--devel` is not enough either: Helm ranks pre-release labels alphabetically, so it picks 2.0.0-dev.4 over 2.0.0-alpha.2. List the available versions with `helm search repo openeverest/openeverest --devel --versions`.
 
 3. Check that the core is running:
 
@@ -92,7 +92,7 @@ Change the service type to `LoadBalancer`:
 
 ```sh
 helm upgrade everest-core openeverest/openeverest \
-  --version 2.0.0-alpha.1 \
+  --version 2.0.0-alpha.2 \
   --namespace everest-system \
   --reuse-values \
   --set server.service.type=LoadBalancer
@@ -133,7 +133,7 @@ ingress:
 
 ```sh
 helm upgrade everest-core openeverest/openeverest \
-  --version 2.0.0-alpha.1 \
+  --version 2.0.0-alpha.2 \
   --namespace everest-system \
   --reuse-values \
   -f everest-values.yaml
@@ -152,7 +152,7 @@ Change the service type to `NodePort`:
 
 ```sh
 helm upgrade everest-core openeverest/openeverest \
-  --version 2.0.0-alpha.1 \
+  --version 2.0.0-alpha.2 \
   --namespace everest-system \
   --reuse-values \
   --set server.service.type=NodePort
@@ -194,7 +194,7 @@ You can pass values with `--set` or with a values file (`-f values.yaml`). The m
 To see every available value:
 
 ```sh
-helm show values openeverest/openeverest --version 2.0.0-alpha.1
+helm show values openeverest/openeverest --version 2.0.0-alpha.2
 ```
 
 ## Next steps

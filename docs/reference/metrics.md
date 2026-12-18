@@ -23,6 +23,7 @@ With the Prometheus Operator, the chart can create the ServiceMonitor too:
 
 ```sh
 helm upgrade everest-core openeverest/openeverest \
+  --version 2.0.0-alpha.2 \
   --namespace everest-system \
   --reuse-values \
   --set controller.metrics.serviceMonitor.enabled=true \
