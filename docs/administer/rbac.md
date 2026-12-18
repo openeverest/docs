@@ -54,6 +54,14 @@ OpenEverest refreshes UI permission answers when its authorization revision chan
 
 `GET /v1/whoami` is a diagnostic endpoint. It shows the current subject, groups, roles and the number of effective rules. The UI must not use that identity data as a substitute for checking each operation.
 
+For example, a user without `instances:create` sees the permission state instead of a provider action:
+
+![A viewer without permission to create an instance](../images/rbac-viewer-denied.png)
+
+A user with the operation permission sees the provider and can open its creation flow:
+
+![An operator with permission to create an instance](../images/rbac-operator-create.png)
+
 ## Policy format
 
 Each line of `policy.csv` is either a permission (`p`) or a role assignment (`g`):
