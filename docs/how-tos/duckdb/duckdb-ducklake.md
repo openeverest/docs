@@ -21,7 +21,7 @@ Before installing the stack, have:
   lakehouse;
 - a PostgreSQL catalog source, either a compatible OpenEverest PostgreSQL
   Instance or an existing CloudNativePG Cluster;
-- an S3-compatible [backup storage](../backups_and_restore/backup_storage.md)
+- an S3-compatible [backup storage](../../backups_and_restore/backup_storage.md)
   in the lakehouse namespace.
 
 For S3, reuse a storage you already manage or provision one first. Give
@@ -112,7 +112,7 @@ endpoint. Do not publish an unencrypted endpoint.
 
 ## Next steps
 
-- [Backup and restore](../backups_and_restore/restore.md)
-- [RBAC](../administer/rbac.md)
-- [Secrets and credentials](../security/secrets.md)
-- [Plugin Hub](../extend/hub.md)
+- [Backup and restore](../../backups_and_restore/restore.md)
+- [RBAC](../../administer/rbac.md)
+- [Secrets and credentials](../../security/secrets.md)
+- [Plugin Hub](../../extend/hub.md)

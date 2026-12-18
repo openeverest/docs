@@ -153,7 +153,13 @@ const config: Config = {
     [
       '@docusaurus/plugin-client-redirects',
       {
-        redirects: [{from: '/', to: `/${lastVersionPath}/`}],
+        redirects: [
+          {from: '/', to: `/${lastVersionPath}/`},
+          {
+            from: '/next/use/duckdb-ducklake',
+            to: '/next/how-tos/duckdb/duckdb-ducklake',
+          },
+        ],
         // While a version is the latest stable one it is served at /current/;
         // keep its versioned URL (e.g. /1.17/...) working as a redirect.
         createRedirects(existingPath: string) {

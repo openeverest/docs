@@ -11,9 +11,67 @@
       "label": "Quickstart"
     },
     {
-      "type": "doc",
-      "id": "use/duckdb-ducklake",
-      "label": "DuckDB and DuckLake quickstart"
+      "type": "category",
+      "label": "How-tos",
+      "collapsed": true,
+      "link": {
+        "type": "doc",
+        "id": "how-tos/index"
+      },
+      "items": [
+        {
+          "type": "category",
+          "label": "General",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "how-tos/general/index"
+          },
+          "items": []
+        },
+        {
+          "type": "category",
+          "label": "PostgreSQL",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "how-tos/postgresql/index"
+          },
+          "items": []
+        },
+        {
+          "type": "category",
+          "label": "MySQL",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "how-tos/mysql/index"
+          },
+          "items": []
+        },
+        {
+          "type": "category",
+          "label": "KServe",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "how-tos/kserve/index"
+          },
+          "items": []
+        },
+        {
+          "type": "category",
+          "label": "DuckDB",
+          "collapsed": true,
+          "items": [
+            {
+              "type": "doc",
+              "id": "how-tos/duckdb/duckdb-ducklake",
+              "label": "DuckDB and DuckLake quickstart"
+            }
+          ]
+        }
+      ]
     },
     {
       "type": "category",
