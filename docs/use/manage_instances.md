@@ -40,7 +40,7 @@ Actions above this level wait in `status.pendingMaintenance`. To approve one, co
 2. Select **Delete**.
 3. Type the name of the instance to confirm.
 4. Choose whether to keep the backups:
-    - With **Keep backups storage data** selected, the instance's `Backup` and `Restore` resources are kept, and you can later [create a new instance](../backups_and_restore/create_from_backup.md) from them.
+    - With **Keep backups storage data** selected, the instance's `Backup` and `Restore` resources are kept, and you can later [create a new instance](../how-tos/general/restore-from-backup.md#restore-into-a-new-instance) from them.
     - Otherwise, the backups are deleted together with the instance.
 5. Click **Delete**.
 

@@ -43,4 +43,4 @@ The window starts at the oldest full backup that has a continuous log after it. 
 
 ## Restore to a point in time
 
-See [Restore a backup](restore.md#restore-to-a-point-in-time) and [Create an instance from a backup](create_from_backup.md).
+See [Restore from a backup](../how-tos/general/restore-from-backup.md#restore-to-a-point-in-time) and [Restore into a new Instance](../how-tos/general/restore-from-backup.md#restore-into-a-new-instance).

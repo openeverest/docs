@@ -112,7 +112,7 @@ endpoint. Do not publish an unencrypted endpoint.
 
 ## Next steps
 
-- [Backup and restore](../../backups_and_restore/restore.md)
+- [Backup and restore](../general/restore-from-backup.md)
 - [RBAC](../../administer/rbac.md)
 - [Secrets and credentials](../../security/secrets.md)
 - [Plugin Hub](../../extend/hub.md)
