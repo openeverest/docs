@@ -16,6 +16,8 @@ A restore overwrites all current data of the instance, and the instance is unava
 
 The instance switches to **Restoring** and returns to **Ready** when the restore is complete. The **Restores** tab of the instance shows the progress and the history of restores.
 
+The selected Backup can use a BackupStorage or a CSI volume snapshot. Snapshot restore availability and workflow are provider-specific. Confirm that the released BackupClass and provider support restoring snapshots before relying on it.
+
 ## Restore to a point in time
 
 You need [point-in-time recovery](pitr.md) enabled on the instance.

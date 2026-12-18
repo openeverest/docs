@@ -39,6 +39,8 @@ Backups, point-in-time recovery, monitoring, exposure options, editable settings
 - **The credentials Secrets of backup storages are not protected from deletion yet.** Deleting one that a storage uses stops that storage's backups until the Secret is back. See [Secrets and credentials](../security/secrets.md#secrets-in-use-cant-be-deleted).
 - **OpenEverest doesn't test that a bucket is reachable** when a storage is added. A wrong endpoint or wrong credentials show up when the first backup fails.
 - Some engines can upload point-in-time recovery data to **only one storage** per instance, for example MongoDB and MySQL.
+- **Volume snapshot support depends on the provider and CSI driver.** A BackupClass must declare snapshots, the cluster must provide the snapshot CRDs, controller and VolumeSnapshotClass, and the provider must implement snapshot backup and restore.
+- **Snapshot creation in the UI is not documented as a supported workflow yet.** Use the CRD examples and confirm the workflow against the released provider.
 
 ## Monitoring
 

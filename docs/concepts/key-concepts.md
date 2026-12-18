@@ -72,9 +72,9 @@ API paths and RBAC rules include a Kubernetes cluster name, in preparation for m
 | Term | Meaning |
 | --- | --- |
 | **Backup storage** | An S3-compatible bucket where backups are written. A `BackupStorage` lives in a namespace and can be used by every instance in that namespace. |
-| **Backup class** | Describes *how* backups are taken for one or more providers, for example with pgBackRest. Providers install their backup classes; you normally do not create them. |
+| **Backup class** | Describes *how* backups are taken and which targets they support: a BackupStorage, CSI volume snapshots, or both. Providers install their backup classes; you normally do not create them. |
 | **Backup** | One backup of an instance, taken on demand or by a schedule. |
-| **Schedule** | A cron schedule on an instance that creates backups to a given storage, with optional retention by count or by time. |
+| **Schedule** | A cron schedule on an instance that creates backups for a storage or volume snapshot target, with optional retention by count or by time. |
 | **Point-in-time recovery (PITR)** | Continuous upload of transaction logs, so you can restore to any moment instead of only to a backup. Available when the provider supports it. |
 | **Restore** | Applying a backup, or a point in time, to an instance. You can restore into the same instance or create a new instance from a backup. |
 
