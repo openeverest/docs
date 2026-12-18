@@ -14,7 +14,7 @@ provided by another PostgreSQL provider, select it in the
 You need:
 
 - a Kubernetes cluster with a default StorageClass;
-- OpenEverest 2.0.0-alpha.1 installed in `everest-system`;
+- a compatible OpenEverest installation in `everest-system`;
 - Helm 3 and `kubectl` configured for the cluster;
 - cert-manager, which the provider's Barman Cloud Plugin requires.
 
@@ -24,7 +24,6 @@ If cert-manager is not installed:
 helm repo add jetstack https://charts.jetstack.io
 helm repo update
 helm install cert-manager jetstack/cert-manager \
-  --version v1.22.0 \
   --namespace cert-manager \
   --create-namespace \
   --set crds.enabled=true
@@ -38,7 +37,6 @@ Plugin:
 ```sh
 helm install provider-cloudnative-pg \
   oci://ghcr.io/openeverest/charts/provider-cloudnative-pg \
-  --version 0.4.7 \
   --namespace everest-system
 ```
 
@@ -74,7 +72,6 @@ spec:
     name: provider-cloudnative-pg
   topology:
     type: replicaSet
-  version: "18.7"
   deletionPolicy: Cascade
   components:
     engine:
@@ -116,8 +113,8 @@ kubectl get instances -n demo -w
 Expected final state:
 
 ```text
-NAME        PROVIDER                  VERSION   AVAILABLE   STATUS   AGE
-orders-db   provider-cloudnative-pg   18.7      True        Ready    3m
+NAME        PROVIDER                  AVAILABLE   STATUS   AGE
+orders-db   provider-cloudnative-pg   True        Ready    3m
 ```
 
 Verify that CloudNativePG reports a healthy three-instance cluster:
@@ -159,7 +156,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: psql
-          image: postgres:18.7
+          image: postgres:18
           env:
             - name: URI
               valueFrom:
@@ -170,8 +167,7 @@ spec:
           args:
             - >-
               exec psql "$URI" -v ON_ERROR_STOP=1 -Atc
-              "SELECT current_database(), current_user,
-              split_part(current_setting('server_version'), ' ', 1);"
+              "SELECT current_database(), current_user;"
 ```
 
 Run it and inspect the result:
@@ -186,7 +182,7 @@ kubectl logs job/verify-orders-db -n demo
 Expected output:
 
 ```text
-app|app|18.7
+app|app
 ```
 
 :::note

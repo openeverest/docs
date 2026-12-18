@@ -12,7 +12,7 @@ workflow or validating workloads before adding replication and Keeper.
 You need:
 
 - a Kubernetes cluster with a default StorageClass;
-- OpenEverest 2.0.0-alpha.1 installed in `everest-system`;
+- a compatible OpenEverest installation in `everest-system`;
 - Helm 3 and `kubectl` configured for the cluster.
 
 Install cert-manager before the provider only if you plan to enable
@@ -26,7 +26,6 @@ Install the Altinity ClickHouse provider and its bundled operator:
 ```sh
 helm install provider-altinity-clickhouse \
   oci://ghcr.io/openeverest/charts/provider-altinity-clickhouse \
-  --version 0.4.2 \
   --namespace everest-system
 ```
 
@@ -62,7 +61,6 @@ spec:
     name: altinity-clickhouse
   topology:
     type: standalone
-  version: "26.8"
   deletionPolicy: Orphan
   components:
     engine:
@@ -107,8 +105,8 @@ kubectl get instances -n clickhouse-demo -w
 Expected final state:
 
 ```text
-NAME           PROVIDER              VERSION   AVAILABLE   STATUS   AGE
-analytics-db   altinity-clickhouse   26.8      True        Ready    1m
+NAME           PROVIDER              AVAILABLE   STATUS   AGE
+analytics-db   altinity-clickhouse   True        Ready    1m
 ```
 
 Verify the Altinity resource and ClickHouse pod:
@@ -152,7 +150,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: curl
-          image: curlimages/curl:8.12.1
+          image: curlimages/curl:8
           env:
             - name: URI
               valueFrom:
@@ -171,7 +169,7 @@ spec:
               "INSERT INTO default.howto_probe VALUES
               (1, 'OpenEverest')" "$URI";
               curl --fail --silent --show-error --data-binary
-              'SELECT version(), id, name FROM default.howto_probe' "$URI"
+              'SELECT id, name FROM default.howto_probe' "$URI"
 ```
 
 Run it:
@@ -186,7 +184,7 @@ kubectl logs job/verify-analytics-db -n clickhouse-demo
 Expected output:
 
 ```text
-26.8.31.2	1	OpenEverest
+1	OpenEverest
 ```
 
 The `Memory` engine keeps this test table only for the current server process.

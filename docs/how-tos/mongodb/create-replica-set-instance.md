@@ -13,7 +13,7 @@ provider.
 You need:
 
 - a Kubernetes cluster with a default StorageClass;
-- OpenEverest 2.0.0-alpha.1 installed in `everest-system`;
+- a compatible OpenEverest installation in `everest-system`;
 - Helm 3 and `kubectl` configured for the cluster.
 
 Before installing a provider, check the versions and Kubernetes compatibility
@@ -26,7 +26,6 @@ Install the Percona Server for MongoDB provider and its bundled operator:
 ```sh
 helm install provider-percona-server-mongodb \
   oci://ghcr.io/openeverest/charts/provider-percona-server-mongodb \
-  --version 0.6.1 \
   --namespace everest-system
 ```
 
@@ -62,7 +61,6 @@ spec:
     name: percona-server-mongodb
   topology:
     type: replicaSet
-  version: "8.0.32"
   deletionPolicy: Cascade
   components:
     engine:
@@ -109,8 +107,8 @@ kubectl get instances -n mongodb-demo -w
 Expected final state:
 
 ```text
-NAME         PROVIDER                 VERSION   AVAILABLE   STATUS   AGE
-catalog-db   percona-server-mongodb   8.0.32    True        Ready    3m
+NAME         PROVIDER                 AVAILABLE   STATUS   AGE
+catalog-db   percona-server-mongodb   True        Ready    3m
 ```
 
 Verify the operator resource and all three MongoDB pods:
@@ -156,7 +154,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: mongosh
-          image: mongo:8.0
+          image: mongo:8
           env:
             - name: URI
               valueFrom:
@@ -171,8 +169,7 @@ spec:
           args:
             - >-
               exec mongosh "$URI" --tlsCAFile /connection/ca.crt --quiet
-              --eval 'JSON.stringify({version: db.version(),
-              members: rs.status().members.length,
+              --eval 'JSON.stringify({members: rs.status().members.length,
               states: rs.status().members.map(m => m.stateStr).sort()})'
       volumes:
         - name: connection-ca
@@ -195,7 +192,7 @@ kubectl logs job/verify-catalog-db -n mongodb-demo
 Expected output:
 
 ```json
-{"version":"8.0.32-14","members":3,"states":["PRIMARY","SECONDARY","SECONDARY"]}
+{"members":3,"states":["PRIMARY","SECONDARY","SECONDARY"]}
 ```
 
 This confirms that the client reached the replica set over TLS, and that one
