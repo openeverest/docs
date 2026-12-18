@@ -7,7 +7,7 @@ An **instance** is one running deployment of a technology — a PostgreSQL clust
 **Instances** in the left menu lists every instance you have access to, across all namespaces. For each instance you see its **Status**, **Name**, **Provider** and **Namespace**, and an **Actions** menu.
 
 - Use the search, filter and column icons above the table to narrow the list.
-- **Create** opens a panel where you pick the provider for a new instance. See [Create an instance](create_instance.md).
+- **Create** opens a panel where you pick the provider for a new instance. See [Create an instance](../how-tos/general/create-instance.md).
 - **Import database** creates an instance from a backup that already exists in a backup storage. See [Create an instance from a backup](../backups_and_restore/create_from_backup.md#import-a-backup-from-storage).
 
 ![Select a provider to create an instance](../images/v2-create-select-provider.png)
@@ -41,7 +41,7 @@ When something needs attention, the instance page shows an alert with the reason
 
 Click an instance to open its details. The page has these tabs:
 
-- **Overview** — basic information, [connection details](connect.md), and cards with the instance's configuration, grouped as the provider defines them (for example *Resources*, *Proxy* or *Advanced configuration*). Cards that can be changed have an **Edit** button. See [Change and delete instances](manage_instances.md).
+- **Overview** — basic information, [connection details](../how-tos/general/connect-to-instance.md), and cards with the instance's configuration, grouped as the provider defines them (for example *Resources*, *Proxy* or *Advanced configuration*). Cards that can be changed have an **Edit** button. See [Change and delete instances](manage_instances.md).
 - **Backups** — the instance's backups and backup schedules, and point-in-time recovery. See [Create backups](../backups_and_restore/create_backups.md).
 - **Restores** — the history and status of restores into this instance. See [Restore a backup](../backups_and_restore/restore.md).
 

@@ -118,8 +118,11 @@ kubectl get backupclasses
 | `providerManaged.supportsPITR` | Whether point-in-time recovery is supported. |
 | `providerManaged.limits` | Limits per instance, such as the number of storages or of PITR-enabled storages. |
 | `backupStorageClasses[]` | The storage classes the class can write to, each with the `authModes` it supports, an optional `parametersSchema` that narrows the class's parameters, and `tls.customCA` and `tls.insecureSkipVerify` (`Supported` or `None`). |
+| `volumeSnapshot.className` | Whether the provider supports selecting a VolumeSnapshotClass: `Supported` or `None`. The presence of `volumeSnapshot` declares volume snapshot support. |
 | `supportsImport` | Whether backups in a storage can be discovered and imported with a `BackupImport`. |
 | `parametersSchema`, `restoreParametersSchema` | Schemas of the extra parameters accepted by `Backup.spec.parameters` and `Restore.spec.parameters`. |
+
+The class must declare `backupStorageClasses`, `volumeSnapshot`, or both. A snapshot-only class has no BackupStorageClass entries. `supportsImport` and point-in-time recovery require a BackupStorageClass.
 
 The provider marks the classes it ships as `Accepted`. OpenEverest publishes in `status.providers[]` whether the class can be used with its provider, and in each `BackupStorage`'s `status.backupClasses[]` whether it can write to that storage. Each verdict is `Compatible`, `Pending` (it may still become compatible, for example while the provider starts) or `Incompatible`, with a reason. A `Backup`, `Restore` or `BackupImport` that combines an incompatible class, provider and storage is rejected when it is created.
 
@@ -136,6 +139,8 @@ Backups of an instance are configured in `Instance.spec.backup`:
 | `storages[].schedules[].retention` | `{type: count, count: 7}` keeps the last 7 backups; `{type: time, duration: 30d}` keeps backups for 30 days (`d`, `w` or `m`). Omit to keep all backups. |
 | `storages[].pitr.enabled` | Upload the transaction log to this storage for point-in-time recovery. |
 | `storages[].pitr.parameters` | PITR settings defined by the backup class. |
+| `volumeSnapshot.className` | The VolumeSnapshotClass to use. Allowed only when the BackupClass declares `volumeSnapshot.className: Supported`; omit it for the CSI driver's default class. |
+| `volumeSnapshot.schedules[]` | Snapshot schedules with `name`, `enabled`, `cron` and optional `retention`. Names must be unique across these schedules and every storage schedule. |
 
 `Instance.status.backup.storages[]` reports, for each storage, the location it is configured with and its point-in-time recovery window. Each storage is checked separately, so one storage that can't be used doesn't stop the others. Such a storage gets a `reason` and a `message`:
 
@@ -148,6 +153,8 @@ Backups of an instance are configured in `Instance.spec.backup`:
 | `UnsupportedParameter`, `ImplementationUnsupported`, `TLSOptionUnsupported` | The provider can't use a parameter, the S3 implementation or the TLS setting of the storage. |
 
 While a storage can't be used, the provider keeps the last configuration that worked for it, so schedules and point-in-time recovery keep running. The `BackupConfigured` condition of the instance names every storage that isn't configured.
+
+`Instance.status.backup.volumeSnapshot` separately reports the snapshot configuration. `VolumeSnapshotUnsupported` means the class does not advertise snapshots, `VolumeSnapshotOptionUnsupported` means it does not support an option such as `className`, and `VolumeSnapshotRejected` means the provider could not apply the configuration.
 
 ## Backup
 
@@ -175,14 +182,16 @@ spec:
 | --- | --- |
 | `origin.type` | `Instance` for backups of an OpenEverest instance, `External` for imported backups. |
 | `origin.instanceRef.name` | The instance to back up. |
-| `classRef.name`, `storageRef.name` | Backup class and storage. |
+| `classRef.name` | Backup class. |
+| `storageRef.name` | BackupStorage target. Set exactly one of `storageRef` and `volumeSnapshot`. |
+| `volumeSnapshot` | CSI VolumeSnapshot target. Set it to `{}` and do not set `parameters`. |
 | `scheduleName` | Set on backups created by a schedule. |
-| `parameters` | Extra settings defined by the backup class, such as the backup type. |
+| `parameters` | Extra settings defined by the backup class, such as the backup type. Not allowed for a volume snapshot. |
 | `deletionPolicy` | `Delete` (default) removes the data from the storage when the backup is deleted, `Retain` keeps it. |
 
 The `status.state` is `Pending`, `Running`, `Succeeded`, `Failed`, `Error` or `Deleting`. Only `Succeeded` backups can be restored. A backup stays `Pending`, with a message naming what is missing, while its class, storage or instance doesn't exist yet.
 
-`status.path` is the directory in the bucket the backup was written to, so it can be restored after its instance is gone. `status.sourceMetadata` records the engine version, topology and backup type of the source, which decide where the backup can be restored.
+For a storage-backed backup, `status.path` is the directory in the bucket where the backup was written, so it can be restored after its instance is gone. A volume snapshot does not have a bucket path; the provider and CSI snapshot implementation retain the snapshot details. `status.sourceMetadata` records the engine version, topology and backup type of the source, which decide where the backup can be restored.
 
 ## Restore
 

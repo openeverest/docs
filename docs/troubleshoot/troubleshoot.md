@@ -186,13 +186,26 @@ To troubleshoot issues with the OpenEverest UI, API, or authorization, check the
     kubectl logs -f deploy/everest-server -n everest-system
     ```
 
-3. **RBAC validation**
+3. **Check authorization**
 
-    To resolve authorization and access issues, check the OpenEverest server logs. If [Role-Based Access Control (RBAC)](../administer/rbac.md) is enabled, review the RBAC policy stored in the `everest-rbac` ConfigMap:
+    If a user sees a `401`, fix authentication first. If the user sees a `403`:
+
+    1. Check the server's view of the identity with `GET /v1/whoami`.
+    2. Check `namespaces, read` if the expected namespace is absent.
+    3. Check the exact operation with `POST /v1/self-access-reviews`.
+    4. For a form body, retry the write with `dryRun=Authorization`.
+    5. Read every `cause.field` and `cause.required` grant in the `403`.
+    6. Confirm that a policy change produced a different `Everest-Authz-Revision`.
+
+    A denied action may be hidden in the UI. A failed permission review is different: it is unknown, not denied, and can be retried. The API still checks the request if the user submits it.
+
+    Inspect the active [RBAC](../administer/rbac.md) policy:
 
     ```sh
     kubectl get configmap everest-rbac -n everest-system -o yaml
     ```
+
+    Keep the ConfigMap private when collecting diagnostics: it contains your policy and group assignments. Send the relevant `whoami`, self-access review, or 403 response with tokens and unrelated user data removed. See [Diagnose access](../administer/rbac.md#diagnose-access) for the commands and response meanings.
 
 4. **Local access via Port Forwarding**
 

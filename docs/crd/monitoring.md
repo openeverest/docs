@@ -4,7 +4,7 @@ The `monitoring.openeverest.io` API group holds the resources that connect insta
 
 :::info[Work in progress]
 
-These resources are new in OpenEverest 2.0.0 Alpha 1. Fields may change before General Availability.
+These resources are new in OpenEverest 2.0. Fields may change before General Availability.
 
 :::
 
@@ -42,7 +42,7 @@ spec:
 | --- | --- |
 | `displayName`, `description` | Shown in the UI. |
 | `providerManaged` | Set when providers fulfil the class with their Operator's native integration. `integration` is matched against the providers' `spec.monitoring.integrations`; `agentImage` and `agentVersion` are the agent the providers run. |
-| `extensionManaged` | Set when the extension fulfils the class from the endpoints providers publish. `requires.metrics` says the class needs metrics endpoints. |
+| `extensionManaged` | Set when the extension fulfils the class from provider-published sources. `requires` lists capabilities every compatible provider must have. `signals` lists optional metrics or logs the class consumes. |
 | `destinationParametersSchema` | Schema of `MonitoringDestination.spec.parameters`. |
 | `instanceParametersSchema` | Schema of the per-instance `parameters` in `Instance.spec.monitoring.destinations`. |
 | `authModes` | Authentication modes a destination can use, and the keys its credentials Secret must contain. `WorkloadIdentity` and `Anonymous` are reserved modes that take no Secret. |
@@ -114,8 +114,13 @@ Created by OpenEverest for every entry in an instance's `spec.monitoring.destina
 | Field | Description |
 | --- | --- |
 | `Instance.spec.monitoring.destinations[]` | Up to 8 entries, each with a `name`, a `destinationRef.name` in the instance's namespace and optional `parameters`. Each destination can be listed once. |
+| `Instance.spec.monitoring.sources.metrics.policy` | `OnDemand` (default) or `Always`. |
+| `Instance.spec.monitoring.sources.logs.policy` | `OnDemand` (default) or `Always`. |
 | `Instance.status.monitoring.destinations[]` | Per entry: the resolved `mode` and the `configured` status, `reason` and `message` from the binding. |
-| `Instance.status.monitoring.sources` | The metrics endpoints and credentials the instance publishes for extension-managed classes. |
+| `Instance.status.monitoring.sources.metrics[]` | Active OpenMetrics endpoints. |
+| `Instance.status.monitoring.sources.connections[]` | Active native database endpoints for monitoring agents. |
+| `Instance.status.monitoring.sources.logs[]` | Active container log streams, including component, kind, pod selector, container, types, format and optional multiline pattern. |
+| `Instance.status.monitoring.sources.credentials[]` | Instance-owned monitoring credentials, referenced by profile. |
 | `Instance` condition `MonitoringConfigured` | `True` when every destination is configured. |
 | `Provider.spec.monitoring.integrations` | Operator-native integrations the provider can render, keyed by name (for example `pmm`), with the supported `agentVersions` and `authModes`. |
-| `Provider.spec.monitoring.componentTypes` | What each component type exposes: its engine `kind` (for example `postgresql`) and whether `metrics` are `Native`, through an `Exporter`, or `None`. |
+| `Provider.spec.monitoring.componentTypes` | What each component type exposes: metrics (`Native`, `Exporter` or `None`), logs (`Native` or `Sidecar` plus named types), native connections and pod-metadata support. |

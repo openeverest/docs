@@ -25,7 +25,7 @@ Learn more in [Architecture](concepts/architecture.md) and [Key concepts](concep
 
 ## Get started
 
-<span className="oe-button">[Quickstart →](quick-install.md)</span>  <span className="oe-button">[Create your first instance →](use/create_instance.md)</span>
+<span className="oe-button">[Quickstart →](quick-install.md)</span>  <span className="oe-button">[Create your first instance →](how-tos/general/create-instance.md)</span>
 
 <div className="oe-grid">
 

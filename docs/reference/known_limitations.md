@@ -27,7 +27,7 @@ Backups, point-in-time recovery, monitoring, exposure options, editable settings
 - **Spec edits are not checked against running operations.** A spec change, a second restore or a backup during a restore is accepted; the UI holds edits back while a restore, an upgrade or a storage resize runs.
 - **After a provider restart, a stalled instance shows a warning again** for a full deadline (10 or 30 minutes) before it reads as stalled.
 - **`kubectl get instances` shows the last status while the provider hasn't reported on a change yet.** `kubectl describe`, `everestctl` and the UI show the `Unattended` condition when no provider is working on the instance.
-- **Argo CD has no built-in health check for instances yet.**
+- **Argo CD has no built-in health check for instances yet.** Add the custom check from [Install with Argo CD](../install/install_with_argocd.md#step-1-add-a-health-check-for-instances).
 
 ## Lifecycle events
 
@@ -39,6 +39,8 @@ Backups, point-in-time recovery, monitoring, exposure options, editable settings
 - **The credentials Secrets of backup storages are not protected from deletion yet.** Deleting one that a storage uses stops that storage's backups until the Secret is back. See [Secrets and credentials](../security/secrets.md#secrets-in-use-cant-be-deleted).
 - **OpenEverest doesn't test that a bucket is reachable** when a storage is added. A wrong endpoint or wrong credentials show up when the first backup fails.
 - Some engines can upload point-in-time recovery data to **only one storage** per instance, for example MongoDB and MySQL.
+- **Volume snapshot support depends on the provider and CSI driver.** A BackupClass must declare snapshots, the cluster must provide the snapshot CRDs, controller and VolumeSnapshotClass, and the provider must implement snapshot backup and restore.
+- **Snapshot creation in the UI is not documented as a supported workflow yet.** Use the CRD examples and confirm the workflow against the released provider.
 
 ## Monitoring
 

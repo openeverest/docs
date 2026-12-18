@@ -2,9 +2,11 @@
 
 OpenEverest installs no monitoring system, agents or metrics stack. Instead, it connects instances to the monitoring system you already run — PMM, Prometheus, VictoriaMetrics or another one — through **monitoring extensions**. What an instance can send, and to which systems, depends on its provider.
 
+For metrics about OpenEverest itself, such as how many instances there are, which ones need attention and when they were last backed up, see [OpenEverest metrics](../reference/metrics.md).
+
 :::info[Work in progress]
 
-Monitoring extensions are new in OpenEverest 2.0.0 Alpha 1. Names, fields and behavior may change before General Availability.
+Monitoring extensions are new in OpenEverest 2.0. Names, fields and behavior may change before General Availability.
 
 :::
 
@@ -30,9 +32,59 @@ graph LR
 A class is served in one of two ways:
 
 - **Provider-managed.** The provider configures its Operator's native integration — for example, the Percona providers run the PMM agent next to the database. The monitoring extension only checks the destination.
-- **Extension-managed.** The provider publishes the metrics endpoints of each component in the instance status, and the monitoring extension configures the collection — for example, by creating Prometheus Operator `PodMonitor` resources.
+- **Extension-managed.** The provider publishes the monitoring sources of each component in the instance status, and the monitoring extension configures collection — for example, by creating Prometheus Operator `PodMonitor` resources or configuring a log agent.
 
 OpenEverest decides the mode per provider. `kubectl get monitoringclass <name> -o yaml` shows, under `status.providers`, which installed providers are compatible with the class, in which mode, and how disruptive enabling it is.
+
+## Monitoring sources
+
+An extension-managed class can consume one or more source signals:
+
+| Signal | What the provider publishes |
+| --- | --- |
+| Metrics | OpenMetrics endpoints, with their pod selector, port, path, scheme, TLS and authentication. |
+| Connection | Native database endpoints that an agent can connect to, plus the monitoring credential profile. |
+| Logs | Container log streams, with their pod selector, container, log types and record format. |
+
+Check the sources for an Instance:
+
+```sh
+kubectl get instance orders-db -n demo \
+  -o jsonpath='{.status.monitoring.sources}' | jq
+```
+
+The provider decides which component types and signals it supports. A monitoring class can require a signal or consume it when a provider publishes it. A provider that lacks a required signal is incompatible with that class.
+
+### Choose when sources run
+
+Metrics and logs have a source policy:
+
+```yaml
+spec:
+  monitoring:
+    sources:
+      metrics:
+        policy: OnDemand
+      logs:
+        policy: Always
+```
+
+`OnDemand` is the default. Optional exporters or log tailer sidecars run while a destination consumes the signal. `Always` keeps the source available for a collector that OpenEverest does not configure.
+
+A provider can publish logs in two ways:
+
+- `Native` — the component already writes the logs to a container's standard output.
+- `Sidecar` — the provider starts a tailer that streams a file-based log, such as a slow or audit log, to a sidecar container's standard output.
+
+Starting or stopping a sidecar can roll the Instance's pods. The class compatibility status reports a rolling restart where the provider knows one is required. Do not enable a sidecar during a restricted maintenance window unless the Instance's maintenance settings permit it.
+
+For a Sidecar log stream, collectors read container logs. The provider never exposes a file path or requires the collector to mount a database volume.
+
+### Log types and sensitive data
+
+A provider names the types in each stream, for example `audit` or `postgresql/pgbackrest`. A type can be marked sensitive. A destination that consumes an unfiltered stream receives the complete container output, including every type carried by that stream. The current contract cannot split a container stream by individual log type.
+
+Check the provider's declarations and the MonitoringClass before sending logs to a destination. Enable only the log types and destination that your security policy permits.
 
 ## Install a monitoring extension
 

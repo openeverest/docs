@@ -122,7 +122,7 @@ kubectl get certificate -n demo
 
 ### 3. Point the DNS name at the instance
 
-Make the instance reachable from where clients run, for example with a `LoadBalancer` service. See [Connect from outside the cluster](../use/connect.md#connect-from-outside-the-cluster). Then create a DNS record for `orders-db.company.com` that points at the address of that service, in your DNS provider or with [ExternalDNS](https://github.com/kubernetes-sigs/external-dns).
+Make the instance reachable from where clients run, for example with a `LoadBalancer` service. See [Connect from outside the cluster](../how-tos/general/connect-to-instance.md#connect-from-outside-the-cluster). Then create a DNS record for `orders-db.company.com` that points at the address of that service, in your DNS provider or with [ExternalDNS](https://github.com/kubernetes-sigs/external-dns).
 
 ### 4. Connect with full verification
 

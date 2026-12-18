@@ -36,6 +36,32 @@ Keep at least one user in `role:admin`. If you lock yourself out, edit the Confi
 
 :::
 
+## How RBAC affects the UI
+
+The UI and the API enforce the same operation requirements. The UI does not parse `policy.csv`.
+
+Before showing an action, the UI asks the API whether the current user may perform that operation:
+
+- A denied action is hidden.
+- A list can be available for all, some or none of the objects in its scope.
+- A form can open with `conditional` access when the base operation is allowed but one or more fields need more permissions.
+- A failed permission check is treated as unknown, not denied. The UI can show a notice and may leave the page usable while the request is retried.
+- A `403` can name several missing grants. A cause that maps to a form field is shown at that field; other causes are shown on the request.
+
+These checks improve the UI, but they are not the security boundary. The API authorizes every request again. A stale UI answer cannot grant access.
+
+OpenEverest refreshes UI permission answers when its authorization revision changes. It also refreshes after a forbidden response and periodically while the tab is visible. A fresh permission check is made before a save that references a Secret.
+
+`GET /v1/whoami` is a diagnostic endpoint. It shows the current subject, groups, roles and the number of effective rules. The UI must not use that identity data as a substitute for checking each operation.
+
+For example, a user without `instances:create` sees the permission state instead of a provider action:
+
+![A viewer without permission to create an instance](../images/rbac-viewer-denied.png)
+
+A user with the operation permission sees the provider and can open its creation flow:
+
+![An operator with permission to create an instance](../images/rbac-operator-create.png)
+
 ## Policy format
 
 Each line of `policy.csv` is either a permission (`p`) or a role assignment (`g`):
@@ -99,6 +125,24 @@ OpenEverest currently manages one Kubernetes cluster, which is always called `ma
 | `create-from-preset` | Create an instance only as an exact copy of an [instance preset](instance_presets.md). Users with `create` can create instances with any settings and don't need it. |
 | `use` | Use a plugin (on the `plugin/<name>` resource), or reference a Secret from a backup storage or a monitoring destination (on `secrets`). |
 | `*` | All actions. |
+
+### Permission dependencies
+
+A workflow can need more than one policy rule. The request checks the target object and the objects named by its body:
+
+| Workflow | Common permissions |
+| --- | --- |
+| See a namespace | `read` on `namespaces`. |
+| Create an Instance | `create` or `create-from-preset` on `instances`, plus `read` on the provider. |
+| Name a storage class on an Instance | `read` on that `storage-classes` object. |
+| Use a preset | `read` on the selected `instance-presets` or `cluster-instance-presets` object. |
+| Use a monitoring destination | `read` on the destination. |
+| Reference a Secret | `use` on the selected Secret. |
+| Read database credentials | `read-connection` on the Instance. `read` alone is not enough. |
+| Clone or restore from another Instance | The operation's own grant, plus `read-connection` on the source Instance. |
+| Install a plugin | `create` on `installed-extensions`; the plugin may also require an install review to pass. |
+
+The server reports the missing grants it can identify from the request. It does not reveal whether an object exists when the caller is not allowed to see it.
 
 ### Objects
 
@@ -180,7 +224,67 @@ everestctl settings rbac validate --policy-file policy.csv
 
 The validator does not know the `plugin/<name>` resources yet and reports them as unknown; you can ignore that error. `everestctl` is built from source for OpenEverest 2 — see [Users](manage_users.md#manage-built-in-users-with-everestctl).
 
-To see the effective permissions of the current user, call `GET /v1/permissions` in the [API](../API.md).
+## Diagnose access
+
+### 1. Check the current identity
+
+`GET /v1/whoami` shows the subject, groups, roles and the number of policy rules that apply:
+
+```sh
+curl -s -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/v1/whoami | jq
+```
+
+If the identity is wrong, fix the user, token or IdP group mapping before changing the policy.
+
+### 2. Check one operation
+
+`POST /v1/self-access-reviews` checks what the current user may do without changing anything:
+
+```sh
+curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  http://localhost:8080/v1/self-access-reviews \
+  -d '{
+    "items": [{
+      "id": "create",
+      "operation": "createInstance",
+      "params": {"cluster": "main", "namespace": "dev"}
+    }]
+  }' | jq
+```
+
+Each item names an API operation and its parameters. A fully bound item returns a `decision`:
+
+- `allowed` — the operation can be performed with the named parameters;
+- `denied` — one or more requirements are missing;
+- `conditional` — the base operation is allowed, but some fields need more permissions;
+- `error` — the server could not answer the item.
+
+An item that leaves out an object parameter asks about the whole scope. It returns `all`, `some` or `none`. Only `all` and `none` are guarantees; use a bound review to check one object.
+
+### 3. Check a write body
+
+Use `dryRun=Authorization` when the result depends on fields in the write body. For example, send the Instance body to the normal creation endpoint with the query parameter and no persistence:
+
+```sh
+curl -i -X POST -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  "http://localhost:8080/v1/clusters/main/namespaces/dev/instances?dryRun=Authorization" \
+  --data @instance.json
+```
+
+Review a `403` response's `causes`. Each cause can contain a `field` and the `required` grants. Add every grant that the workflow needs; do not grant more broadly than necessary.
+
+### 4. Check policy refresh
+
+Every authenticated response can carry `Everest-Authz-Revision`. Read the current value directly:
+
+```sh
+curl -s -H "Authorization: Bearer $TOKEN" \
+  http://localhost:8080/v1/authorization/revision | jq -r .revision
+```
+
+The value is opaque. Compare it only for equality. A changed value means clients should ask authorization questions again; it does not encode an order or timestamp.
 
 ## Use groups from your identity provider
 

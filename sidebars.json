@@ -12,6 +12,43 @@
     },
     {
       "type": "category",
+      "label": "Install and upgrade",
+      "collapsed": true,
+      "items": [
+        {
+          "type": "doc",
+          "id": "install/prerequisites",
+          "label": "Prerequisites"
+        },
+        {
+          "type": "doc",
+          "id": "install/install_everest_helm_charts",
+          "label": "Install OpenEverest"
+        },
+        {
+          "type": "doc",
+          "id": "install/install_providers",
+          "label": "Add providers"
+        },
+        {
+          "type": "doc",
+          "id": "install/install_with_argocd",
+          "label": "Install with Argo CD"
+        },
+        {
+          "type": "doc",
+          "id": "upgrade/upgrade_with_helm",
+          "label": "Upgrade"
+        },
+        {
+          "type": "doc",
+          "id": "uninstall/uninstall_everest_helm",
+          "label": "Uninstall"
+        }
+      ]
+    },
+    {
+      "type": "category",
       "label": "Concepts",
       "collapsed": true,
       "items": [
@@ -39,102 +76,253 @@
     },
     {
       "type": "category",
-      "label": "Install",
+      "label": "Extend OpenEverest",
       "collapsed": true,
       "items": [
         {
           "type": "doc",
-          "id": "install/prerequisites",
-          "label": "Prerequisites"
+          "id": "extend/index",
+          "label": "Overview"
         },
         {
           "type": "doc",
-          "id": "install/install_everest_helm_charts",
-          "label": "Install OpenEverest"
+          "id": "extend/providers",
+          "label": "Providers"
         },
         {
           "type": "doc",
-          "id": "install/install_providers",
-          "label": "Add providers"
-        }
-      ]
-    },
-    {
-      "type": "doc",
-      "id": "upgrade/upgrade_with_helm",
-      "label": "Upgrade"
-    },
-    {
-      "type": "doc",
-      "id": "uninstall/uninstall_everest_helm",
-      "label": "Uninstall"
-    },
-    {
-      "type": "category",
-      "label": "Manage instances",
-      "collapsed": true,
-      "items": [
-        {
-          "type": "doc",
-          "id": "use/instances",
-          "label": "Instances overview"
+          "id": "extend/generic-plugins",
+          "label": "Generic plugins"
         },
         {
           "type": "doc",
-          "id": "use/create_instance",
-          "label": "Create an instance"
+          "id": "extend/monitoring-extensions",
+          "label": "Monitoring extensions"
         },
         {
           "type": "doc",
-          "id": "use/manage_instances",
-          "label": "Change and delete instances"
+          "id": "extend/hub",
+          "label": "Plugin Hub"
         },
         {
           "type": "doc",
-          "id": "use/connect",
-          "label": "Connect to an instance"
-        },
-        {
-          "type": "doc",
-          "id": "use/monitoring",
-          "label": "Monitoring"
+          "id": "extend/compatibility",
+          "label": "Compatibility"
         }
       ]
     },
     {
       "type": "category",
-      "label": "Backup and restore",
+      "label": "How-tos",
       "collapsed": true,
+      "link": {
+        "type": "doc",
+        "id": "how-tos/index"
+      },
       "items": [
         {
-          "type": "doc",
-          "id": "backups_and_restore/AboutBackups",
-          "label": "About backups"
+          "type": "category",
+          "label": "General",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "how-tos/general/index"
+          },
+          "items": [
+            {
+              "type": "category",
+              "label": "Manage instances",
+              "collapsed": true,
+              "items": [
+                {
+                  "type": "doc",
+                  "id": "use/instances",
+                  "label": "Instances overview"
+                },
+                {
+                  "type": "doc",
+                  "id": "how-tos/general/create-instance",
+                  "label": "Create an instance"
+                },
+                {
+                  "type": "doc",
+                  "id": "use/manage_instances",
+                  "label": "Change and delete instances"
+                },
+                {
+                  "type": "doc",
+                  "id": "how-tos/general/connect-to-instance",
+                  "label": "Connect to an instance"
+                },
+                {
+                  "type": "doc",
+                  "id": "use/monitoring",
+                  "label": "Monitoring"
+                }
+              ]
+            },
+            {
+              "type": "category",
+              "label": "Backup and restore",
+              "collapsed": true,
+              "items": [
+                {
+                  "type": "doc",
+                  "id": "backups_and_restore/AboutBackups",
+                  "label": "About backups"
+                },
+                {
+                  "type": "doc",
+                  "id": "backups_and_restore/backup_storage",
+                  "label": "Backup storage"
+                },
+                {
+                  "type": "doc",
+                  "id": "backups_and_restore/create_backups",
+                  "label": "Create backups"
+                },
+                {
+                  "type": "doc",
+                  "id": "backups_and_restore/pitr",
+                  "label": "Point-in-time recovery"
+                },
+                {
+                  "type": "doc",
+                  "id": "backups_and_restore/restore",
+                  "label": "Restore a backup"
+                },
+                {
+                  "type": "doc",
+                  "id": "backups_and_restore/create_from_backup",
+                  "label": "Create an instance from a backup"
+                }
+              ]
+            }
+          ]
         },
         {
-          "type": "doc",
-          "id": "backups_and_restore/backup_storage",
-          "label": "Backup storage"
+          "type": "category",
+          "label": "PostgreSQL",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "how-tos/postgresql/index"
+          },
+          "items": [
+            {
+              "type": "doc",
+              "id": "how-tos/postgresql/create-cloudnative-pg-instance",
+              "label": "Create an instance with CloudNativePG"
+            }
+          ]
         },
         {
-          "type": "doc",
-          "id": "backups_and_restore/create_backups",
-          "label": "Create backups"
+          "type": "category",
+          "label": "MySQL",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "how-tos/mysql/index"
+          },
+          "items": [
+            {
+              "type": "doc",
+              "id": "how-tos/mysql/create-group-replication-instance",
+              "label": "Create a Group Replication instance"
+            }
+          ]
         },
         {
-          "type": "doc",
-          "id": "backups_and_restore/pitr",
-          "label": "Point-in-time recovery"
+          "type": "category",
+          "label": "MongoDB",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "how-tos/mongodb/index"
+          },
+          "items": [
+            {
+              "type": "doc",
+              "id": "how-tos/mongodb/create-replica-set-instance",
+              "label": "Create a replica set"
+            }
+          ]
         },
         {
-          "type": "doc",
-          "id": "backups_and_restore/restore",
-          "label": "Restore a backup"
+          "type": "category",
+          "label": "ClickHouse",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "how-tos/clickhouse/index"
+          },
+          "items": [
+            {
+              "type": "doc",
+              "id": "how-tos/clickhouse/create-standalone-instance",
+              "label": "Create a standalone instance"
+            }
+          ]
         },
         {
-          "type": "doc",
-          "id": "backups_and_restore/create_from_backup",
-          "label": "Create an instance from a backup"
+          "type": "category",
+          "label": "Valkey",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "how-tos/valkey/index"
+          },
+          "items": [
+            {
+              "type": "doc",
+              "id": "how-tos/valkey/create-replication-instance",
+              "label": "Create a replicated instance"
+            }
+          ]
+        },
+        {
+          "type": "category",
+          "label": "KServe",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "how-tos/kserve/index"
+          },
+          "items": [
+            {
+              "type": "doc",
+              "id": "how-tos/kserve/serve-sklearn-model",
+              "label": "Serve an sklearn model"
+            }
+          ]
+        },
+        {
+          "type": "category",
+          "label": "Neo4j",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "how-tos/neo4j/index"
+          },
+          "items": [
+            {
+              "type": "doc",
+              "id": "how-tos/neo4j/create-community-instance",
+              "label": "Create a Community instance"
+            }
+          ]
+        },
+        {
+          "type": "category",
+          "label": "DuckDB",
+          "collapsed": true,
+          "items": [
+            {
+              "type": "doc",
+              "id": "how-tos/duckdb/duckdb-ducklake",
+              "label": "DuckDB and DuckLake quickstart"
+            }
+          ]
         }
       ]
     },
@@ -219,43 +407,6 @@
     },
     {
       "type": "category",
-      "label": "Extend OpenEverest",
-      "collapsed": true,
-      "items": [
-        {
-          "type": "doc",
-          "id": "extend/index",
-          "label": "Overview"
-        },
-        {
-          "type": "doc",
-          "id": "extend/providers",
-          "label": "Providers"
-        },
-        {
-          "type": "doc",
-          "id": "extend/generic-plugins",
-          "label": "Generic plugins"
-        },
-        {
-          "type": "doc",
-          "id": "extend/monitoring-extensions",
-          "label": "Monitoring extensions"
-        },
-        {
-          "type": "doc",
-          "id": "extend/hub",
-          "label": "Plugin Hub"
-        },
-        {
-          "type": "doc",
-          "id": "extend/compatibility",
-          "label": "Compatibility"
-        }
-      ]
-    },
-    {
-      "type": "category",
       "label": "Troubleshooting",
       "collapsed": true,
       "items": [
@@ -277,42 +428,42 @@
       ]
     },
     {
-      "type": "doc",
-      "id": "API",
-      "label": "API"
-    },
-    {
-      "type": "category",
-      "label": "Custom resources",
-      "collapsed": true,
-      "items": [
-        {
-          "type": "doc",
-          "id": "crd/crd_guide",
-          "label": "Overview"
-        },
-        {
-          "type": "doc",
-          "id": "crd/instance",
-          "label": "Instance"
-        },
-        {
-          "type": "doc",
-          "id": "crd/backups",
-          "label": "Backups and restores"
-        },
-        {
-          "type": "doc",
-          "id": "crd/monitoring",
-          "label": "Monitoring"
-        }
-      ]
-    },
-    {
       "type": "category",
       "label": "Reference",
       "collapsed": true,
       "items": [
+        {
+          "type": "doc",
+          "id": "API",
+          "label": "API"
+        },
+        {
+          "type": "category",
+          "label": "Custom resources",
+          "collapsed": true,
+          "items": [
+            {
+              "type": "doc",
+              "id": "crd/crd_guide",
+              "label": "Overview"
+            },
+            {
+              "type": "doc",
+              "id": "crd/instance",
+              "label": "Instance"
+            },
+            {
+              "type": "doc",
+              "id": "crd/backups",
+              "label": "Backups and restores"
+            },
+            {
+              "type": "doc",
+              "id": "crd/monitoring",
+              "label": "Monitoring"
+            }
+          ]
+        },
         {
           "type": "doc",
           "id": "reference/known_limitations",
@@ -322,6 +473,11 @@
           "type": "doc",
           "id": "reference/telemetry",
           "label": "Telemetry"
+        },
+        {
+          "type": "doc",
+          "id": "reference/metrics",
+          "label": "OpenEverest metrics"
         },
         {
           "type": "doc",

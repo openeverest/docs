@@ -142,7 +142,7 @@ const config: Config = {
           customCss: './src/css/custom.css',
         },
         gtag: {
-          trackingID: 'G-J4J70BNH0G',
+          trackingID: 'G-JNB0XD7Y6M',
           anonymizeIP: true,
         },
       } satisfies Preset.Options,
@@ -153,7 +153,21 @@ const config: Config = {
     [
       '@docusaurus/plugin-client-redirects',
       {
-        redirects: [{from: '/', to: `/${lastVersionPath}/`}],
+        redirects: [
+          {from: '/', to: `/${lastVersionPath}/`},
+          {
+            from: '/next/use/duckdb-ducklake',
+            to: '/next/how-tos/duckdb/duckdb-ducklake',
+          },
+          {
+            from: '/next/use/create_instance',
+            to: '/next/how-tos/general/create-instance',
+          },
+          {
+            from: '/next/use/connect',
+            to: '/next/how-tos/general/connect-to-instance',
+          },
+        ],
         // While a version is the latest stable one it is served at /current/;
         // keep its versioned URL (e.g. /1.17/...) working as a redirect.
         createRedirects(existingPath: string) {

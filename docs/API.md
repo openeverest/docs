@@ -68,7 +68,15 @@ curl -s -H "Authorization: Bearer $TOKEN" \
   http://localhost:8080/v1/clusters/main/namespaces/demo/instances | jq
 ```
 
-Every request is checked against [RBAC](administer/rbac.md). `GET /v1/permissions` returns what the current user is allowed to do.
+Every request is checked against [RBAC](administer/rbac.md). The same authorization contract is available to UI and API clients:
+
+- `GET /v1/whoami` shows who the server takes the current user to be: subject, groups, roles and how many rules apply to them.
+- `POST /v1/self-access-reviews` answers whether the current user may perform named API operations.
+- `GET /v1/authorization/revision` returns an opaque revision that changes when the user's effective permissions change. Every authenticated response can carry the same value in the `Everest-Authz-Revision` header.
+
+Permission answers are advisory. Authorization is checked again when the operation is sent. A `403` from an RBAC policy can contain several `causes`; use every `field` and `required` grant in those causes when diagnosing the failure.
+
+For a write whose permissions depend on the request body, add `dryRun=Authorization`. It runs the authorization checks without persisting the object. For validation and admission checks as well, use `dryRun=All`.
 
 ## Rate limits
 

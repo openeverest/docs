@@ -109,7 +109,7 @@ The status follows the [Kubernetes API conventions](https://github.com/kubernete
 | `version` | The version bundle that is currently applied. |
 | `conditions` | See [Conditions](#conditions). |
 | `components` | For each component: the label selector of its pods, `replicas` (the pods that are not terminating), `readyReplicas`, and `desiredReplicas` (how many pods it will have once the current spec is applied). |
-| `connectionSecretRef` | The Secret with the connection details, named `<instance>-conn`. See [Connect to an instance](../use/connect.md). |
+| `connectionSecretRef` | The Secret with the connection details, named `<instance>-conn`. See [Connect to an instance](../how-tos/general/connect-to-instance.md). |
 | `backup` | The state of each backup storage, including its point-in-time recovery window. See [Instance backup settings](backups.md#instance-backup-settings). |
 | `monitoring` | The metrics endpoints the instance exposes (`sources`) and the state of each monitoring destination (`destinations`). |
 | `pendingMaintenance` | Disruptive changes waiting for approval. |

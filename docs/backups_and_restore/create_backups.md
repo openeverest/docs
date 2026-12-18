@@ -1,8 +1,18 @@
 # Create backups
 
-You need a [backup storage](backup_storage.md) in the instance's namespace and a provider that supports backups.
+You need a provider and a BackupClass that support the target you want to use:
 
-## Take a backup now
+- a [BackupStorage](backup_storage.md) in the Instance's namespace for storage-backed backups;
+- a CSI snapshot implementation and a snapshot-capable BackupClass for volume snapshot backups.
+
+List the installed classes and inspect a candidate:
+
+```sh
+kubectl get backupclasses
+kubectl get backupclass <class-name> -o yaml
+```
+
+## Take a storage-backed backup in the UI
 
 1. Open the instance and go to the **Backups** tab.
 2. Click **Create backup**.
@@ -11,7 +21,7 @@ You need a [backup storage](backup_storage.md) in the instance's namespace and a
 
 The backup appears in the list with its **Status**, **Storage**, **Started** and **Finished** times and **Size**. It is usable for restores once its status is **Succeeded**.
 
-## Schedule backups
+## Schedule storage-backed backups in the UI
 
 You can add schedules when you create an instance — in the **Backups** step — or later on the instance's **Backups** tab.
 
@@ -35,7 +45,7 @@ retention:
   duration: 30d   # days (d), weeks (w) or months (m)
 ```
 
-## Configure backups with kubectl
+## Configure storage-backed backups with kubectl
 
 Backups are configured in the `spec.backup` section of the instance. Each storage entry can have its own schedules and point-in-time recovery settings:
 
@@ -91,8 +101,89 @@ kubectl get backups -n demo
 
 Some backup classes accept extra parameters in `spec.parameters`, for example the backup type (`full`, `diff` or `incr` for PostgreSQL). Check them with `kubectl get backupclass pg -o yaml`.
 
-## Delete a backup
+## Configure volume snapshot backups
+
+First check that the BackupClass has `spec.volumeSnapshot`:
+
+```sh
+kubectl get backupclass <class-name> -o jsonpath='{.spec.volumeSnapshot}' | jq
+```
+
+An empty object enables snapshot support. `className: Supported` means the Instance may select a VolumeSnapshotClass. `className: None` means the provider uses the CSI driver's default class; do not set `spec.backup.volumeSnapshot.className` in that case.
+
+Add snapshot configuration to the Instance:
+
+```yaml
+apiVersion: core.openeverest.io/v1alpha1
+kind: Instance
+metadata:
+  name: orders-db
+  namespace: demo
+spec:
+  # ...
+  backup:
+    enabled: true
+    classRef:
+      name: snapshot-capable-class
+    volumeSnapshot:
+      className: csi-snapshots
+      schedules:
+        - name: hourly-snapshots
+          enabled: true
+          cron: "0 * * * *"
+          retention:
+            type: count
+            count: 24
+```
+
+Omit `className` to use the default VolumeSnapshotClass, where the provider supports that mode. Schedule names must be unique across all `storages[].schedules[]` and `volumeSnapshot.schedules[]`.
+
+Take one snapshot on demand:
+
+```yaml
+apiVersion: backup.openeverest.io/v1alpha1
+kind: Backup
+metadata:
+  name: orders-db-snapshot
+  namespace: demo
+spec:
+  origin:
+    type: Instance
+    instanceRef:
+      name: orders-db
+  classRef:
+    name: snapshot-capable-class
+  volumeSnapshot: {}
+```
+
+Set exactly one target: `volumeSnapshot` or `storageRef`. Do not set `parameters` on a snapshot Backup.
+
+The snapshot path depends on the provider's released implementation and the cluster's CSI snapshot controller. Confirm that the class is `Accepted`, that `spec.volumeSnapshot` is present, and that the selected VolumeSnapshotClass exists before creating the Backup.
+
+## Check snapshot configuration
+
+The Instance reports snapshot configuration separately from BackupStorages:
+
+```sh
+kubectl get instance orders-db -n demo \
+  -o jsonpath='{.status.backup.volumeSnapshot}' | jq
+kubectl describe instance orders-db -n demo
+```
+
+Common reasons are:
+
+| Reason | Meaning |
+| --- | --- |
+| `VolumeSnapshotUnsupported` | The selected BackupClass does not support volume snapshots. |
+| `VolumeSnapshotOptionUnsupported` | The class does not support the selected snapshot option, such as `className`. |
+| `VolumeSnapshotRejected` | The provider cannot apply the configuration, for example because the VolumeSnapshotClass is missing. |
+
+When the provider rejects a changed snapshot configuration, it keeps the last configuration that worked.
+
+## Delete a storage-backed backup
 
 On the **Backups** tab, open the menu of a backup and select **Delete**. Select **Delete backups storage data** to also remove the backup's files from the bucket; otherwise, they stay in the bucket.
 
 With `kubectl`, the same choice is the backup's `spec.deletionPolicy`: `Delete` (default) removes the data, `Retain` keeps it.
+
+Snapshot deletion and retention are implemented by the provider and the CSI snapshot stack. Confirm their behavior for the provider release before relying on `deletionPolicy` for snapshot data.
