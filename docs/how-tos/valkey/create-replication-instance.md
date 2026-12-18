@@ -12,7 +12,7 @@ provider-independent.
 You need:
 
 - a Kubernetes cluster with a default StorageClass;
-- OpenEverest 2.0.0-alpha.1 installed in `everest-system`;
+- a compatible OpenEverest installation in `everest-system`;
 - Helm 3 and `kubectl` configured for the cluster.
 
 The provider can generate an instance CA without cert-manager. Install
@@ -25,7 +25,6 @@ Install the Valkey provider and its bundled operator:
 ```sh
 helm install provider-valkey \
   oci://ghcr.io/openeverest/charts/provider-valkey \
-  --version 0.2.2 \
   --namespace everest-system
 ```
 
@@ -61,7 +60,6 @@ spec:
     name: valkey
   topology:
     type: replication
-  version: "9.0"
   deletionPolicy: Cascade
   components:
     engine:
@@ -102,8 +100,8 @@ kubectl get instances -n valkey-demo -w
 Expected final state:
 
 ```text
-NAME       PROVIDER   VERSION   AVAILABLE   STATUS   AGE
-cache-db   valkey     9.0       True        Ready    1m
+NAME       PROVIDER   AVAILABLE   STATUS   AGE
+cache-db   valkey     True        Ready    1m
 ```
 
 Verify that the operator created one primary and one replica:
@@ -155,7 +153,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: valkey-cli
-          image: valkey/valkey:9.0
+          image: valkey/valkey:9
           env:
             - name: HOST
               valueFrom:
