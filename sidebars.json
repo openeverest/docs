@@ -136,7 +136,7 @@
                 },
                 {
                   "type": "doc",
-                  "id": "use/create_instance",
+                  "id": "how-tos/general/create-instance",
                   "label": "Create an instance"
                 },
                 {
@@ -146,7 +146,7 @@
                 },
                 {
                   "type": "doc",
-                  "id": "use/connect",
+                  "id": "how-tos/general/connect-to-instance",
                   "label": "Connect to an instance"
                 },
                 {
@@ -203,7 +203,13 @@
             "type": "doc",
             "id": "how-tos/postgresql/index"
           },
-          "items": []
+          "items": [
+            {
+              "type": "doc",
+              "id": "how-tos/postgresql/create-cloudnative-pg-instance",
+              "label": "Create an instance with CloudNativePG"
+            }
+          ]
         },
         {
           "type": "category",

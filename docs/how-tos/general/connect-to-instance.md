@@ -6,7 +6,7 @@
 
 Open the instance. The **Connection Details** card on the **Overview** tab shows the **Host**, **Port**, **Username** and **Password**, and a ready-to-use **Connection URL**. Use the copy buttons to copy each value.
 
-Seeing the password requires the `read-connection` permission on the instance. Users with read-only access see the instance but not its credentials. See [RBAC](../administer/rbac.md).
+Seeing the password requires the `read-connection` permission on the instance. Users with read-only access see the instance but not its credentials. See [RBAC](../../administer/rbac.md).
 
 ### With kubectl
 
@@ -37,7 +37,7 @@ curl -H "Authorization: Bearer $TOKEN" \
   https://everest.example.com/v1/clusters/main/namespaces/demo/instances/orders-db/connection
 ```
 
-See [API](../API.md).
+See [API](../../API.md).
 
 ## Connect from inside the cluster
 
@@ -58,8 +58,8 @@ By default, instances are reachable only from inside the cluster. You have two o
 
 ## Verify the server certificate
 
-Connections to an instance can be encrypted with TLS. To also verify the server, connect with full verification (for PostgreSQL, `sslmode=verify-full`) and the CA certificate the provider publishes as `ca.crt` in the connection Secret. To have the certificates signed by your own CA, see [TLS for database instances](../security/database_tls.md).
+Connections to an instance can be encrypted with TLS. To also verify the server, connect with full verification (for PostgreSQL, `sslmode=verify-full`) and the CA certificate the provider publishes as `ca.crt` in the connection Secret. To have the certificates signed by your own CA, see [TLS for database instances](../../security/database_tls.md).
 
 ## Change the credentials
 
-To set the initial credentials yourself instead of letting the provider generate them, reference a Secret in `spec.userSecretRef` when you create the instance. See [Instance](../crd/instance.md).
+To set the initial credentials yourself instead of letting the provider generate them, reference a Secret in `spec.userSecretRef` when you create the instance. See [Instance](../../crd/instance.md).

@@ -178,8 +178,8 @@ On an existing cluster, see [Uninstall](uninstall/uninstall_everest_helm.md).
 
 ## Next steps
 
-- [Connect to the instance](use/connect.md).
+- [Connect to the instance](how-tos/general/connect-to-instance.md).
 - [Set up backup storage and schedule backups](backups_and_restore/AboutBackups.md).
 - [Add users and configure access control](administer/rbac.md).
 
-<span className="oe-button">[Create an instance with custom options →](use/create_instance.md)</span>
+<span className="oe-button">[Create an instance with custom options →](how-tos/general/create-instance.md)</span>
