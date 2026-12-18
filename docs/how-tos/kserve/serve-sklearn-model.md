@@ -11,8 +11,8 @@ model download.
 
 You need:
 
-- a Kubernetes 1.32–1.36 cluster in the provider's supported version range;
-- OpenEverest 2.0.0-alpha.1 installed in `everest-system`;
+- a Kubernetes cluster in the provider's supported version range;
+- a compatible OpenEverest installation in `everest-system`;
 - Helm 3 and `kubectl` configured for the cluster;
 - cert-manager, which KServe requires for admission-webhook certificates;
 - outbound access to the model artifact and serving-runtime image.
@@ -23,7 +23,6 @@ Install cert-manager if it is not already present:
 helm repo add jetstack https://charts.jetstack.io
 helm repo update
 helm install cert-manager jetstack/cert-manager \
-  --version v1.16.2 \
   --namespace cert-manager \
   --create-namespace \
   --set crds.enabled=true
@@ -37,7 +36,6 @@ controllers, serving runtimes, and storage-container support:
 ```sh
 helm install provider-kserve \
   oci://ghcr.io/openeverest/charts/provider-kserve \
-  --version 0.6.0 \
   --namespace everest-system
 ```
 
@@ -74,7 +72,6 @@ metadata:
 spec:
   providerRef:
     name: provider-kserve
-  version: "0.21"
   topology:
     type: predictor
   components:
@@ -119,8 +116,8 @@ kubectl get instances -n kserve-demo -w
 Expected final state:
 
 ```text
-NAME           PROVIDER          VERSION   AVAILABLE   STATUS   AGE
-sklearn-iris   provider-kserve   0.21      True        Ready    1m
+NAME           PROVIDER          AVAILABLE   STATUS   AGE
+sklearn-iris   provider-kserve   True        Ready    1m
 ```
 
 Verify the KServe resource and model-server workload:
@@ -166,7 +163,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: curl
-          image: curlimages/curl:8.12.1
+          image: curlimages/curl:8
           env:
             - name: URI
               valueFrom:
