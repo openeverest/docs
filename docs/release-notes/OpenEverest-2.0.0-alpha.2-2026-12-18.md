@@ -146,7 +146,7 @@ See [Create backups](../backups_and_restore/create_backups.md) and [Backups and 
 ## Known limitations
 
 - Install Alpha 2 on a fresh cluster. `helm upgrade` of the `everest-crds` chart refuses to upgrade Alpha 1 in place, and there is no upgrade path from OpenEverest 1.x yet. Back up your databases, [uninstall Alpha 1, including its CRDs](../uninstall/uninstall_everest_helm.md), then install Alpha 2. Removing the CRDs deletes every Instance.
-- Provider, integration and OpenEverest charts are versioned independently. Provider and integration releases built for Alpha 2 follow this release; until they are published, the Plugin Hub shows the current releases as "Compatibility not declared".
+- Provider, integration and OpenEverest charts are versioned independently. Install provider and integration releases built for Alpha 2; the Plugin Hub shows older releases as "Compatibility not declared".
 - A core capability does not guarantee provider support. Check the installed `BackupClass` for snapshot support and the installed Provider and `MonitoringClass` for log-source support.
 - Volume snapshot availability depends on the Kubernetes distribution, CSI driver, snapshot CRDs, controller and VolumeSnapshotClass.
 - UI support for snapshot backup creation is not part of this release-note claim. Snapshot workflows must be confirmed against the released provider and UI.
@@ -163,7 +163,7 @@ helm install everest-core openeverest/openeverest \
   --namespace everest-system --create-namespace
 ```
 
-Install providers and monitoring extensions from the [Plugin Hub](../extend/hub.md). It checks each release against the installed OpenEverest before installing it. Releases built before Alpha 2 show "Compatibility not declared" until releases built for Alpha 2 are published.
+Install providers and monitoring extensions from the [Plugin Hub](../extend/hub.md). It checks each release against the installed OpenEverest before installing it. These provider releases are built for Alpha 2: Percona Server for MongoDB 0.7.0, Percona XtraDB Cluster 0.6.0, Percona Distribution for PostgreSQL 0.8.0, Percona Server for MySQL 0.4.0, Altinity ClickHouse 0.5.0 and Valkey 0.3.0. Releases built before Alpha 2 show "Compatibility not declared".
 
 ## Full changelog
 
