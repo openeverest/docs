@@ -156,6 +156,11 @@
                 },
                 {
                   "type": "doc",
+                  "id": "how-tos/general/expose-instance",
+                  "label": "Expose an instance"
+                },
+                {
+                  "type": "doc",
                   "id": "use/monitoring",
                   "label": "Monitoring"
                 }
