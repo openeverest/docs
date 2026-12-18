@@ -4,6 +4,13 @@ OpenEverest sends anonymous usage data to help the project understand how it is 
 
 The OpenEverest server sends the report to `https://telemetry.openeverest.tech/v2/heartbeat`, an OpenEverest endpoint hosted through Scarf. The first report is sent five minutes after the server starts, and subsequent reports are sent once every 24 hours by default. Telemetry does not block OpenEverest if the collector is unavailable.
 
+Telemetry and metrics use similar inventory data but serve different purposes:
+
+| Feature | Destination | Data shape | Access |
+| --- | --- | --- | --- |
+| Telemetry | OpenEverest/Scarf by default, or a configured collector | Aggregate installation report with official catalog names | Outbound from the server; opt-out is supported |
+| Prometheus metrics | Your Prometheus installation | Per-object series with namespace and object labels | In-cluster authenticated metrics endpoint |
+
 ## What is collected
 
 Each report is a JSON object whose values are strings:
@@ -26,6 +33,8 @@ Each report is a JSON object whose values are strings:
 Provider, plugin and class names are included only when they are part of the official OpenEverest catalog. Other providers and classes are reported as `custom`; other plugins are included only in `plugins_total`.
 
 The report does not contain namespace, instance, storage or other user-selected resource names. It also does not contain host names, IP addresses, credentials, configuration or database content.
+
+An installation still has a stable `instance_id` so reports from one installation can be counted across heartbeats. It is the UID of the OpenEverest installation namespace, not a database or resource name.
 
 ## Turn telemetry off
 
@@ -71,10 +80,19 @@ helm upgrade everest-core openeverest/openeverest \
 The first report comes five minutes after the server starts:
 
 ```sh
-kubectl logs -n everest-system deploy/everest-server | grep "Telemetry dry run"
+kubectl logs -n everest-system deploy/everest-server \
+  --since=10m | grep "Telemetry dry run"
 ```
 
 Disable dry-run mode by setting `telemetry.dryRun=false`.
+
+If no line appears:
+
+1. Confirm the Helm value is `true`.
+2. Confirm the server started after the value changed.
+3. Wait at least five minutes.
+4. Check that `telemetry.enabled` is true and that `DISABLE_TELEMETRY` or `DO_NOT_TRACK` is not opting out.
+5. Inspect the server deployment for unrelated startup or collector errors.
 
 To use your own collector or a proxy, set `telemetry.url`. The collector must accept an unauthenticated HTTP `POST` containing a JSON object of string values:
 
@@ -87,3 +105,5 @@ telemetry:
 ```
 
 `telemetry.interval` changes how often the report is sent. The minimum interval is `1h`; an empty value uses the default of `24h`.
+
+Changing the destination, interval or dry-run setting does not change the report schema. The schema version changes only when the report keys become incompatible.
