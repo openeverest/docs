@@ -293,6 +293,22 @@
         },
         {
           "type": "category",
+          "label": "Neo4j",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "how-tos/neo4j/index"
+          },
+          "items": [
+            {
+              "type": "doc",
+              "id": "how-tos/neo4j/create-community-instance",
+              "label": "Create a Community instance"
+            }
+          ]
+        },
+        {
+          "type": "category",
           "label": "DuckDB",
           "collapsed": true,
           "items": [
