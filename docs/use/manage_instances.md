@@ -18,6 +18,9 @@ Which settings you can change after creation is decided by the provider. Cards w
 
 Scaling a component may restart its pods one at a time.
 
+See [Scale an instance](../how-tos/general/scale-instance.md) for tested
+horizontal, vertical, and storage workflows and for maintenance approval.
+
 ### Change the version
 
 If the provider allows version changes, the version card has an **Edit** button. A version change usually restarts the instance's pods. Check the provider's documentation for the supported upgrade paths.
