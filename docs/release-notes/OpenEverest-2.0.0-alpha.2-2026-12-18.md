@@ -113,36 +113,36 @@ See [Create backups](../backups_and_restore/create_backups.md) and [Backups and 
 
 ### Added
 
-- OpenEverest inventory metrics on the controller's `/metrics` endpoint ([#3751](https://github.com/openeverest/openeverest/pull/3751)).
-- Inventory-based telemetry and a configurable collector, interval and dry-run mode ([#3752](https://github.com/openeverest/openeverest/pull/3752)).
-- CSI volume snapshot backup targets in BackupClasses, Instances and Backups ([#3753](https://github.com/openeverest/openeverest/pull/3753)).
-- The logs signal in the provider monitoring contract ([#3756](https://github.com/openeverest/openeverest/pull/3756)).
-- Operation-level authorization declarations, who-am-I, self-access reviews and authorization revisions ([#3848](https://github.com/openeverest/openeverest/pull/3848), [#3854](https://github.com/openeverest/openeverest/pull/3854), [#3855](https://github.com/openeverest/openeverest/pull/3855), [#3856](https://github.com/openeverest/openeverest/pull/3856)).
-- Authorization checks before API writes and structured 403 causes ([#3857](https://github.com/openeverest/openeverest/pull/3857), [#3846](https://github.com/openeverest/openeverest/pull/3846)).
-- RBAC-aware UI controls, field errors and live permission refresh ([#3898](https://github.com/openeverest/openeverest/pull/3898)).
-- Stopping and starting Instances through `spec.lifecycle.runPolicy`, for providers that support it ([#3591](https://github.com/openeverest/openeverest/pull/3591)).
-- Core contract versions and provider compatibility checks ([#3700](https://github.com/openeverest/openeverest/pull/3700), [#3703](https://github.com/openeverest/openeverest/pull/3703)).
-- Scalar-list and key/value-map field types in the UI generator ([#3566](https://github.com/openeverest/openeverest/pull/3566), [#3766](https://github.com/openeverest/openeverest/pull/3766)).
+- OpenEverest did not expose its managed inventory to Prometheus. The controller now reports inventory state and conditions from its authenticated `/metrics` endpoint ([#3751](https://github.com/openeverest/openeverest/pull/3751)).
+- v2 telemetry still counted v1 `DatabaseCluster` objects and mostly reported only the version. It now derives aggregate reports from the same inventory as the metrics and supports opt-out, a custom collector, an interval and dry-run mode ([#3752](https://github.com/openeverest/openeverest/pull/3752)).
+- Backup classes could not offer CSI volume snapshots and object storage as separate choices on the same Instance. Backup classes, Instances and Backups can now select either target, while classes may support both ([#3753](https://github.com/openeverest/openeverest/pull/3753)).
+- The monitoring contract described metrics and connections but had no standard way for a provider to advertise logs, especially file-based logs that need a sidecar. Providers can now publish native or sidecar log streams, and compatible monitoring extensions can declare and consume them ([#3756](https://github.com/openeverest/openeverest/pull/3756)).
+- Clients had no shared contract for checking the permissions behind an API operation or detecting policy changes. Operations now declare their authorization requirements, clients can inspect identity and ask self-access reviews, and responses expose an authorization revision ([#3848](https://github.com/openeverest/openeverest/pull/3848), [#3854](https://github.com/openeverest/openeverest/pull/3854), [#3855](https://github.com/openeverest/openeverest/pull/3855), [#3856](https://github.com/openeverest/openeverest/pull/3856)).
+- A user could discover missing permissions only after submitting a write, and a 403 did not identify every missing grant. `dryRun=Authorization` now preflights a write, and denials include structured, field-specific causes ([#3857](https://github.com/openeverest/openeverest/pull/3857), [#3846](https://github.com/openeverest/openeverest/pull/3846)).
+- The UI could show actions that the API would reject and did not refresh when policies changed. It now checks the same authorization contract, hides denied actions, maps errors to form fields and refreshes permission decisions ([#3898](https://github.com/openeverest/openeverest/pull/3898)).
+- Providers had no standard API for stopping a supported Instance without deleting it. Providers can now implement start and stop behavior controlled through `spec.lifecycle.runPolicy` ([#3591](https://github.com/openeverest/openeverest/pull/3591)).
+- Independently versioned OpenEverest and provider builds had no reliable way to declare which core/provider contract versions worked together. Core CRDs now publish the supported contract window, and providers can validate their compatibility before accepting workloads ([#3700](https://github.com/openeverest/openeverest/pull/3700), [#3703](https://github.com/openeverest/openeverest/pull/3703)).
+- Providers needed custom UI code for ordinary string maps and scalar lists. The UI generator now renders key/value maps and ordered lists of text, numbers or select values from the provider schema ([#3566](https://github.com/openeverest/openeverest/pull/3566), [#3766](https://github.com/openeverest/openeverest/pull/3766)).
 
 ### Changed and improved
 
-- RBAC review requests are batched, rate-limited and can report scope decisions for actions whose object is not selected yet ([#3849](https://github.com/openeverest/openeverest/pull/3849), [#3853](https://github.com/openeverest/openeverest/pull/3853), [#3861](https://github.com/openeverest/openeverest/pull/3861), [#3966](https://github.com/openeverest/openeverest/pull/3966)).
-- Review answers account for preset copies and the permissions required by their references ([#3860](https://github.com/openeverest/openeverest/pull/3860), [#3900](https://github.com/openeverest/openeverest/pull/3900)).
-- Policy validation reports rules that cannot be used in namespaces the subject cannot read ([#3925](https://github.com/openeverest/openeverest/pull/3925)).
-- The controller creates missing installation defaults at startup ([#3758](https://github.com/openeverest/openeverest/pull/3758)).
-- Integration charts carry the OpenEverest contract version ([#3739](https://github.com/openeverest/openeverest/pull/3739)).
-- New providers can be held until the installed OpenEverest core supports their contract ([#3731](https://github.com/openeverest/openeverest/pull/3731)).
-- `everestctl` output is selected with `-o/--output` ([#3642](https://github.com/openeverest/openeverest/pull/3642)).
+- Permission-aware pages could require many individual reviews and could not decide whether an action was available before an object was selected. Reviews can now be batched and limited per user, and return `all`, `some` or `none` for an unbound scope without listing objects ([#3849](https://github.com/openeverest/openeverest/pull/3849), [#3853](https://github.com/openeverest/openeverest/pull/3853), [#3861](https://github.com/openeverest/openeverest/pull/3861), [#3966](https://github.com/openeverest/openeverest/pull/3966)).
+- A review could omit permissions required by an exact preset copy or by references stored in that preset. Preset review answers now evaluate every authorization path and list the additional grants required by the referenced objects ([#3860](https://github.com/openeverest/openeverest/pull/3860), [#3900](https://github.com/openeverest/openeverest/pull/3900)).
+- A policy could grant access to objects in a namespace that the subject could not list, producing rules that appeared valid but were unusable. Policy validation now warns about those inaccessible namespace scopes ([#3925](https://github.com/openeverest/openeverest/pull/3925)).
+- Installers could start OpenEverest without default accounts, RBAC policy or settings when they did not generate those resources. Startup now creates only missing defaults and preserves values that already exist ([#3758](https://github.com/openeverest/openeverest/pull/3758)).
+- Monitoring integration charts did not identify the OpenEverest contract they were built against. Charts now carry a contract-version stamp so release tooling and installers can detect incompatible integrations ([#3739](https://github.com/openeverest/openeverest/pull/3739)).
+- Admission could be bypassed by some GitOps or rendered-manifest workflows, allowing an incompatible provider process to start. A newly rolled-out provider now remains unready until the installed core supports its contract or an acknowledgement permits it ([#3731](https://github.com/openeverest/openeverest/pull/3731)).
+- `everestctl` used separate, inconsistent flags for JSON and YAML output. Scripts must now select machine-readable output with `-o/--output`, for example `-o json` or `-o yaml`; default human-readable output is unchanged ([#3642](https://github.com/openeverest/openeverest/pull/3642)).
 
 ### Fixed
 
-- PITR restores outside the restorable window were accepted ([#3798](https://github.com/openeverest/openeverest/pull/3798)).
-- Policy checks on presets could miss reference permissions ([#3563](https://github.com/openeverest/openeverest/pull/3563), [#3900](https://github.com/openeverest/openeverest/pull/3900)).
-- Backup and restore event authorization did not consistently use the owning Instance ([#3636](https://github.com/openeverest/openeverest/pull/3636)).
-- A deep link was lost after sign-in ([#3661](https://github.com/openeverest/openeverest/pull/3661)).
-- OpenShift system namespaces were listed ([#3734](https://github.com/openeverest/openeverest/pull/3734)).
-- Plugin status conditions were not applied with server-side apply ([#3744](https://github.com/openeverest/openeverest/pull/3744)).
-- The instance form displayed the quantity unit on the wrong part of a field ([#3826](https://github.com/openeverest/openeverest/pull/3826)).
+- A point-in-time restore outside the provider's restorable window could be accepted and take an existing database down. Restore creation now rejects times before or after the published window, or while the window is unavailable ([#3798](https://github.com/openeverest/openeverest/pull/3798)).
+- A user with Instance creation permission could be denied when copying an exact preset if a referenced object was not directly readable, even though the preset path should permit that copy. Authorization now falls back to the exact-preset path without allowing customized copies ([#3563](https://github.com/openeverest/openeverest/pull/3563), [#3900](https://github.com/openeverest/openeverest/pull/3900)).
+- Backup and Restore event checks were keyed to the event object's name instead of consistently following the same permissions as the owning Instance. Events are now authorized through their owner, with backup-storage and namespace-wide checks for external backups ([#3836](https://github.com/openeverest/openeverest/pull/3836)).
+- Signing in from a protected URL could discard the original path and send the user to the default database page. Credential and SSO login now preserve a sanitized same-application deep link until authentication completes ([#3661](https://github.com/openeverest/openeverest/pull/3661)).
+- The namespace endpoint included OpenShift's reserved platform namespaces, cluttering the UI and client lists with roughly 70 system namespaces. It now filters `openshift` and `openshift-*` while preserving names that merely contain `openshift` ([#3734](https://github.com/openeverest/openeverest/pull/3734)).
+- Plugin status updates replaced the full conditions list from a stale read, so one controller could erase or roll back conditions owned by another. The controller now server-side-applies only its own conditions, allowing other writers to retain theirs ([#3744](https://github.com/openeverest/openeverest/pull/3744)).
+- A quantity entered in the Instance wizard summary could be interpreted in the wrong base unit; for example, `6 Gi` could appear as a very small scientific-notation value. Form values are now formatted in the field's declared unit while API values keep their existing conversion behavior ([#3826](https://github.com/openeverest/openeverest/pull/3826)).
 
 ## Known limitations
 
