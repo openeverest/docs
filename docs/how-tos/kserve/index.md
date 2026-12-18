@@ -1,6 +1,19 @@
 # KServe how-tos
 
-This section collects task-focused guides for running model-serving workloads
-with KServe in OpenEverest. The first guides will cover provider-specific
-configuration, operations, and workflows that differ from the shared General
-guides.
+These guides cover model-serving workflows with KServe. The
+OpenEverest `Instance` and connection-Secret contracts are shared across
+providers, while the model source, serving runtime, compute profile, and
+inference API are specific to the selected topology.
+
+Use the `predictor` topology for predictive and embedding models served by a
+KServe runtime. Use the `llm` topology for vLLM-based generative models. The
+`llm` topology adds model size, GPU or CPU profile, context, KV-cache, and
+parallelism choices that are not relevant to a conventional predictor.
+
+KServe models are downloaded from the storage URI you provide. Plan for
+registry or object-store credentials, model licenses, outbound network access,
+and sufficient CPU, memory, or GPU capacity before deployment.
+
+## Start here
+
+- [Serve an sklearn model](serve-sklearn-model.md)
