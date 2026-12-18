@@ -4,7 +4,7 @@ A monitoring extension connects OpenEverest instances to one monitoring technolo
 
 :::info[Work in progress]
 
-The monitoring extension API is new in OpenEverest 2.0.0 Alpha 1 and is still evolving.
+The monitoring extension API is new in OpenEverest 2.0 and is still evolving.
 
 :::
 
@@ -22,7 +22,7 @@ Users then create `MonitoringDestination`s of the class and reference them from 
 Monitoring is a contract between three parties: the core, the provider of the instance and the monitoring extension.
 
 - **Provider-managed classes** are fulfilled by the provider. The provider declares in `Provider.spec.monitoring.integrations` which operator-native integrations it can render, for example `pmm` with a range of supported agent versions. When an instance sends to a destination of such a class, the provider configures its Operator to run the agent, using the agent image named by the class. The extension only checks destinations.
-- **Extension-managed classes** are fulfilled by the extension. The provider declares in `Provider.spec.monitoring.componentTypes` what each component exposes — native metrics, metrics through an exporter, or none — and publishes the actual endpoints of each instance in `Instance.status.monitoring.sources`. The extension's controller turns them into the configuration of its backend, for example one Prometheus `PodMonitor` per component.
+- **Extension-managed classes** are fulfilled by the extension. The provider declares what each component exposes in `Provider.spec.monitoring.componentTypes`, then publishes the active metrics, connections and logs in `Instance.status.monitoring.sources`. The extension's controller turns those sources into backend configuration, for example one Prometheus `PodMonitor` or log collector rule per component.
 
 The core connects the two: for every instance entry it creates a `MonitoringBinding`, decides whether the provider and the class are compatible and in which mode, and reports the result on the binding and on the instance. Each condition has exactly one writer, and extensions never write `Instance` resources.
 
@@ -35,10 +35,91 @@ A monitoring extension also needs to respect the provider contract:
 - declare every `MonitoringClass` it installs and the mode in which each class is fulfilled;
 - validate the destination parameters and authentication modes declared by the class;
 - write only the status it owns — destination `Ready` and binding `Configured`;
-- for an extension-managed class, require only the metrics or connection capabilities published by the provider;
+- for an extension-managed class, require only the metrics, connection or log capabilities published by the provider;
 - for a provider-managed class, match the operator-native integration and supported agent versions declared by the provider.
 
 The API types and CRD reference are documented in [Monitoring custom resources](../crd/monitoring.md). The foundational API was introduced in [openeverest/openeverest#3440](https://github.com/openeverest/openeverest/pull/3440).
+
+## Expose log sources
+
+Declare logs on each supported Provider component type:
+
+```yaml
+spec:
+  monitoring:
+    componentTypes:
+      postgresql:
+        metrics: Exporter
+        logs:
+          source: Sidecar
+          types:
+            - type: postgresql
+            - type: audit
+              sensitive: true
+```
+
+`source` is `Native` when the engine writes to a container stream already, or `Sidecar` when the provider can run a tailer for file-based logs. The type names are part of the provider contract. Mark sensitive log types so class and destination authors can decide whether to consume them.
+
+The provider's status must describe the active streams:
+
+```yaml
+status:
+  monitoring:
+    sources:
+      logs:
+        - component: engine
+          kind: postgresql
+          podSelector:
+            openeverest.io/instance: orders-db
+          container: engine-logs
+          types:
+            - audit
+          format: Text
+          multilineStart: '^[0-9]{4}-[0-9]{2}-[0-9]{2}'
+```
+
+`format` is `JSON` for one complete JSON object per line or `Text`. `multilineStart` is an RE2 expression for the first line of a multiline text record and is not valid for JSON.
+
+An extension consumes the complete stream from the selected container. It cannot filter individual records by the `types` list. Treat the whole stream according to its most sensitive type.
+
+The provider-runtime API controls when the provider starts a Sidecar:
+
+- `OnDemand` means the provider runs optional sources while a compatible destination consumes them.
+- `Always` means the provider keeps them available for an independently configured collector.
+
+Native container output exists independently of the source policy, but the provider publishes it according to the Instance's contract and the destinations that consume it.
+
+## Require and consume signals
+
+An extension-managed class has two related settings:
+
+- `requires` names capabilities that every compatible provider must have.
+- `signals` names optional capabilities the class consumes when they are published.
+
+For a log collector that cannot work without logs:
+
+```yaml
+spec:
+  extensionManaged:
+    requires:
+      logs: true
+    signals:
+      logs: {}
+```
+
+For a collector that can collect metrics and can also use logs:
+
+```yaml
+spec:
+  extensionManaged:
+    requires:
+      metrics: true
+    signals:
+      metrics: {}
+      logs: {}
+```
+
+Do not put logs in `requires` merely because an extension can consume them. Doing so makes providers without logs incompatible.
 
 ## Publish to the Hub
 
@@ -56,6 +137,7 @@ spec:
       executionModes: [ExtensionManaged]
       requires:
         metrics: true
+        logs: true
 ```
 
 | Field | Meaning |
@@ -65,6 +147,7 @@ spec:
 | `executionModes` | How the classes are fulfilled: `ProviderManaged`, `ExtensionManaged`, or both. |
 | `requires.metrics` | The providers' components must publish metrics endpoints. Use for extension-managed metric collectors. |
 | `requires.connection` | The providers must publish connection endpoints and accept pod annotations. Use for external agents that discover database connections. |
+| `requires.logs` | The providers must publish container log streams. Use when the integration cannot operate without logs. |
 | `nativeIntegration` | The operator-native integration name required by a provider-managed class, matched against `Provider.spec.monitoring.integrations`. |
 
 Declare the chart, version, and Helm release settings under `spec.artifacts` and `spec.install`, and put external services — for example a PMM server or Prometheus Operator — in `spec.install.prerequisites`. The Hub formula describes discovery and installation; the external monitoring system is not part of the extension's controller chart.
