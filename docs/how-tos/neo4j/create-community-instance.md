@@ -239,7 +239,7 @@ kubectl get provider neo4j \
 
 ## Next steps
 
-- [Connect to an instance](../../use/connect.md)
+- [Connect to an instance](../general/connect-to-instance.md)
 - [TLS for database instances](../../security/database_tls.md)
 - [Configure backup storage](../../backups_and_restore/backup_storage.md)
 - [Change and delete instances](../../use/manage_instances.md)
