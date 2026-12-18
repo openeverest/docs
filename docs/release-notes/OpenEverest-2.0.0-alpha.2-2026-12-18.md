@@ -1,11 +1,5 @@
 # What's new in OpenEverest 2.0.0 Alpha 2
 
-:::warning[Alpha — not for production]
-
-Features and APIs can still change before General Availability. Install on a fresh cluster with providers and extensions built for this release.
-
-:::
-
 This Alpha adds permission-aware UI behavior, inventory metrics and rebuilt telemetry, provider-published log sources, and CSI volume snapshot backups.
 
 ## Release highlights
