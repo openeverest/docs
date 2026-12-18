@@ -213,7 +213,13 @@
             "type": "doc",
             "id": "how-tos/mysql/index"
           },
-          "items": []
+          "items": [
+            {
+              "type": "doc",
+              "id": "how-tos/mysql/create-group-replication-instance",
+              "label": "Create a Group Replication instance"
+            }
+          ]
         },
         {
           "type": "category",
