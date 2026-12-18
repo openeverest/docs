@@ -217,6 +217,22 @@
         },
         {
           "type": "category",
+          "label": "ClickHouse",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "how-tos/clickhouse/index"
+          },
+          "items": [
+            {
+              "type": "doc",
+              "id": "how-tos/clickhouse/create-standalone-instance",
+              "label": "Create a standalone instance"
+            }
+          ]
+        },
+        {
+          "type": "category",
           "label": "KServe",
           "collapsed": true,
           "link": {
