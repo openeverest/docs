@@ -14,7 +14,7 @@ version bundles come from the installed provider.
 You need:
 
 - a Kubernetes cluster with a default StorageClass;
-- OpenEverest 2.0.0-alpha.1 installed in `everest-system`;
+- a compatible OpenEverest installation in `everest-system`;
 - Helm 3 and `kubectl` configured for the cluster.
 
 Before installing a provider, check the versions and Kubernetes compatibility
@@ -27,7 +27,6 @@ Install the Percona Server for MySQL provider and its bundled operator:
 ```sh
 helm install provider-percona-server-mysql \
   oci://ghcr.io/openeverest/charts/provider-percona-server-mysql \
-  --version 0.3.2 \
   --namespace everest-system
 ```
 
@@ -62,7 +61,6 @@ spec:
     name: percona-server-mysql
   topology:
     type: groupreplication
-  version: "8.4.10-10.1"
   deletionPolicy: Cascade
   components:
     engine:
@@ -117,8 +115,8 @@ kubectl get instances -n mysql-demo -w
 Expected final state:
 
 ```text
-NAME           PROVIDER               VERSION        AVAILABLE   STATUS   AGE
-inventory-db   percona-server-mysql   8.4.10-10.1    True        Ready    4m
+NAME           PROVIDER               AVAILABLE   STATUS   AGE
+inventory-db   percona-server-mysql   True        Ready    4m
 ```
 
 Verify that the operator created three MySQL pods and one HAProxy pod:
@@ -163,7 +161,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: mysql
-          image: mysql:8.4
+          image: mysql:8
           env:
             - name: MYSQL_HOST
               valueFrom:
@@ -189,7 +187,7 @@ spec:
           args:
             - >-
               exec mysql --ssl-mode=REQUIRED --batch --skip-column-names
-              --execute="SELECT VERSION(); SELECT MEMBER_STATE, COUNT(*)
+              --execute="SELECT MEMBER_STATE, COUNT(*)
               FROM performance_schema.replication_group_members
               GROUP BY MEMBER_STATE;"
 ```
@@ -206,7 +204,6 @@ kubectl logs job/verify-inventory-db -n mysql-demo
 Expected output:
 
 ```text
-8.4.10-10
 ONLINE  3
 ```
 
