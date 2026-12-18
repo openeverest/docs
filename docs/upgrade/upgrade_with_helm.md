@@ -14,7 +14,7 @@ The procedure below describes how upgrades work, for patch releases and for futu
 
 - Read the [release notes](../release-notes/release_notes_index.md) of the target version, especially the breaking changes.
 - Check that every installed provider and other extension has a release that works with the target version. See [Upgrade order](../extend/compatibility.md#upgrade-order).
-- Back up your instances. See [Create backups](../backups_and_restore/create_backups.md).
+- Back up your instances. See [Create a backup](../how-tos/general/create-backup.md).
 - Check your current releases:
 
     ```sh

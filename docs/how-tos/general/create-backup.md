@@ -1,16 +1,133 @@
-# Create backups
+# Create a backup
 
-You need a provider and a BackupClass that support the target you want to use:
+Create one on-demand backup of a running instance and verify that it is usable
+for restore. The procedure is provider-independent; the installed provider
+determines the BackupClass, target types, and any technology-specific
+parameters.
 
-- a [BackupStorage](backup_storage.md) in the Instance's namespace for storage-backed backups;
+## Prerequisites
+
+You need:
+
+- an Instance in **Ready** state;
+- a provider and a BackupClass that support the selected target;
+- a [BackupStorage](../../backups_and_restore/backup_storage.md) in the
+  Instance's namespace for storage-backed backups;
 - a CSI snapshot implementation and a snapshot-capable BackupClass for volume snapshot backups.
 
-List the installed classes and inspect a candidate:
+List the installed classes:
 
 ```sh
 kubectl get backupclasses
 kubectl get backupclass <class-name> -o yaml
 ```
+
+The BackupClass lists supported providers and target types. The BackupStorage
+reports which BackupClasses are compatible with it:
+
+```sh
+kubectl get backupstorage s3-backups -n demo -o json \
+  | jq '.status.backupClasses[]'
+```
+
+Do not create a backup until both the storage's `Accepted` condition and the
+selected class's compatibility are valid.
+
+## 1. Configure backups on the Instance
+
+Storage-backed backups are configured in `spec.backup`. Use the BackupClass
+and BackupStorage that match the Instance's provider:
+
+```yaml title="orders-db-backup.yaml"
+apiVersion: core.openeverest.io/v1alpha1
+kind: Instance
+metadata:
+  name: orders-db
+  namespace: demo
+spec:
+  providerRef:
+    name: provider-cloudnative-pg
+  backup:
+    enabled: true
+    classRef:
+      name: cnpg-barman-plugin
+    storages:
+      - storageRef:
+          name: s3-backups
+```
+
+Apply the patch:
+
+```sh
+kubectl patch instance orders-db -n demo --type=merge \
+  -p '{"spec":{"backup":{"enabled":true,"classRef":{"name":"cnpg-barman-plugin"},"storages":[{"storageRef":{"name":"s3-backups"}}]}}}'
+```
+
+Wait for the provider to apply the configuration:
+
+```sh
+kubectl get instance orders-db -n demo -o json \
+  | jq '.status.conditions[]
+      | select(.type == "BackupConfigured" or .type == "Ready")'
+```
+
+`BackupConfigured=True` confirms that the provider accepted the selected
+storage. If configuration adds a plugin or sidecar, wait for the Instance to
+return to `Ready` before creating the on-demand backup.
+
+## 2. Create an on-demand backup
+
+Create a `Backup` that names the Instance, class, and storage:
+
+```yaml title="orders-db-before-migration.yaml"
+apiVersion: backup.openeverest.io/v1alpha1
+kind: Backup
+metadata:
+  name: orders-db-before-migration
+  namespace: demo
+spec:
+  origin:
+    type: Instance
+    instanceRef:
+      name: orders-db
+  classRef:
+    name: cnpg-barman-plugin
+  storageRef:
+    name: s3-backups
+```
+
+```sh
+kubectl apply -f orders-db-before-migration.yaml
+```
+
+## 3. Verify the backup
+
+Watch the state:
+
+```sh
+kubectl get backup orders-db-before-migration -n demo -w
+```
+
+Only `Succeeded` backups are usable for restore. Inspect the state, message,
+storage path, and source metadata:
+
+```sh
+kubectl get backup orders-db-before-migration -n demo -o json \
+  | jq '{state: .status.state, message: .status.message,
+         path: .status.path, sourceMetadata: .status.sourceMetadata}'
+```
+
+If the state becomes `Failed` or `Error`, inspect the `Backup`, the Instance,
+and the provider logs before retrying:
+
+```sh
+kubectl describe backup orders-db-before-migration -n demo
+kubectl describe instance orders-db -n demo
+```
+
+Do not create a backup while the provider is still rolling a backup plugin or
+agent into the database pods. Wait for the Instance to report the latest
+generation as `Ready`.
 
 ## Take a storage-backed backup in the UI
 
@@ -25,7 +142,7 @@ The backup appears in the list with its **Status**, **Storage**, **Started** and
 
 You can add schedules when you create an instance — in the **Backups** step — or later on the instance's **Backups** tab.
 
-![The Backups step of the creation wizard](../images/v2-create-backups-step.png)
+![The Backups step of the creation wizard](../../images/v2-create-backups-step.png)
 
 1. Click **Create backup schedule**.
 2. Enter a name for the schedule and select the **Backup storage**.
@@ -57,11 +174,11 @@ metadata:
   namespace: demo
 spec:
   providerRef:
-    name: provider-percona-postgresql
+    name: provider-cloudnative-pg
   backup:
     enabled: true
     classRef:
-      name: pg                 # kubectl get backupclasses
+      name: cnpg-barman-plugin # kubectl get backupclasses
     storages:
       - storageRef:
           name: s3-backups
@@ -90,7 +207,7 @@ spec:
     instanceRef:
       name: orders-db
   classRef:
-    name: pg
+    name: cnpg-barman-plugin
   storageRef:
     name: s3-backups
 ```
