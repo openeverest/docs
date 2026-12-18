@@ -230,7 +230,7 @@ provides a simpler high-availability path when one shard is sufficient.
 
 ## Next steps
 
-- [Connect to an instance](../../use/connect.md)
+- [Connect to an instance](../general/connect-to-instance.md)
 - [TLS for database instances](../../security/database_tls.md)
 - [Monitoring](../../use/monitoring.md)
 - [Change and delete instances](../../use/manage_instances.md)
