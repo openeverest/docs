@@ -9,7 +9,7 @@ What a user can do is decided by [role-based access control](rbac.md). Built-in 
 
 :::note
 
-This page is about the users who log in to OpenEverest. To manage the users *inside* your databases, use the connection credentials of each instance (see [Connect to an instance](../use/connect.md)) or look for a user-management plugin in the [Plugin Hub](../extend/hub.md).
+This page is about the users who log in to OpenEverest. To manage the users *inside* your databases, use the connection credentials of each instance (see [Connect to an instance](../how-tos/general/connect-to-instance.md)) or look for a user-management plugin in the [Plugin Hub](../extend/hub.md).
 
 :::
 
