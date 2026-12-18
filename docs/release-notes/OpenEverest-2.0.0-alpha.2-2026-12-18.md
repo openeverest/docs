@@ -22,7 +22,7 @@ See [Role-based access control](../administer/rbac.md).
 
 ### OpenEverest inventory metrics and rebuilt telemetry
 
-The controller exposes Prometheus metrics at its authenticated `/metrics` endpoint. The inventory covers providers, plugins and classes, instances and their conditions, requested resources, monitoring destinations, backup storages, backups, restores and point-in-time recovery availability. The Helm chart can create a ServiceMonitor, and the chart creates a ClusterRole for a Prometheus service account.
+The controller exposes Prometheus metrics at its authenticated `/metrics` endpoint. The inventory covers providers, plugins and classes, instances and their conditions, requested resources, monitoring destinations, backup storages, backups, restores and point-in-time recovery availability. The Helm chart can create a ServiceMonitor, and the chart creates a ClusterRole for a Prometheus service account. The API server serves its own metrics the same way, over HTTPS to scrapers that the Kubernetes API authenticates and authorizes, when enabled with the chart's `server.metrics` values ([#3902](https://github.com/openeverest/openeverest/pull/3902)).
 
 The metrics include namespace, Instance and storage names. Restrict access to the endpoint accordingly.
 
@@ -99,6 +99,8 @@ See [Create backups](../backups_and_restore/create_backups.md) and [Backups and 
 
 - Writes that support dry run accept `dryRun=Authorization` for permission-only checks.
 - Event streams close when the access token expires.
+- The API server refuses to start when `ACCESS_TOKEN_TTL` is below one second, and a token without an expiry is rejected with `401` ([#3840](https://github.com/openeverest/openeverest/pull/3840)).
+- Each user can hold at most `EVENT_STREAMS_PER_USER` event streams at once on each API server replica (default `5`). Above that, opening a stream returns `429` with `Retry-After` ([#3950](https://github.com/openeverest/openeverest/pull/3950)).
 - Unknown clusters are rejected instead of being treated as the cluster named `main`.
 - `everestctl` uses `-o/--output` instead of the removed `--json` and `--yaml` flags.
 - The v1 lifecycle commands are hidden in a v2 CLI build.
@@ -117,6 +119,7 @@ See [Create backups](../backups_and_restore/create_backups.md) and [Backups and 
 - Providers had no standard API for stopping a supported Instance without deleting it. Providers can now implement start and stop behavior controlled through `spec.lifecycle.runPolicy` ([#3591](https://github.com/openeverest/openeverest/pull/3591)).
 - Independently versioned OpenEverest and provider builds had no reliable way to declare which core/provider contract versions worked together. Core CRDs now publish the supported contract window, and providers can validate their compatibility before accepting workloads ([#3700](https://github.com/openeverest/openeverest/pull/3700), [#3703](https://github.com/openeverest/openeverest/pull/3703)).
 - Providers needed custom UI code for ordinary string maps and scalar lists. The UI generator now renders key/value maps and ordered lists of text, numbers or select values from the provider schema ([#3566](https://github.com/openeverest/openeverest/pull/3566), [#3766](https://github.com/openeverest/openeverest/pull/3766)).
+- The create wizard only offered cluster-scoped presets, although a namespace-scoped `InstancePreset` can pin namespace references such as backup storages and monitoring destinations. The wizard now also offers the presets of the selected namespace ([#3683](https://github.com/openeverest/openeverest/pull/3683)).
 
 ### Changed and improved
 
@@ -125,7 +128,9 @@ See [Create backups](../backups_and_restore/create_backups.md) and [Backups and 
 - A policy could grant access to objects in a namespace that the subject could not list, producing rules that appeared valid but were unusable. Policy validation now warns about those inaccessible namespace scopes ([#3925](https://github.com/openeverest/openeverest/pull/3925)).
 - Installers could start OpenEverest without default accounts, RBAC policy or settings when they did not generate those resources. Startup now creates only missing defaults and preserves values that already exist ([#3758](https://github.com/openeverest/openeverest/pull/3758)).
 - Monitoring integration charts did not identify the OpenEverest contract they were built against. Charts now carry a contract-version stamp so release tooling and installers can detect incompatible integrations ([#3739](https://github.com/openeverest/openeverest/pull/3739)).
-- Admission could be bypassed by some GitOps or rendered-manifest workflows, allowing an incompatible provider process to start. A newly rolled-out provider now remains unready until the installed core supports its contract or an acknowledgement permits it ([#3731](https://github.com/openeverest/openeverest/pull/3731)).
+- `helm upgrade` replaced the CRDs of any installed release, even one the new release can't upgrade in place. The `everest-crds` chart now refuses such an upgrade before applying anything ([helm-charts#166](https://github.com/openeverest/helm-charts/pull/166)).
+- The Plugin Hub installed any extension release, even one built for another OpenEverest. It now checks a release against the installed OpenEverest before installing it, and offers the newest release that works with it ([plugin-hub#36](https://github.com/openeverest/plugin-hub/pull/36)).
+- Nothing stopped a provider built for another OpenEverest contract from starting. Providers built with the updated provider-runtime now stay unready until the installed core supports their contract, or an acknowledgement permits it ([#3731](https://github.com/openeverest/openeverest/pull/3731)).
 - `everestctl` used separate, inconsistent flags for JSON and YAML output. Scripts must now select machine-readable output with `-o/--output`, for example `-o json` or `-o yaml`; default human-readable output is unchanged ([#3642](https://github.com/openeverest/openeverest/pull/3642)).
 
 ### Fixed
@@ -140,8 +145,8 @@ See [Create backups](../backups_and_restore/create_backups.md) and [Backups and 
 
 ## Known limitations
 
-- Install Alpha 2 on a fresh cluster. There is no supported upgrade path between Alpha releases or from OpenEverest 1.x yet.
-- Provider, integration and OpenEverest charts are versioned independently. Install releases that advertise compatibility with Alpha 2.
+- Install Alpha 2 on a fresh cluster. `helm upgrade` of the `everest-crds` chart refuses to upgrade Alpha 1 in place, and there is no upgrade path from OpenEverest 1.x yet. Back up your databases, [uninstall Alpha 1, including its CRDs](../uninstall/uninstall_everest_helm.md), then install Alpha 2. Removing the CRDs deletes every Instance.
+- Provider, integration and OpenEverest charts are versioned independently. Provider and integration releases built for Alpha 2 follow this release; until they are published, the Plugin Hub shows the current releases as "Compatibility not declared".
 - A core capability does not guarantee provider support. Check the installed `BackupClass` for snapshot support and the installed Provider and `MonitoringClass` for log-source support.
 - Volume snapshot availability depends on the Kubernetes distribution, CSI driver, snapshot CRDs, controller and VolumeSnapshotClass.
 - UI support for snapshot backup creation is not part of this release-note claim. Snapshot workflows must be confirmed against the released provider and UI.
@@ -158,7 +163,7 @@ helm install everest-core openeverest/openeverest \
   --namespace everest-system --create-namespace
 ```
 
-Install providers and monitoring extensions from the [Plugin Hub](../extend/hub.md). Select versions that declare compatibility with OpenEverest `2.0.0-alpha.2`.
+Install providers and monitoring extensions from the [Plugin Hub](../extend/hub.md). It checks each release against the installed OpenEverest before installing it. Releases built before Alpha 2 show "Compatibility not declared" until releases built for Alpha 2 are published.
 
 ## Full changelog
 
