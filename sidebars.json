@@ -193,13 +193,8 @@
                 },
                 {
                   "type": "doc",
-                  "id": "backups_and_restore/restore",
-                  "label": "Restore a backup"
-                },
-                {
-                  "type": "doc",
-                  "id": "backups_and_restore/create_from_backup",
-                  "label": "Create an instance from a backup"
+                  "id": "how-tos/general/restore-from-backup",
+                  "label": "Restore from a backup"
                 }
               ]
             }

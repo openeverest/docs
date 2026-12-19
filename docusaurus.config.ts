@@ -167,6 +167,14 @@ const config: Config = {
             from: '/next/use/connect',
             to: '/next/how-tos/general/connect-to-instance',
           },
+          {
+            from: '/next/backups_and_restore/restore',
+            to: '/next/how-tos/general/restore-from-backup',
+          },
+          {
+            from: '/next/backups_and_restore/create_from_backup',
+            to: '/next/how-tos/general/restore-from-backup',
+          },
         ],
         // While a version is the latest stable one it is served at /current/;
         // keep its versioned URL (e.g. /1.17/...) working as a redirect.
