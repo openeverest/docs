@@ -296,6 +296,21 @@
           "items": [
             {
               "type": "doc",
+              "id": "how-tos/kserve/serve-llm-with-ai-gateway",
+              "label": "Serve an LLM through the AI Gateway"
+            },
+            {
+              "type": "doc",
+              "id": "how-tos/kserve/serve-model-across-gpu-nodes",
+              "label": "Serve across GPU nodes"
+            },
+            {
+              "type": "doc",
+              "id": "how-tos/kserve/add-semantic-cache",
+              "label": "Add a semantic cache"
+            },
+            {
+              "type": "doc",
               "id": "how-tos/kserve/serve-sklearn-model",
               "label": "Serve an sklearn model"
             }

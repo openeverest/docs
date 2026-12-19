@@ -16,4 +16,7 @@ and sufficient CPU, memory, or GPU capacity before deployment.
 
 ## Start here
 
+- [Serve an LLM through the AI Gateway](serve-llm-with-ai-gateway.md)
+- [Serve a model across GPU nodes](serve-model-across-gpu-nodes.md)
+- [Add a Valkey semantic cache](add-semantic-cache.md)
 - [Serve an sklearn model](serve-sklearn-model.md)
