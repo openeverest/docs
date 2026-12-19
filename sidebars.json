@@ -161,6 +161,11 @@
                 },
                 {
                   "type": "doc",
+                  "id": "how-tos/general/measure-resource-consumption",
+                  "label": "Measure resource consumption"
+                },
+                {
+                  "type": "doc",
                   "id": "use/monitoring",
                   "label": "Monitoring"
                 }

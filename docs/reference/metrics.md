@@ -9,6 +9,10 @@ These metrics describe OpenEverest objects. Metrics of the database engines them
 | OpenEverest metrics | Inventory, status, class/destination health, requested resources, backups and restores. |
 | Provider and monitoring extensions | Database and engine metrics, such as queries, replication and engine resource use. |
 
+For an end-to-end setup, Prometheus examples, the Grafana dashboard and a
+support-report workflow, see
+[Measure OpenEverest resource consumption](../how-tos/general/measure-resource-consumption.md).
+
 ## Scrape the metrics
 
 The controller serves the metrics at `https://everest-controller-metrics.everest-system.svc:8443/metrics`. Clients must authenticate with a Kubernetes token that is allowed to `get` the `/metrics` URL. The chart creates the `everest-metrics-reader` ClusterRole for that: bind it to the service account your Prometheus runs as.
@@ -125,6 +129,15 @@ Instances, namespaces and providers are named by the `openeverest_instance`, `op
 | `openeverest_instance_last_successful_backup_timestamp_seconds` | `openeverest_namespace`, `openeverest_instance`, `storage` | When the latest successful backup to a backup storage completed. The value is `0` when a backup schedule is enabled but no successful backup has run yet. |
 
 Resources come from the instance spec, so they are a lower bound: components the provider adds by default, sidecars and exporters aren't counted, and neither are resources a spec doesn't set.
+
+:::warning
+
+Resource metrics show requested inventory, not actual CPU consumption or a
+billable consumption record. Historical totals depend on Prometheus scrape
+coverage and retention. Use the
+[resource-consumption how-to](../how-tos/general/measure-resource-consumption.md)
+to label and export estimates consistently.
+:::
 
 ### Backups and restores
 
