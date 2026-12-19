@@ -8,6 +8,7 @@ where a provider requires additional steps.
 
 - [Create an instance](create-instance.md)
 - [Connect to an instance](connect-to-instance.md)
+- [Expose an instance](expose-instance.md)
 
 Additional guides will cover provider installation, backup storage, backup and
 restore, monitoring, and instance changes.
