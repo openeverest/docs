@@ -40,7 +40,7 @@ graph LR
 | Task | Where |
 | --- | --- |
 | Add a bucket for backups | **Settings** > **Backups storages** — [Backup storage](backup_storage.md) |
-| Take a backup now, or schedule backups | The instance's **Backups** tab — [Create backups](create_backups.md) |
+| Take a backup now, or schedule backups | The instance's **Backups** tab — [Create a backup](../how-tos/general/create-backup.md) |
 | Enable point-in-time recovery | The instance's **Backups** tab — [Point-in-time recovery](pitr.md) |
 | Restore an instance from a backup or a point in time | **Actions** > **Restore from a backup** — [Restore a backup](restore.md) |
 | Create a new instance from a backup | **Actions** > **Create DB from a backup** — [Create an instance from a backup](create_from_backup.md) |

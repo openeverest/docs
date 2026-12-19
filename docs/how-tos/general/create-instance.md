@@ -92,4 +92,4 @@ See [Instance](../../crd/instance.md) for the full reference. For a complete, te
 ## Next steps
 
 - [Connect to the instance](connect-to-instance.md).
-- [Set up backups](../../backups_and_restore/create_backups.md).
+- [Create a backup](create-backup.md).

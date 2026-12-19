@@ -42,7 +42,7 @@ When something needs attention, the instance page shows an alert with the reason
 Click an instance to open its details. The page has these tabs:
 
 - **Overview** — basic information, [connection details](../how-tos/general/connect-to-instance.md), and cards with the instance's configuration, grouped as the provider defines them (for example *Resources*, *Proxy* or *Advanced configuration*). Cards that can be changed have an **Edit** button. See [Change and delete instances](manage_instances.md).
-- **Backups** — the instance's backups and backup schedules, and point-in-time recovery. See [Create backups](../backups_and_restore/create_backups.md).
+- **Backups** — the instance's backups and backup schedules, and point-in-time recovery. See [Create a backup](../how-tos/general/create-backup.md).
 - **Restores** — the history and status of restores into this instance. See [Restore a backup](../backups_and_restore/restore.md).
 
 [Generic plugins](../extend/generic-plugins.md) can add their own tabs and overview cards, for example to browse data or show metrics.
