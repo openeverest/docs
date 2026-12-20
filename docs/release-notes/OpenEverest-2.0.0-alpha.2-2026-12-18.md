@@ -67,7 +67,7 @@ A `Backup` selects exactly one target: `storageRef` or `volumeSnapshot`. Snapsho
 
 Snapshot behavior depends on the provider, its BackupClass, the Kubernetes CSI snapshot implementation and the selected VolumeSnapshotClass.
 
-See [Create backups](../backups_and_restore/create_backups.md) and [Backups and restores](../crd/backups.md).
+See [Create a backup](../how-tos/general/create-backup.md) and [Backups and restores](../crd/backups.md).
 
 ## Behavior changes
 
