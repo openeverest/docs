@@ -33,23 +33,36 @@ Database-engine metrics, such as replication, query latency and actual CPU
 usage, come from [monitoring extensions](../../use/monitoring.md). They are
 separate from the OpenEverest inventory metrics described here.
 
-## 1. Decide where Prometheus attaches the cluster name
+## 1. Decide where to attach the cluster name
 
 OpenEverest metrics do not carry a cluster label. A single-cluster Prometheus
-can omit one, but a multi-cluster or federated setup must add a stable label at
-ingestion.
+can omit one, but a multi-cluster setup must add a stable label at ingestion.
 
-Use a `cluster` external label in Prometheus:
+For the Prometheus you query directly, attach the label during scraping. The
+OpenEverest metrics endpoint is scraped by a `ServiceMonitor`, so add a metric
+relabeling to it:
 
-```yaml
-global:
-  scrape_interval: 30s
-  external_labels:
-    cluster: production-eu
+```sh
+kubectl get servicemonitor everest-controller -n everest-system -o json \
+  | jq '.spec.endpoints[0].metricRelabelings = [
+          {
+            "action": "replace",
+            "targetLabel": "cluster",
+            "replacement": "production-eu"
+          }
+        ]' \
+  | kubectl apply -f -
 ```
 
 Choose an identifier that is stable across Prometheus restarts and chart
 upgrades. Do not use a temporary node, Pod or Kubernetes lease name.
+
+For a plain Prometheus scrape job, use
+`metric_relabel_configs` with the same `cluster` replacement.
+
+Prometheus `external_labels` are useful for federation and remote write, but
+they are not added to that Prometheus server's local query results. Add the
+scrape label when Grafana queries the local Prometheus data source.
 
 The supplied dashboard uses the **Cluster** variable. Its **All** selection
 also works when a single-cluster Prometheus has no `cluster` label.
@@ -110,6 +123,10 @@ scrape_configs:
       credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
     tls_config:
       insecure_skip_verify: true
+    metric_relabel_configs:
+      - action: replace
+        target_label: cluster
+        replacement: production-eu
 ```
 
 Bind that Prometheus service account to `everest-metrics-reader`. Use a proper
@@ -291,7 +308,7 @@ scraping frequency does not make these spec-derived metrics billing-grade.
 | --- | --- |
 | No `openeverest_build_info` | The metrics endpoint is disabled or unreachable. Check the controller Service and the `controller.metricsBindAddress` chart value. |
 | Build info exists but inventory metrics do not | Wait for the elected controller to initialize its cache. Confirm Prometheus scrapes every controller replica. |
-| Dashboard has no cluster values | A single-cluster installation may have no `cluster` label. Select **All**. For multiple clusters, configure `external_labels`. |
+| Dashboard has no cluster values | A single-cluster installation may have no `cluster` label. Select **All**. For multiple clusters, configure the scrape-time `metric_relabel_configs` or ServiceMonitor metric relabeling. |
 | Resource totals are lower than container requests | The metric uses Instance specs and does not see all provider-defaulted containers, sidecars or exporters. |
 | Historical totals disagree with a current snapshot | Check the range, scrape interval, retention, missing samples, leader changes and Instance changes during the range. |
 | CSV includes sensitive names | Restrict the time range and filters, or redact namespace, Instance and storage names before sharing. |
