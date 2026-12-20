@@ -42,9 +42,9 @@ graph LR
 | Add a bucket for backups | **Settings** > **Backups storages** — [Backup storage](backup_storage.md) |
 | Take a backup now, or schedule backups | The instance's **Backups** tab — [Create backups](create_backups.md) |
 | Enable point-in-time recovery | The instance's **Backups** tab — [Point-in-time recovery](pitr.md) |
-| Restore an instance from a backup or a point in time | **Actions** > **Restore from a backup** — [Restore a backup](restore.md) |
-| Create a new instance from a backup | **Actions** > **Create DB from a backup** — [Create an instance from a backup](create_from_backup.md) |
-| Create an instance from a backup that is already in a bucket | **Import database** — [Import a backup from storage](create_from_backup.md#import-a-backup-from-storage) |
+| Restore an instance from a backup or a point in time | **Actions** > **Restore from a backup** — [Restore from a backup](../how-tos/general/restore-from-backup.md) |
+| Create a new instance from a backup | **Actions** > **Create DB from a backup** — [Restore into a new Instance](../how-tos/general/restore-from-backup.md#restore-into-a-new-instance) |
+| Create an instance from a backup that is already in a bucket | **Import database** — [Import a backup from storage](../how-tos/general/restore-from-backup.md#import-a-backup-from-storage) |
 
 ## Recommendations
 
@@ -52,4 +52,4 @@ graph LR
 - Treat a CSI volume snapshot as a snapshot of the current cluster's storage, not automatically as an off-cluster recovery copy.
 - Use a schedule rather than relying on on-demand backups, and set retention so the bucket does not grow forever.
 - Enable point-in-time recovery for instances where losing even a few hours of data is not acceptable.
-- Test your restores regularly by [creating a new instance from a backup](create_from_backup.md).
+- Test your restores regularly by [creating a new instance from a backup](../how-tos/general/restore-from-backup.md#restore-into-a-new-instance).

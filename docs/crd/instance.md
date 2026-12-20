@@ -64,7 +64,7 @@ spec:
 | `parameters` | Instance-level settings defined by the provider. |
 | `components` | Map of component name to [component settings](#components). Valid names depend on the provider and topology. |
 | `backup` | Backup class, storages, schedules and point-in-time recovery. See [Backups and restores](backups.md). |
-| `dataSource` | Create the instance from a backup or a point in time. See [Create an instance from a backup](../backups_and_restore/create_from_backup.md). |
+| `dataSource` | Create the instance from a backup or a point in time. See [Restore from a backup](../how-tos/general/restore-from-backup.md). |
 | `monitoring.destinations` | Up to 8 monitoring destinations to send to, each with a `name`, a `destinationRef.name` and optional `parameters`. See [Monitoring](monitoring.md). |
 | `userSecretRef.name` | Secret with the initial credentials, for providers that support it. Immutable. When omitted, the provider generates credentials. |
 | `maintenance` | How disruptive changes are approved. See [Maintenance](#maintenance). |
