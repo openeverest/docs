@@ -147,7 +147,7 @@ curl -sk \
 ## 4. Import the Grafana dashboard
 
 Download
-[`openeverest-resource-inventory.json`](https://raw.githubusercontent.com/openeverest/openeverest/main/dashboards/grafana/openeverest-resource-inventory.json)
+[`openeverest-resource-inventory.json`](https://raw.githubusercontent.com/openeverest/openeverest/main/docs/grafana/openeverest-resource-inventory.json)
 from the OpenEverest repository. In Grafana:
 
 1. Open **Dashboards**, select **New**, and choose **Import**.
