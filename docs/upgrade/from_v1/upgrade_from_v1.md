@@ -352,11 +352,12 @@ These are open at the time of writing. They are tracked under [openeverest/opene
 - MongoDB: raising the CR version to 1.24 takes down a cluster with backups and user-provided certificates only ([provider-percona-server-mongodb#204](https://github.com/openeverest/provider-percona-server-mongodb/issues/204)). Don't approve that maintenance on such a cluster until it is fixed.
 - PXC and MongoDB: raising the CR version must drop the init image `switch` pinned ([provider-percona-xtradb-cluster#95](https://github.com/openeverest/provider-percona-xtradb-cluster/issues/95), [provider-percona-server-mongodb#203](https://github.com/openeverest/provider-percona-server-mongodb/issues/203)). `adopt` checks that the pin is gone.
 - PXC: uninstalling the provider leaves the operator's validating webhook, which blocks every PXC write ([provider-percona-xtradb-cluster#96](https://github.com/openeverest/provider-percona-xtradb-cluster/issues/96)).
+- PostgreSQL: the operator's `archive_command` reports success when pgBackRest fails to archive a WAL segment, so that segment is lost to point-in-time recovery without an error ([provider-percona-postgresql#156](https://github.com/openeverest/provider-percona-postgresql/issues/156)). This affects v1 as well as v2.
 - PostgreSQL: "cannot change immutable backup spec" is logged on every Backup reconcile ([provider-percona-postgresql#154](https://github.com/openeverest/provider-percona-postgresql/issues/154)).
 
 **Backups and restores** — see [Backups after the upgrade](backups.md) for what to do:
 
-- No point-in-time recovery to before the handover ([openeverest/openeverest#3904](https://github.com/openeverest/openeverest/issues/3904)).
+- No point-in-time recovery to before the handover ([openeverest/openeverest#3904](https://github.com/openeverest/openeverest/issues/3904)), and v1's own logs end up to some minutes before it, as nothing flushes them first ([openeverest/openeverest#4021](https://github.com/openeverest/openeverest/issues/4021)).
 - MongoDB and PXC: a restore to a point in time between the handover and v2's first backup is accepted and never ends ([provider-percona-server-mongodb#206](https://github.com/openeverest/provider-percona-server-mongodb/issues/206), [provider-percona-xtradb-cluster#99](https://github.com/openeverest/provider-percona-xtradb-cluster/issues/99)).
 - PostgreSQL: restoring an imported v1 backup into the same Instance hangs ([provider-percona-postgresql#153](https://github.com/openeverest/provider-percona-postgresql/issues/153)).
 - PXC: a restore runs out of memory when the buffer pool exceeds the memory limit, and leaves the cluster paused ([provider-percona-xtradb-cluster#97](https://github.com/openeverest/provider-percona-xtradb-cluster/issues/97)).

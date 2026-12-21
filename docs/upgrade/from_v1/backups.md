@@ -23,7 +23,7 @@ To check where an Instance's recovery window starts, see [Check the recovery win
 
 | | PXC | MongoDB | PostgreSQL |
 | --- | --- | --- | --- |
-| Point-in-time recovery to before the handover | Not in v2. Use the [runbook](#runbook-recover-to-a-point-in-time-before-the-handover). | Not in v2. Use the [runbook](#runbook-recover-to-a-point-in-time-before-the-handover). | Not in v2. Use the [runbook](#runbook-recover-to-a-point-in-time-before-the-handover). |
+| Point-in-time recovery to before the handover | Not in v2. The [runbook](#runbook-recover-to-a-point-in-time-before-the-handover) reaches the end of v1's binary logs, up to about 60 seconds before the handover. | Not in v2. The [runbook](#runbook-recover-to-a-point-in-time-before-the-handover) reaches the end of v1's oplog, up to 10 minutes before the handover. | Not in v2. The [runbook](#runbook-recover-to-a-point-in-time-before-the-handover) reaches the end of v1's WAL archive: the segment in flight at the handover is lost. |
 | First full backup under v2 | Taken by `adopt` right after the Instance is ready. | Taken by `adopt` right after the Instance is ready. | Taken by the operator; `adopt` waits for the recovery window to start. |
 | Restore to a point in the gap | **Don't.** v2 accepts the restore, which then never ends ([provider-percona-xtradb-cluster#99](https://github.com/openeverest/provider-percona-xtradb-cluster/issues/99)). | **Don't.** v2 accepts the restore, which then never ends ([provider-percona-server-mongodb#206](https://github.com/openeverest/provider-percona-server-mongodb/issues/206)). | v2 refuses it. |
 | v1's backups | Imported, and kept at their prefix. | Imported, and kept at their prefix. | Imported, and kept at their prefix. |
@@ -74,19 +74,45 @@ Once the data is checked, move your applications to the new Instance, or copy ba
 
 ## Runbook: recover to a point in time before the handover
 
-v2 can't recover an adopted database to a point in time before its handover. v1's backups and logs still hold that history, and the Percona operators can restore from them directly. This runbook restores a v1 database to a point in time before the handover into a **scratch cluster**, a separate Kubernetes cluster, from where you can export the data you need.
+v2 can't recover an adopted database to a point in time before its handover. v1's backups and logs hold most of that history, and the Percona operators can restore from them directly. This runbook restores a v1 database to a point in time before the handover into a **scratch cluster**, a separate Kubernetes cluster, from where you can export the data you need.
+
+v1's logs don't reach the handover itself. They end with the last log v1 uploaded, and nothing flushes the log in flight before the handover:
+
+- **MongoDB**: Percona Backup for MongoDB uploads the oplog in 10-minute slices, so v1's path can end up to 10 minutes before the handover.
+- **PostgreSQL**: the WAL segment in flight at the handover isn't archived to v1's path, and v1 archives a segment at least every 60 seconds.
+- **PXC**: the binary log collector uploads every 60 seconds, so up to about the last minute before the handover may be only in v2's path.
+
+Changes made after the end of v1's logs can't be recovered with this runbook. Flushing each engine's log to v1's path before the handover is planned in [openeverest/openeverest#4021](https://github.com/openeverest/openeverest/issues/4021).
 
 :::danger[Verify in a scratch cluster first]
 
 This is a manual procedure with the Percona operators' own custom resources, outside OpenEverest. Rehearse it on a copy before you rely on it, and check the field names against the documentation of the operator version you install.
 
-**Never write to v1's prefix.** Use it only as a restore source: don't enable backups, schedules or point-in-time recovery against it in the scratch cluster. Writing there would damage the only copy of that history.
+**Never write to v1's prefix.** Use it only as a restore source: don't enable backups, schedules or point-in-time recovery against it in the scratch cluster. Writing there would damage the only copy of that history. Delete the scratch cluster once you have exported the data.
 
 :::
 
 ### 1. Gather what you need
 
-- **The target time**, in UTC. It must lie after a v1 full backup and before the database's handover, which the `adopt` report records.
+- **The target time**, in UTC. It must lie after a v1 full backup and before the end of the last log v1 uploaded, which can be some minutes before the handover. Find that end in v1's prefix:
+
+    ```sh
+    # MongoDB: the end of the newest oplog chunk, the second timestamp in its name (YYYYMMDDhhmmss)
+    aws s3 ls --recursive s3://<bucket>/<database name>/<v1 UID>/pbmPitr/ --endpoint-url <endpoint> | sort | tail -1
+    # PXC: the upload time of the newest binary log
+    aws s3 ls s3://<bucket>/<database name>/<v1 UID>/pitr/ --endpoint-url <endpoint> | grep -v gtid-set | grep binlog_ | sort | tail -1
+    # PostgreSQL: the upload time of the newest WAL segment
+    aws s3 ls --recursive s3://<bucket>/<database name>/<v1 UID>/archive/ --endpoint-url <endpoint> | sort | tail -1
+    ```
+
+    Changes made after that are not in v1's path, and the runbook can't recover them.
+
+    :::warning
+
+    A PXC restore to a time after its last binary log reports `Succeeded`, but stops at the end of that log. Check the target against the newest binary log before you restore, and check the data afterwards.
+
+    :::
+
 - **The database's v1 prefix**, `<database name>/<v1 database UID>`. The paths of the imported backups start with it (see [Restore an imported v1 backup](#restore-an-imported-v1-backup)). Before `finalize`, the UID is also that of the DatabaseCluster:
 
     ```sh
@@ -108,14 +134,19 @@ This is a manual procedure with the Percona operators' own custom resources, out
 
 ### 2. Prepare the scratch cluster
 
-Install the Percona operator of the engine at that version, from the [Percona Helm charts](https://github.com/percona/percona-helm-charts), whose chart versions follow the operator's:
+Install the Percona operator of the engine at that version, from the [Percona Helm charts](https://github.com/percona/percona-helm-charts), with one release per engine:
 
 ```sh
 helm repo add percona https://percona.github.io/percona-helm-charts/
-helm install operator percona/pxc-operator --version <operator version> \
+helm install pxc-operator percona/pxc-operator --version <operator version> \
   --namespace scratch --create-namespace
-# MongoDB: percona/psmdb-operator; PostgreSQL: percona/pg-operator
+helm install psmdb-operator percona/psmdb-operator --version <chart version> \
+  --set image.tag=<operator version> --namespace scratch --create-namespace
+helm install pg-operator percona/pg-operator --version <operator version> \
+  --namespace scratch --create-namespace
 ```
+
+The pxc-operator and pg-operator charts deploy the operator of their own version. A psmdb-operator chart can deploy another patch release, such as chart 1.23.1 with operator 1.23.0: set `image.tag` to the operator version for an exact match.
 
 Create the storage credentials Secret in the namespace `scratch`:
 
@@ -127,11 +158,44 @@ kubectl create secret generic v1-s3 -n scratch \
 
 ### 3. Restore
 
-Create a small cluster of the engine in `scratch` with the operator's defaults, then restore it as below for its engine. Use v1's storage settings: when its storage doesn't verify TLS or forces path-style URLs, set the matching options.
+Create a small cluster of the engine in `scratch`, as below, then restore it. The operators' example clusters run three nodes and three proxies with anti-affinity, which the scratch cluster doesn't need. Use the images of the source, which `kubectl get pxc|psmdb|pg <name> -n <namespace> -o yaml` shows; the ones below are examples. Use v1's storage settings: when its storage doesn't verify TLS or is S3-compatible storage that needs path-style URLs, set the matching options.
 
 #### PXC
 
-The PXC cluster must use the system users of the source database: copy its users Secret, which the source's Percona cluster names in `spec.secretsName`, into `scratch`, and name it in the scratch cluster's `spec.secretsName`. The scratch cluster needs `spec.backup.image`, and no backup storage or point-in-time recovery of v1. Then restore the base backup and replay the binary logs up to the target time, with `backupSource` and `pitr.backupSource`:
+The PXC cluster must use the system users of the source database: copy its users Secret, which the source's Percona cluster names in `spec.secretsName`, into `scratch`, and name it in the scratch cluster's `spec.secretsName`. The scratch cluster needs `spec.backup.image`, and no backup storage or point-in-time recovery of v1. Don't copy v1's `spec.pxc.configuration`: v1 sized `innodb_buffer_pool_size` from the source's memory, above what a small cluster's limit allows. The operator's default configuration is enough:
+
+```yaml
+apiVersion: pxc.percona.com/v1
+kind: PerconaXtraDBCluster
+metadata:
+  name: scratch-pxc
+  namespace: scratch
+spec:
+  crVersion: 1.20.0                 # the operator version
+  secretsName: <copy of the source's users Secret>
+  unsafeFlags:
+    pxcSize: true
+    proxySize: true
+  pxc:
+    size: 1
+    image: percona/percona-xtradb-cluster:8.4.8-8.1
+    resources:
+      requests: {cpu: 600m, memory: 1G}
+      limits: {memory: 1G}
+    volumeSpec:
+      persistentVolumeClaim:
+        resources:
+          requests:
+            storage: 2Gi            # at least the source's data size
+  haproxy:
+    enabled: true
+    size: 1
+    image: percona/haproxy:2.8.18-1
+  backup:
+    image: percona/percona-xtrabackup:8.4.0-5.1
+```
+
+Then restore the base backup and replay the binary logs up to the target time, with `backupSource` and `pitr.backupSource`:
 
 ```yaml
 apiVersion: pxc.percona.com/v1
@@ -140,7 +204,7 @@ metadata:
   name: before-handover
   namespace: scratch
 spec:
-  pxcCluster: <scratch cluster>
+  pxcCluster: scratch-pxc
   backupSource:
     destination: s3://<bucket>/<database name>/<v1 UID>/<base backup>
     s3:
@@ -159,11 +223,43 @@ spec:
         endpointUrl: <endpoint>
 ```
 
-v1 kept the binary logs under `pitr/` of the database's prefix.
+v1 kept the binary logs under `pitr/` of the database's prefix. A target past the newest of them reports `Succeeded` all the same: check the data.
 
 #### MongoDB
 
-The MongoDB cluster must use the system users of the source database: copy its users Secret, which the source's Percona cluster names in `spec.secrets.users`, into `scratch`, and name it in the scratch cluster's `spec.secrets.users`. The scratch cluster needs `spec.backup.enabled: true`, for Percona Backup for MongoDB, with point-in-time recovery off and no storage of v1. Then restore the base backup, a logical one, and replay the oplog up to the target time:
+The MongoDB cluster must use the system users of the source database: copy its users Secret, which the source's Percona cluster names in `spec.secrets.users`, into `scratch`, and name it in the scratch cluster's `spec.secrets.users`. The scratch cluster needs `spec.backup.enabled: true`, for Percona Backup for MongoDB, with point-in-time recovery off and no storage of v1:
+
+```yaml
+apiVersion: psmdb.percona.com/v1
+kind: PerconaServerMongoDB
+metadata:
+  name: scratch-psmdb
+  namespace: scratch
+spec:
+  crVersion: 1.23.1                 # the operator version
+  image: percona/percona-server-mongodb:7.0.43-23
+  secrets:
+    users: <copy of the source's users Secret>
+  unsafeFlags:
+    replsetSize: true
+  replsets:
+    - name: rs0
+      size: 1
+      resources:
+        limits: {cpu: 600m, memory: 1G}
+      volumeSpec:
+        persistentVolumeClaim:
+          resources:
+            requests:
+              storage: 2Gi          # at least the source's data size
+  sharding:
+    enabled: false
+  backup:
+    enabled: true
+    image: percona/percona-backup-mongodb:2.15.0
+```
+
+Then restore the base backup, a logical one, and replay the oplog up to the target time:
 
 ```yaml
 apiVersion: psmdb.percona.com/v1
@@ -172,7 +268,7 @@ metadata:
   name: before-handover
   namespace: scratch
 spec:
-  clusterName: <scratch cluster>
+  clusterName: scratch-psmdb
   pitr:
     type: date
     date: "2026-12-20 13:59:00"
@@ -187,7 +283,13 @@ spec:
       endpointUrl: <endpoint>
 ```
 
-The base backup's name is the time Percona Backup for MongoDB gave it, such as `2026-12-20T10:00:21Z`.
+The base backup's name is the time Percona Backup for MongoDB gave it, such as `2026-12-20T10:00:21Z`. Percona Backup for MongoDB refuses a target that no oplog chunk covers.
+
+:::warning
+
+For the restore, the operator sets v1's prefix as the scratch cluster's backup storage, and leaves it there: Percona Backup for MongoDB writes its `.pbm.init` marker there. Don't take a backup or enable point-in-time recovery on the scratch cluster: either would write to v1's prefix. Delete the cluster once you have exported the data. You can run further restores on the same cluster: the operator resyncs the backup metadata from the backup source itself.
+
+:::
 
 #### PostgreSQL
 
@@ -211,7 +313,21 @@ metadata:
   name: before-handover
   namespace: scratch
 spec:
-  # ... the rest of a small cluster, with the PostgreSQL major version of the source
+  crVersion: 3.1.1                  # the operator version
+  image: percona/percona-distribution-postgresql:17.12.1-2
+  postgresVersion: 17               # the source's major version
+  instances:
+    - name: instance1
+      replicas: 1
+      dataVolumeClaimSpec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 2Gi            # at least the source's data size
+  proxy:
+    pgBouncer:
+      replicas: 1
+      image: percona/percona-pgbouncer:1.26.1-2
   dataSource:
     pgbackrest:
       stanza: db
@@ -220,19 +336,20 @@ spec:
             name: v1-pgbackrest
       global:
         repo1-path: /<database name>/<v1 UID>
-        # repo1-s3-uri-style: path       when v1's storage forces path-style URLs
-        # repo1-storage-verify-tls: "n"  when v1's storage doesn't verify TLS
+        repo1-s3-uri-style: path        # for S3-compatible storage, such as MinIO
+        repo1-storage-verify-tls: "n"   # when v1's storage doesn't verify TLS
       repo:
         name: repo1
         s3:
           bucket: <bucket>
-          endpoint: <endpoint>
+          endpoint: <endpoint>        # v1's endpoint URL as it is, scheme included
           region: <region>
       options:
         - --type=time
         - --target="2026-12-20 13:59:00+00"
   backups:
     pgbackrest:
+      image: percona/percona-pgbackrest:2.60.1-2
       repos:
         - name: repo1
           volume:
@@ -243,7 +360,7 @@ spec:
                   storage: 1Gi
 ```
 
-pgBackRest picks the newest backup before the target time.
+pgBackRest picks the newest backup before the target time. When the target lies past v1's newest WAL, the restore fails with `recovery ended before configured recovery target was reached`: the cluster stays initializing while its restore Job retries. Delete the cluster and choose an earlier target.
 
 ### 4. Check, export and clean up
 
