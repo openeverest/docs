@@ -1,0 +1,250 @@
+# Backups after the upgrade
+
+The upgrade keeps every backup v1 took, but v2 writes its own backups and logs to a new path. This page says what you can restore after the upgrade, and how.
+
+## What happens to backups
+
+- **v1's backups stay where v1 wrote them**, at the prefix `<database name>/<v1 database UID>/` of each backup storage. The tool never deletes or prunes them. Keep them until v1's retention would have expired them, then delete them yourself.
+- **`adopt` imports v1's backups**, so that v2 lists them as Backups of the Instance's namespace and can restore them as snapshots. Their origin is `External`.
+- **v2 backs each adopted database up to a path of its own.** The backup schedules and point-in-time recovery settings of v1 become those of the Instance. Right after the handover, `adopt` takes a first full backup of each MongoDB and PXC database under v2. For PostgreSQL, the operator takes it, and `adopt` waits until the Instance's point-in-time recovery window has started.
+
+v2 can't restore backups kept in Azure Blob Storage, nor MongoDB or PostgreSQL backups kept in Google Cloud Storage. See [Azure Blob Storage](assess.md#azure-blob-storage) and [Google Cloud Storage](assess.md#google-cloud-storage).
+
+## The point-in-time recovery gap
+
+v2 streams the database's log to its new path from its first full backup on. So, under v2, point-in-time recovery of an adopted database reaches:
+
+- **no point before the handover**, the moment `adopt` handed the database over to its Instance;
+- **no point between the handover and the end of v2's first full backup**. That backup runs once adoption has rolled the database's pods, which takes a few minutes, up to about 20 for PXC, and then takes about as long as v1's last backup did.
+
+`plan` warns about it for each database with point-in-time recovery, with an estimate of the window, and `adopt` again before you confirm. `status` shows a database caught between the two, and the `adopt` report records, for each database, when it was handed over and when v2's first full backup completed.
+
+To check where an Instance's recovery window starts, see [Check the recovery window](../../backups_and_restore/pitr.md#check-the-recovery-window).
+
+| | PXC | MongoDB | PostgreSQL |
+| --- | --- | --- | --- |
+| Point-in-time recovery to before the handover | Not in v2. Use the [runbook](#runbook-recover-to-a-point-in-time-before-the-handover). | Not in v2. Use the [runbook](#runbook-recover-to-a-point-in-time-before-the-handover). | Not in v2. Use the [runbook](#runbook-recover-to-a-point-in-time-before-the-handover). |
+| First full backup under v2 | Taken by `adopt` right after the Instance is ready. | Taken by `adopt` right after the Instance is ready. | Taken by the operator; `adopt` waits for the recovery window to start. |
+| Restore to a point in the gap | **Don't.** v2 accepts the restore, which then never ends ([provider-percona-xtradb-cluster#99](https://github.com/openeverest/provider-percona-xtradb-cluster/issues/99)). | **Don't.** v2 accepts the restore, which then never ends ([provider-percona-server-mongodb#206](https://github.com/openeverest/provider-percona-server-mongodb/issues/206)). | v2 refuses it. |
+| v1's backups | Imported, and kept at their prefix. | Imported, and kept at their prefix. | Imported, and kept at their prefix. |
+| Restore an imported v1 backup | Into a **new** Instance with a memory limit of **2G or more** ([provider-percona-xtradb-cluster#97](https://github.com/openeverest/provider-percona-xtradb-cluster/issues/97)). | Into a **new** Instance, with a **user Secret** holding the database's credentials. | Into a **new** Instance. A restore into the same one hangs ([provider-percona-postgresql#153](https://github.com/openeverest/provider-percona-postgresql/issues/153)). |
+
+Recovering to a point in time before the handover from v2 is tracked in [openeverest/openeverest#3904](https://github.com/openeverest/openeverest/issues/3904).
+
+## Restore an imported v1 backup
+
+Restore v1's backups **into a new Instance**, never into the adopted one: restore is a snapshot restore of the backup, without the logs after it.
+
+1. Find the imported backups of the database. Their path in the storage starts with the database's name:
+
+    ```sh
+    kubectl get backups -n sales -o json | jq -r '.items[]
+      | select(.spec.origin.type == "External")
+      | [.metadata.name, .spec.origin.external.path, .status.state] | @tsv'
+    ```
+
+2. Write the new Instance from the adopted one, with the backup as its data source:
+
+    ```sh
+    kubectl get instance orders -n sales -o json | jq --arg backup <imported-backup> '{
+        apiVersion, kind,
+        metadata: {name: "orders-restored", namespace: .metadata.namespace},
+        spec: (.spec | .dataSource = {type: "Backup", backup: {backupRef: {name: $backup}}})
+      }' > orders-restored.json
+    ```
+
+    Review it before you apply it, and drop its backup schedules if the restored Instance doesn't need them. Then make the changes the engine needs:
+
+    - **PXC**: set the engine's memory limit to 2G or more, enough for the buffer pool v1 configured. Below that, the restore runs out of memory and leaves the cluster paused ([provider-percona-xtradb-cluster#97](https://github.com/openeverest/provider-percona-xtradb-cluster/issues/97)).
+    - **MongoDB**: the backup holds the database's system users, so the new Instance must use the same credentials. Create a Secret labelled `openeverest.io/definition=user` with the keys of the source database's users Secret — `MONGODB_BACKUP_USER`, `MONGODB_BACKUP_PASSWORD`, `MONGODB_CLUSTER_ADMIN_USER`, `MONGODB_CLUSTER_ADMIN_PASSWORD`, `MONGODB_CLUSTER_MONITOR_USER`, `MONGODB_CLUSTER_MONITOR_PASSWORD`, `MONGODB_DATABASE_ADMIN_USER`, `MONGODB_DATABASE_ADMIN_PASSWORD`, `MONGODB_USER_ADMIN_USER` and `MONGODB_USER_ADMIN_PASSWORD` — and set `spec.userSecretRef.name` to it. The source's users Secret is the one its Percona cluster names:
+
+        ```sh
+        kubectl get psmdb orders -n sales -o jsonpath='{.spec.secrets.users}'
+        ```
+
+    - **PostgreSQL**: nothing more.
+
+3. Apply it, and follow the restore as for any [restore into a new Instance](../../how-tos/general/restore-from-backup.md#restore-into-a-new-instance):
+
+    ```sh
+    kubectl apply -f orders-restored.json
+    ```
+
+Once the data is checked, move your applications to the new Instance, or copy back what you need.
+
+## Runbook: recover to a point in time before the handover
+
+v2 can't recover an adopted database to a point in time before its handover. v1's backups and logs still hold that history, and the Percona operators can restore from them directly. This runbook restores a v1 database to a point in time before the handover into a **scratch cluster**, a separate Kubernetes cluster, from where you can export the data you need.
+
+:::danger[Verify in a scratch cluster first]
+
+This is a manual procedure with the Percona operators' own custom resources, outside OpenEverest. Rehearse it on a copy before you rely on it, and check the field names against the documentation of the operator version you install.
+
+**Never write to v1's prefix.** Use it only as a restore source: don't enable backups, schedules or point-in-time recovery against it in the scratch cluster. Writing there would damage the only copy of that history.
+
+:::
+
+### 1. Gather what you need
+
+- **The target time**, in UTC. It must lie after a v1 full backup and before the database's handover, which the `adopt` report records.
+- **The database's v1 prefix**, `<database name>/<v1 database UID>`. The paths of the imported backups start with it (see [Restore an imported v1 backup](#restore-an-imported-v1-backup)). Before `finalize`, the UID is also that of the DatabaseCluster:
+
+    ```sh
+    kubectl get databasecluster orders -n sales -o jsonpath='{.metadata.uid}'
+    ```
+
+- **The base backup**: the newest v1 full backup that completed before the target time. List them in the storage, under the prefix:
+
+    ```sh
+    aws s3 ls s3://<bucket>/<database name>/<v1 UID>/ --endpoint-url <endpoint>
+    ```
+
+- **The storage**: bucket, endpoint URL, region, and an access key that can read it. Those of v1's backup storage are in its v2 BackupStorage and credentials Secret.
+- **The operator version** the database ran on, which the v2 provider runs too. The `assess` report has it:
+
+    ```sh
+    jq '.payload.engines[] | {engine, operatorVersions}' everest-v1-to-v2-<context>/assess.json
+    ```
+
+### 2. Prepare the scratch cluster
+
+Install the Percona operator of the engine at that version, from the [Percona Helm charts](https://github.com/percona/percona-helm-charts), whose chart versions follow the operator's:
+
+```sh
+helm repo add percona https://percona.github.io/percona-helm-charts/
+helm install operator percona/pxc-operator --version <operator version> \
+  --namespace scratch --create-namespace
+# MongoDB: percona/psmdb-operator; PostgreSQL: percona/pg-operator
+```
+
+Create the storage credentials Secret in the namespace `scratch`:
+
+```sh
+kubectl create secret generic v1-s3 -n scratch \
+  --from-literal=AWS_ACCESS_KEY_ID=<access key> \
+  --from-literal=AWS_SECRET_ACCESS_KEY=<secret key>
+```
+
+### 3. Restore
+
+Create a small cluster of the engine in `scratch` with the operator's defaults, then restore it as below for its engine. Use v1's storage settings: when its storage doesn't verify TLS or forces path-style URLs, set the matching options.
+
+#### PXC
+
+The PXC cluster must use the system users of the source database: copy its users Secret, which the source's Percona cluster names in `spec.secretsName`, into `scratch`, and name it in the scratch cluster's `spec.secretsName`. The scratch cluster needs `spec.backup.image`, and no backup storage or point-in-time recovery of v1. Then restore the base backup and replay the binary logs up to the target time, with `backupSource` and `pitr.backupSource`:
+
+```yaml
+apiVersion: pxc.percona.com/v1
+kind: PerconaXtraDBClusterRestore
+metadata:
+  name: before-handover
+  namespace: scratch
+spec:
+  pxcCluster: <scratch cluster>
+  backupSource:
+    destination: s3://<bucket>/<database name>/<v1 UID>/<base backup>
+    s3:
+      bucket: <bucket>/<database name>/<v1 UID>
+      credentialsSecret: v1-s3
+      region: <region>
+      endpointUrl: <endpoint>
+  pitr:
+    type: date
+    date: "2026-12-20 13:59:00"
+    backupSource:
+      s3:
+        bucket: <bucket>/<database name>/<v1 UID>/pitr
+        credentialsSecret: v1-s3
+        region: <region>
+        endpointUrl: <endpoint>
+```
+
+v1 kept the binary logs under `pitr/` of the database's prefix.
+
+#### MongoDB
+
+The MongoDB cluster must use the system users of the source database: copy its users Secret, which the source's Percona cluster names in `spec.secrets.users`, into `scratch`, and name it in the scratch cluster's `spec.secrets.users`. The scratch cluster needs `spec.backup.enabled: true`, for Percona Backup for MongoDB, with point-in-time recovery off and no storage of v1. Then restore the base backup, a logical one, and replay the oplog up to the target time:
+
+```yaml
+apiVersion: psmdb.percona.com/v1
+kind: PerconaServerMongoDBRestore
+metadata:
+  name: before-handover
+  namespace: scratch
+spec:
+  clusterName: <scratch cluster>
+  pitr:
+    type: date
+    date: "2026-12-20 13:59:00"
+  backupSource:
+    type: logical
+    destination: s3://<bucket>/<database name>/<v1 UID>/<base backup>
+    s3:
+      bucket: <bucket>
+      prefix: <database name>/<v1 UID>
+      credentialsSecret: v1-s3
+      region: <region>
+      endpointUrl: <endpoint>
+```
+
+The base backup's name is the time Percona Backup for MongoDB gave it, such as `2026-12-20T10:00:21Z`.
+
+#### PostgreSQL
+
+PostgreSQL restores while it creates the cluster, with `spec.dataSource.pgbackrest` naming v1's pgBackRest repository. v1 used the stanza `db` and the repository path `/<database name>/<v1 UID>`. pgBackRest reads the S3 keys from a configuration Secret:
+
+```sh
+cat > s3.conf <<'EOF'
+[global]
+repo1-s3-key=<access key>
+repo1-s3-key-secret=<secret key>
+EOF
+kubectl create secret generic v1-pgbackrest -n scratch --from-file=s3.conf
+```
+
+Then create the cluster with this data source, and with its own backup repository on a volume, never on v1's path:
+
+```yaml
+apiVersion: pgv2.percona.com/v2
+kind: PerconaPGCluster
+metadata:
+  name: before-handover
+  namespace: scratch
+spec:
+  # ... the rest of a small cluster, with the PostgreSQL major version of the source
+  dataSource:
+    pgbackrest:
+      stanza: db
+      configuration:
+        - secret:
+            name: v1-pgbackrest
+      global:
+        repo1-path: /<database name>/<v1 UID>
+        # repo1-s3-uri-style: path       when v1's storage forces path-style URLs
+        # repo1-storage-verify-tls: "n"  when v1's storage doesn't verify TLS
+      repo:
+        name: repo1
+        s3:
+          bucket: <bucket>
+          endpoint: <endpoint>
+          region: <region>
+      options:
+        - --type=time
+        - --target="2026-12-20 13:59:00+00"
+  backups:
+    pgbackrest:
+      repos:
+        - name: repo1
+          volume:
+            volumeClaimSpec:
+              accessModes: [ReadWriteOnce]
+              resources:
+                requests:
+                  storage: 1Gi
+```
+
+pgBackRest picks the newest backup before the target time.
+
+### 4. Check, export and clean up
+
+Once the restore is done, check the data at the target time, export what you need with the engine's own tools (`mysqldump`, `mongodump`, `pg_dump`), and load it where it belongs. Then delete the scratch cluster, and its copies of the credentials.

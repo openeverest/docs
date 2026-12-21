@@ -41,6 +41,27 @@
           "label": "Upgrade"
         },
         {
+          "type": "category",
+          "label": "Upgrade from v1",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "upgrade/from_v1/upgrade_from_v1"
+          },
+          "items": [
+            {
+              "type": "doc",
+              "id": "upgrade/from_v1/assess",
+              "label": "Assess an installation"
+            },
+            {
+              "type": "doc",
+              "id": "upgrade/from_v1/backups",
+              "label": "Backups after the upgrade"
+            }
+          ]
+        },
+        {
           "type": "doc",
           "id": "uninstall/uninstall_everest_helm",
           "label": "Uninstall"
