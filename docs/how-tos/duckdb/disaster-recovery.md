@@ -48,6 +48,8 @@ export RECOVERED_CATALOG="analytics-catalog-recovered"
 export RECOVERED_LAKE="analytics-recovered"
 export SOURCE_ENDPOINT="analytics-read"
 export RECOVERED_ENDPOINT="analytics-recovered-read"
+export SOURCE_ENDPOINT_HOST="analytics-read-duckdb"
+export RECOVERED_ENDPOINT_HOST="analytics-recovered-read-duckdb"
 export RECOVERY_TIME="2026-12-18T12:30:00Z"
 ```
 
@@ -105,7 +107,7 @@ spec:
                   name: analytics-read-duckdb-auth
                   key: token
             - name: ENDPOINT
-              value: http://analytics-read:8080
+              value: http://analytics-read-duckdb:8080
             - name: PROBE_SQL
               value: "SELECT count(*) AS row_count, count(DISTINCT id) AS distinct_ids, coalesce(sum(hash(CAST(value AS VARCHAR))), 0) AS checksum FROM application_probe"
             - name: EXPECTED_RESULT_SHA256
@@ -137,6 +139,16 @@ kubectl --context "$SOURCE_CONTEXT" apply -f ducklake-read-probe.yaml
 kubectl --context "$SOURCE_CONTEXT" wait job/ducklake-read-probe \
   -n "$NAMESPACE" --for=condition=complete --timeout=3m
 kubectl --context "$SOURCE_CONTEXT" logs job/ducklake-read-probe -n "$NAMESPACE"
+```
+
+The `DuckDBEndpoint` resource name and its Service name are different. The
+plugin's `0.1.4` default is `<endpoint>-duckdb`. For another release, read
+`.status.endpoint` from the endpoint object and use that exact host instead of
+assuming the resource name:
+
+```sh
+kubectl --context "$SOURCE_CONTEXT" get duckdbendpoint "$SOURCE_ENDPOINT" \
+  -n "$NAMESPACE" -o jsonpath='{.status.endpoint}{"\n"}'
 ```
 
 ## 2. Create and retain a recovery point
