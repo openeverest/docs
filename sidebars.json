@@ -341,6 +341,16 @@
               "type": "doc",
               "id": "how-tos/duckdb/duckdb-ducklake",
               "label": "DuckDB and DuckLake quickstart"
+            },
+            {
+              "type": "doc",
+              "id": "how-tos/duckdb/compatibility-upgrades-rollback",
+              "label": "Compatibility, upgrades, and rollback"
+            },
+            {
+              "type": "doc",
+              "id": "how-tos/duckdb/disaster-recovery",
+              "label": "Cross-cluster disaster recovery"
             }
           ]
         }
