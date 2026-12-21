@@ -18,6 +18,9 @@ contract requires:
 
 - the catalog to use an OpenEverest PostgreSQL `Instance`, not a direct
   `catalog.cluster` reference;
+- its BackupClass to advertise `supportsImport: true`; the Phase 3
+  CloudNativePG `cnpg-barman-plugin` release implements this by discovering
+  completed Barman base backups from the destination BackupStorage;
 - a successful full catalog Backup and a contiguous PITR window for the chosen
   point;
 - every Parquet object referenced by that window to remain available in the
