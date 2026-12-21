@@ -41,7 +41,7 @@ export NAMESPACE="lakehouse-drill"
 export LAKEHOUSE="analytics"
 export CATALOG="analytics-catalog"
 export CATALOG_BACKUP_STORAGE="catalog-pitr"
-export CATALOG_BACKUP_CLASS="cnpg-backup"
+export CATALOG_BACKUP_CLASS="cnpg-barman-plugin"
 export LAKE_BACKUP="ducklake-before-drill"
 export IMPORT="dr-catalog-import"
 export RECOVERED_CATALOG="analytics-catalog-recovered"
@@ -214,6 +214,10 @@ class versions as the source. Configure a destination-only `BackupStorage` with
 the same logical name and read/restore permissions for the source catalog
 archive:
 
+The CloudNativePG provider used by the release drill registers
+`cnpg-barman-plugin`. Confirm the accepted class with `kubectl get backupclass`
+before changing a production name.
+
 ```yaml title="catalog-backup-import.yaml"
 apiVersion: backup.openeverest.io/v1alpha1
 kind: BackupImport
@@ -222,7 +226,7 @@ metadata:
   namespace: lakehouse-drill
 spec:
   classRef:
-    name: cnpg-backup
+    name: cnpg-barman-plugin
   storageRef:
     name: catalog-pitr
 ```
