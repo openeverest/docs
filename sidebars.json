@@ -44,11 +44,17 @@
           "type": "category",
           "label": "Upgrade from v1",
           "collapsed": true,
-          "link": {
-            "type": "doc",
-            "id": "upgrade/from_v1/upgrade_from_v1"
-          },
           "items": [
+            {
+              "type": "doc",
+              "id": "upgrade/from_v1/upgrade_from_v1",
+              "label": "Upgrade steps"
+            },
+            {
+              "type": "doc",
+              "id": "upgrade/from_v1/how_it_works",
+              "label": "How it works"
+            },
             {
               "type": "doc",
               "id": "upgrade/from_v1/assess",
@@ -58,6 +64,16 @@
               "type": "doc",
               "id": "upgrade/from_v1/backups",
               "label": "Backups after the upgrade"
+            },
+            {
+              "type": "doc",
+              "id": "upgrade/from_v1/troubleshooting",
+              "label": "Troubleshooting"
+            },
+            {
+              "type": "doc",
+              "id": "upgrade/from_v1/known_issues",
+              "label": "Known issues"
             }
           ]
         },
