@@ -21,7 +21,7 @@ You must be on OpenEverest v1 1.17.0 or later.
 - [ ] Your kubeconfig points at the v1 cluster, with cluster-admin access.
 - [ ] Argo CD, Flux or Fleet, if they manage OpenEverest's objects, are paused.
 - [ ] You have a maintenance window.
-- [ ] The machine you run the tool on can reach `github.com` and `ghcr.io`.
+- [ ] The machine you run the tool on can reach `github.com`, `raw.githubusercontent.com`, `openeverest.github.io` and `ghcr.io`.
 - [ ] You have rehearsed the upgrade on a copy of your installation.
 
 `assess`, in step 2, checks the rest. For the full list, see [Requirements](how_it_works.md#requirements).
@@ -67,13 +67,15 @@ Optional: [verify the download](how_it_works.md#install-and-verify-the-tool) wit
 everest-v1-to-v2 assess
 ```
 
-When nothing blocks the upgrade, the report ends with:
+When nothing blocks the upgrade, the report's last line starts with:
 
 ```text
-Result: nothing blocks the upgrade.
+Result: nothing blocks the upgrade
 ```
 
 If it ends with `Result: the upgrade is blocked`, fix each blocker in v1 as its `Remedy:` line says, and run `assess` again. [Assess an installation](assess.md) explains each blocker.
+
+If you pin a provider release with `--provider`, as the remedy of `NoProviderRelease` says for PostgreSQL today, pass the same flag to `plan` in the next step.
 
 ### Step 3. Review what will happen
 
@@ -133,7 +135,7 @@ Once a database is adopted, you can't roll back to v1.
 
 :::
 
-When `adopt` exits with 0, check that the database's Instance is Ready and that its applications connect:
+When `adopt` exits with 0, check that the database's Instance reads `Ready` and that its applications connect:
 
 ```sh
 kubectl get instance <name> -n <namespace>
@@ -162,6 +164,8 @@ At the prompt, type the name of your kubeconfig context.
 `finalize` deletes v1's custom resources and CRDs for good. Until you run it, they stay in the cluster, and nothing acts on them.
 
 :::
+
+When it's done, delete the work directory: it holds v1's credentials.
 
 ## You're done when
 

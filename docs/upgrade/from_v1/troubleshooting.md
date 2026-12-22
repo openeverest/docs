@@ -41,6 +41,8 @@ everest-v1-to-v2 switch --accept-restarts=<namespace>/<pod>
 
 **`adopt` says a provider isn't ready.** Right after `switch` or a rollback, a provider's admission webhook may not answer yet. `adopt` tries again for up to 3 minutes. Check the provider's pods in the namespace of v1, then run `adopt` again.
 
+**`adopt` waits for "a restorable time" of a PostgreSQL database.** After the handover, `adopt` waits until point-in-time recovery of the database is available under v2. The operator reports it only once a transaction commits after v2's first full backup, so an idle database keeps `adopt` waiting, up to `--backup-timeout`. Write to the database, for example with an application or by inserting a row, and `adopt` goes on within a minute or two.
+
 **`adopt` exits with 3.** A database failed its verification after the handover: its cluster, a volume, a credential, or the init image pin isn't as it must be. Don't run anything again. Look at the database `status` names, then run `everest-v1-to-v2 adopt <namespace>/<name>` to check it again.
 
 **`finalize` refuses.** A DatabaseCluster has no Instance that controls its cluster and is ready. Adopt it, or, to leave it running without OpenEverest, pass `--drop-unadopted`.
