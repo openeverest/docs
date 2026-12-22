@@ -112,6 +112,7 @@ endpoint. Do not publish an unencrypted endpoint.
 
 ## Next steps
 
+- [Cross-cluster disaster recovery](disaster-recovery.md)
 - [Backup and restore](../general/restore-from-backup.md)
 - [RBAC](../../administer/rbac.md)
 - [Secrets and credentials](../../security/secrets.md)
