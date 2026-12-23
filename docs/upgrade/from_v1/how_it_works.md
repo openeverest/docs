@@ -26,7 +26,7 @@ Two more commands go with them:
 
 Once a database is adopted, you can't roll back to v1.
 
-From any step of `switch`, and after it, `rollback` removes v2 and reinstalls v1 as it was, with every database running, until `adopt` creates the first Instance. An `adopt` interrupted before that, for example while it imports v1's backups, can still be rolled back. Once an Instance exists, `rollback` refuses, and the only way is forward: finish `adopt`.
+From any step of `switch`, and after it, `rollback` removes v2 and reinstalls v1 as it was, with every database running, until `adopt` creates the first Instance. An `adopt` interrupted before that, for example while it converts v1's backups, can still be rolled back. Once an Instance exists, `rollback` refuses, and the only way is forward: finish `adopt`.
 
 `adopt` therefore asks for confirmation before it adopts anything (see [Restarts and outages](#restarts-and-outages)), and `status` always says whether rollback is still available.
 
@@ -190,11 +190,11 @@ everest-v1-to-v2 adopt sales/orders sales/customers
 
 Before it changes anything, `adopt` submits every Instance to admission as a dry run, so that a provider refuses a conversion before any database is touched. Then it prints, for each database still on v1, the pods that roll and why, and a line for each database with point-in-time recovery about the recovery gap (see [Backups after the upgrade](backups.md)). It asks you to type the name of the kubeconfig context: once a database is adopted, rollback is no longer available.
 
-For each database, smallest first, it imports v1's backups, creates the Instance, hands the Percona cluster over to it, waits until the Instance is ready, takes a first backup under v2 (PostgreSQL instead waits until its point-in-time recovery window starts), and verifies that the cluster, its volumes and its credentials were kept.
+For each database, smallest first, it converts v1's backups, creates the Instance, hands the Percona cluster over to it, waits until the Instance is ready, takes a first backup under v2 (PostgreSQL instead waits until its point-in-time recovery window starts), and verifies that the cluster, its volumes and its credentials were kept.
 
 If a provider's admission webhook doesn't answer yet, as right after `switch` or a rollback, `adopt` tries again every 2 seconds for up to 3 minutes, then fails saying the provider isn't ready.
 
-It stops at the first database that fails. `--continue-on-error` goes on with the next one when the failure is safe to re-run, but still stops at a failed verification. `--adopt-timeout` (20 minutes) bounds the wait for each database, and `--backup-timeout` (60 minutes) each backup and import.
+It stops at the first database that fails. `--continue-on-error` goes on with the next one when the failure is safe to re-run, but still stops at a failed verification. `--adopt-timeout` (20 minutes) bounds the wait for each database, and `--backup-timeout` (60 minutes) each backup and each converted v1 backup.
 
 ### finalize
 

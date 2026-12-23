@@ -5,7 +5,7 @@ The upgrade keeps every backup v1 took, but v2 writes its own backups and logs t
 ## What happens to backups
 
 - **v1's backups stay where v1 wrote them**, at the prefix `<database name>/<v1 database UID>/` of each backup storage. The tool never deletes or prunes them. Keep them until v1's retention would have expired them, then delete them yourself.
-- **`adopt` imports v1's backups**, so that v2 lists them as Backups of the Instance's namespace and can restore them as snapshots. Their origin is `External`.
+- **`adopt` converts each backup v1 lists as succeeded** to a Backup of the same name in the Instance's namespace, which v2 can restore as a snapshot. Their origin is `External`. Failed backups, and backups or databases deleted in v1 while keeping their data, aren't brought over: their data stays in the storage, where a [backup import](../../crd/backups.md#backupimport) can find it.
 - **v2 backs each adopted database up to a path of its own.** The backup schedules and point-in-time recovery settings of v1 become those of the Instance. Right after the handover, `adopt` takes a first full backup of each MongoDB and PXC database under v2. For PostgreSQL, the operator takes it, and `adopt` waits until the Instance's point-in-time recovery window has started.
 
 v2 can't restore backups kept in Azure Blob Storage, nor MongoDB or PostgreSQL backups kept in Google Cloud Storage. See [Azure Blob Storage](assess.md#azure-blob-storage) and [Google Cloud Storage](assess.md#google-cloud-storage).
@@ -26,16 +26,16 @@ To check where an Instance's recovery window starts, see [Check the recovery win
 | Point-in-time recovery to before the handover | Not in v2. The [runbook](#runbook-recover-to-a-point-in-time-before-the-handover) reaches the end of v1's binary logs, up to about 60 seconds before the handover. | Not in v2. The [runbook](#runbook-recover-to-a-point-in-time-before-the-handover) reaches the end of v1's oplog, up to 10 minutes before the handover. | Not in v2. The [runbook](#runbook-recover-to-a-point-in-time-before-the-handover) reaches the end of v1's WAL archive: the segment in flight at the handover is lost. |
 | First full backup under v2 | Taken by `adopt` right after the Instance is ready. | Taken by `adopt` right after the Instance is ready. | Taken by the operator; `adopt` waits for the recovery window to start. |
 | Restore to a point in the gap | **Don't.** v2 accepts the restore, which then never ends ([provider-percona-xtradb-cluster#99](https://github.com/openeverest/provider-percona-xtradb-cluster/issues/99)). | **Don't.** v2 accepts the restore, which then never ends ([provider-percona-server-mongodb#206](https://github.com/openeverest/provider-percona-server-mongodb/issues/206)). | v2 refuses it. |
-| v1's backups | Imported, and kept at their prefix. | Imported, and kept at their prefix. | Imported, and kept at their prefix. |
-| Restore an imported v1 backup | Into a **new** Instance with a memory limit of **2G or more** ([provider-percona-xtradb-cluster#97](https://github.com/openeverest/provider-percona-xtradb-cluster/issues/97)). | Into a **new** Instance, with a **user Secret** holding the database's credentials. | Into a **new** Instance. A restore into the same one hangs ([provider-percona-postgresql#153](https://github.com/openeverest/provider-percona-postgresql/issues/153)). |
+| v1's backups | Converted, and kept at their prefix. | Converted, and kept at their prefix. | Converted, and kept at their prefix. |
+| Restore a converted v1 backup | Into a **new** Instance with a memory limit of **2G or more** ([provider-percona-xtradb-cluster#97](https://github.com/openeverest/provider-percona-xtradb-cluster/issues/97)). | Into a **new** Instance, with a **user Secret** holding the database's credentials. | Into a **new** Instance. A restore into the same one hangs ([provider-percona-postgresql#153](https://github.com/openeverest/provider-percona-postgresql/issues/153)). |
 
 Recovering to a point in time before the handover from v2 is tracked in [openeverest/openeverest#3904](https://github.com/openeverest/openeverest/issues/3904).
 
-## Restore an imported v1 backup
+## Restore a converted v1 backup
 
 Restore v1's backups **into a new Instance**, never into the adopted one: restore is a snapshot restore of the backup, without the logs after it.
 
-1. Find the imported backups of the database. Their path in the storage starts with the database's name:
+1. Find the converted backups of the database. They have the names of v1's backups, and their path in the storage starts with the database's name:
 
     ```sh
     kubectl get backups -n sales -o json | jq -r '.items[]
@@ -46,7 +46,7 @@ Restore v1's backups **into a new Instance**, never into the adopted one: restor
 2. Write the new Instance from the adopted one, with the backup as its data source:
 
     ```sh
-    kubectl get instance orders -n sales -o json | jq --arg backup <imported-backup> '{
+    kubectl get instance orders -n sales -o json | jq --arg backup <converted-backup> '{
         apiVersion, kind,
         metadata: {name: "orders-restored", namespace: .metadata.namespace},
         spec: (.spec | .dataSource = {type: "Backup", backup: {backupRef: {name: $backup}}})
@@ -113,7 +113,7 @@ This is a manual procedure with the Percona operators' own custom resources, out
 
     :::
 
-- **The database's v1 prefix**, `<database name>/<v1 database UID>`. The paths of the imported backups start with it (see [Restore an imported v1 backup](#restore-an-imported-v1-backup)). Before `finalize`, the UID is also that of the DatabaseCluster:
+- **The database's v1 prefix**, `<database name>/<v1 database UID>`. The paths of the converted backups start with it (see [Restore a converted v1 backup](#restore-a-converted-v1-backup)). Before `finalize`, the UID is also that of the DatabaseCluster:
 
     ```sh
     kubectl get databasecluster orders -n sales -o jsonpath='{.metadata.uid}'
