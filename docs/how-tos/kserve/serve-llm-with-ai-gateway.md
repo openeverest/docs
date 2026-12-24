@@ -51,7 +51,7 @@ cert-manager with Gateway API support enabled:
 helm pull oci://docker.io/envoyproxy/gateway-helm \
   --version v1.9.2 --untar -d /tmp/eg
 kubectl apply --server-side \
-  -f /tmp/eg/gateway-helm/crds/gatewayapi-crds.yaml
+  -f /tmp/eg/gateway-helm/charts/crds/crds/gatewayapi-crds.yaml
 
 helm repo add jetstack https://charts.jetstack.io
 helm repo update
@@ -184,8 +184,9 @@ kubectl -n everest-system wait \
   --for=condition=Ready --timeout=10m
 ```
 
-An unauthenticated request should return `401`, confirming that the HTTPS
-endpoint is live and protected:
+Any HTTP status from this request confirms that the HTTPS endpoint is live. It
+returns `404` until the first model is deployed, and `401` without a key after
+that:
 
 ```sh
 curl -s -o /dev/null -w '%{http_code}\n' \
@@ -307,9 +308,14 @@ envoy-gateway:
 
 When the backend requires a password, put it in a Secret in the provider
 namespace and add it to the Envoy Gateway rate-limit Deployment as
-`REDIS_AUTH`. Restart `envoy-gateway` after changing the backend:
+`REDIS_AUTH`. Add the block to `provider-values.yaml`, upgrade the
+release, and restart `envoy-gateway`:
 
 ```sh
+helm upgrade provider-kserve \
+  oci://ghcr.io/openeverest/charts/provider-kserve \
+  --namespace everest-system \
+  -f provider-values.yaml
 kubectl -n everest-system rollout restart deployment/envoy-gateway
 ```
 

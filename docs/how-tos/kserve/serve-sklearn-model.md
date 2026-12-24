@@ -163,7 +163,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: curl
-          image: curlimages/curl:8
+          image: curlimages/curl:8.24.0
           env:
             - name: URI
               valueFrom:
