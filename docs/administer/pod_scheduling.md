@@ -6,9 +6,15 @@ Scheduling is configured per **component** — the engine, a proxy, config serve
 
 ## Defaults
 
-If you don't set any rules, the provider applies its defaults. Providers typically place each data-bearing member on a different node: the MongoDB and MySQL providers, for example, put each member of a three-member cluster on its own node. A cluster that is too small for this shows a **cannot be scheduled** warning on the instance instead of quietly running two members on the same node.
+If a component has no `schedulingPolicy`, the provider applies its documented placement. The Percona providers and Valkey prefer to put each pod of a component on a different node, with a *preferred* pod anti-affinity on `kubernetes.io/hostname`: replicas spread over the nodes there are, and a single-node cluster still runs them all. See [Defaults and required fields](../use/instance_defaults.md#per-provider) for each provider.
 
-To turn a default off, set the value to empty — `affinity: {}` or `topologySpreadConstraints: []`. An empty value means *no rules*; an omitted value means *the provider's default*.
+A `schedulingPolicy` that you set replaces the provider's placement as a whole:
+
+- `schedulingPolicy: {}` means no placement rules at all.
+- A policy that sets only a `nodeSelector` or `tolerations` drops the default anti-affinity. To keep it, write the anti-affinity into the policy too.
+- Removing `schedulingPolicy` brings the provider's placement back.
+
+A rule that requires more nodes than the cluster has shows a **cannot be scheduled** warning on the instance instead of quietly running two members on the same node.
 
 ## Set rules in the UI
 
@@ -59,13 +65,12 @@ Providers built on the OpenEverest provider runtime add the labels of the compon
 
 ## Run a small test cluster
 
-On a cluster with fewer nodes than replicas — for example a single-node local cluster — disable the default anti-affinity:
+The defaults of the Percona providers and Valkey run on a single-node local cluster. If a provider's placement requires more nodes than the cluster has, turn it off:
 
 ```yaml
 spec:
   components:
     engine:
       replicas: 3
-      schedulingPolicy:
-        affinity: {}
+      schedulingPolicy: {}
 ```

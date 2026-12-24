@@ -131,6 +131,37 @@ A `ClusterInstancePreset` can't know the namespace an instance will be created i
 
 Automatic resolution of namespaced defaults for cluster-wide presets is planned.
 
+## Default presets
+
+A **default preset** is the `ClusterInstancePreset` that clients start from when you create an instance without choosing a preset. It is marked with a label:
+
+```yaml
+metadata:
+  labels:
+    openeverest.io/default-preset: "true"
+```
+
+OpenEverest never picks a storage size, CPU or memory for an instance (see [Defaults and required fields](../use/instance_defaults.md)). The default preset is how a new instance gets them without you typing every value:
+
+- **`everestctl instance create --provider X`** uses the default preset of provider X for the topology, writes its values into the instance, and prints which preset it used. `--storage-size`, `--cpu` and `--memory` size the engine instead.
+- **The UI's create form** pre-selects the provider's default topology and opens with that topology's default preset. Every field stays editable, and the form writes every value into the instance. This is separate from picking a preset from the preset list, which creates the instance from it as it is.
+
+Both clients look for a `ClusterInstancePreset` with the label, for the provider (`spec.providerRef.name`) and the topology (`spec.topology.type`):
+
+| Presets found | Result |
+| --- | --- |
+| One | It is used. |
+| None | `everestctl` fails and asks for `--storage-size` or a preset. The UI form starts with empty sizing fields, which you fill in. |
+| More than one | Neither client chooses: both name the presets, so that an administrator can fix the labels. |
+
+The Percona providers and Valkey ship one default preset per topology, with v1's *small* size where OpenEverest 1 had the technology. The provider charts refuse to install a default preset without `spec.topology.type`, or two default presets for one topology. List the default presets:
+
+```sh
+kubectl get clusterinstancepresets -l openeverest.io/default-preset=true
+```
+
+A default preset is only a starting point. An instance created from it carries every value explicitly, so changing or replacing the preset later never changes existing instances. To make a preset of your own the default for a topology, label it, and turn off the label on the provider's preset through the `presets` values of the provider's chart; otherwise both clients refuse to choose.
+
 ## Using presets in the UI
 
 :::warning[UI is pick-and-use only]

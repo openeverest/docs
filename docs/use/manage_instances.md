@@ -10,6 +10,15 @@ The instance shows **Applying changes** while the provider rolls out the change,
 
 Which settings you can change after creation is decided by the provider. Cards without an **Edit** button are read-only, and some fields — such as the topology — can only be set at creation.
 
+Some changes are refused whichever way you make them, in the UI, with `kubectl` or from Git:
+
+- removing `replicas`, `storage` or a component's `type` once set: set a new value instead;
+- changing the StorageClass of a component's volumes;
+- a storage size of 0, or, for most providers, leaving out the engine's storage size;
+- setting `resources` without a memory limit on a component that holds data, or a request above its limit.
+
+Removing `resources` is allowed: the component then runs without requests or limits. See [Why was my change rejected?](instance_defaults.md#why-was-my-change-rejected).
+
 ### Scale an instance
 
 - **Vertical scaling** — change the CPU and memory limits and requests of a component.
@@ -46,7 +55,7 @@ Actions above this level wait in `status.pendingMaintenance`. To approve one, co
 
 :::danger
 
-Deleting an instance permanently deletes its data volumes. You can't undo it.
+Deleting an instance permanently deletes its data volumes. You can't undo it. Back up the data first if you may need it.
 
 :::
 

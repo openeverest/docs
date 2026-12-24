@@ -146,6 +146,11 @@
                 },
                 {
                   "type": "doc",
+                  "id": "use/instance_defaults",
+                  "label": "Defaults and required fields"
+                },
+                {
+                  "type": "doc",
                   "id": "use/manage_instances",
                   "label": "Change and delete instances"
                 },

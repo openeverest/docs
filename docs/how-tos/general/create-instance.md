@@ -1,6 +1,6 @@
 # Create an instance
 
-You can create an instance with the provider's defaults in a few clicks, or go through every option the provider offers. You need at least one [provider](../../install/install_providers.md) installed and a namespace to create the instance in — see [Namespaces](../../administer/manage_namespaces.md).
+You can create an instance from the provider's default preset in a few clicks, or go through every option the provider offers. You need at least one [provider](../../install/install_providers.md) installed and a namespace to create the instance in — see [Namespaces](../../administer/manage_namespaces.md).
 
 ## Create an instance in the UI
 
@@ -12,14 +12,14 @@ You can create an instance with the provider's defaults in a few clicks, or go t
 
     - **Namespace** — where the instance and its resources are created.
     - **Display name** — the name of the instance. It must be unique in the namespace.
-    - **Topology** — shown when the provider offers more than one, for example *replica set* or *sharded* for MongoDB.
-    - **Preset** — shown when [instance presets](../../administer/instance_presets.md) exist. A preset pre-fills the rest of the form.
+    - **Topology** — shown when the provider offers more than one, for example *replica set* or *sharded* for MongoDB. The provider's default topology is pre-selected.
+    - **Preset** — shown when [instance presets](../../administer/instance_presets.md) exist. A preset pre-fills the rest of the form. The form starts from the provider's [default preset](../../administer/instance_presets.md#default-presets) for the topology, and every field stays editable.
 
     The **Summary** on the right shows the configuration the instance will get.
 
     ![Create an instance with the defaults](../../images/v2-create-quick.png)
 
-3. Click **Create** to use the defaults, or **Configure more options** to change them.
+3. Click **Create** to use these values, or **Configure more options** to change them.
 
 The instance appears on the **Instances** page with the status **Creating** and becomes **Ready** when it is up. See [Instance status](../../use/instances.md#instance-status).
 
@@ -43,13 +43,28 @@ A Valkey instance, by contrast, asks for the number of shards and replicas per s
 
 ![The summary for a Valkey instance](../../images/v2-create-quick-valkey.png)
 
-Some sections are optional and have an **Enable** switch. While a section is off, its fields are not sent and the provider's defaults apply.
+Some sections are optional and have an **Enable** switch. While a section is off, its fields are not sent. See [Defaults and required fields](../../use/instance_defaults.md) for what the provider does with each field left out.
 
 Click **Create** on the last step to create the instance.
 
+## Create an instance with everestctl
+
+`everestctl instance create` builds the instance from the provider's default preset for the topology, and prints which preset it used and its sizes:
+
+```sh
+everestctl instance create --name orders-db --namespace demo --provider percona-xtradb-cluster
+```
+
+- `--topology` chooses the topology. Without it, `everestctl` uses the provider's default topology.
+- `--storage-size`, `--cpu` and `--memory` size the `engine` component instead of the default preset. `--cpu` and `--memory` set the requests and the limits alike.
+- `--preset` or `--clusterpreset` start from another preset, and `--set` or `-f` change single fields.
+- `--dry-run=server -o yaml` prints the instance the server would store, without creating it. See [Get a complete manifest](../../use/instance_defaults.md#get-a-complete-manifest).
+
+When the provider ships no default preset for the topology, `everestctl` fails, names `spec.components.engine.storage.size`, and lists the provider's presets: pass `--clusterpreset` or `--storage-size`. To get `everestctl` for OpenEverest 2, see [Users](../../administer/manage_users.md#manage-built-in-users-with-everestctl).
+
 ## Create an instance with kubectl
 
-An instance is an `Instance` custom resource, so you can also create it with `kubectl` or a GitOps tool. Which fields are required depends on the provider. Fields you leave out get the provider's defaults. The following example uses the CloudNativePG provider for PostgreSQL:
+An instance is an `Instance` custom resource, so you can also create it with `kubectl` or a GitOps tool. OpenEverest never defaults capacity: most providers require the engine's `storage.size`, and an instance without `resources` runs without requests or limits. Shape, such as the number of replicas, has provider defaults. See [Defaults and required fields](../../use/instance_defaults.md) for each provider's defaults and a minimal manifest. The following example uses the CloudNativePG provider for PostgreSQL:
 
 ```yaml title="orders-db.yaml"
 apiVersion: core.openeverest.io/v1alpha1
@@ -81,7 +96,7 @@ spec:
 kubectl apply -f orders-db.yaml
 ```
 
-If the provider rejects the instance, the reason is in the provider's logs and in the instance's status. To find the topologies, components and versions a provider supports, look at its `Provider` resource. Creating the instance once in the UI and copying its spec (`kubectl get instance <name> -o yaml`) is a quick way to get a valid starting point.
+If the instance is rejected, the error names the field. See [Why was my change rejected?](../../use/instance_defaults.md#why-was-my-change-rejected). If the provider reports a problem later, the reason is in the instance's status and in the provider's logs. To find the topologies, components and versions a provider supports, look at its `Provider` resource. `everestctl instance create --dry-run=server -o yaml` is a quick way to get a valid starting point.
 
 ```sh
 kubectl get provider provider-cloudnative-pg -o yaml

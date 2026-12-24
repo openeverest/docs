@@ -59,7 +59,7 @@ spec:
 | --- | --- |
 | `providerRef.name` | **Required.** Name of the `Provider`. List them with `kubectl get providers`. |
 | `version` | Version bundle to deploy. Defaults to the provider's `defaultVersion`. |
-| `topology.type` | Topology, as defined by the provider in `spec.topologies`. When omitted, the provider decides; set it explicitly when the provider offers more than one. |
+| `topology.type` | Topology, as defined by the provider in `spec.topologies`. When omitted, the provider's default topology applies; set it explicitly when the provider offers more than one. |
 | `topology.parameters` | Topology-level settings defined by the provider. |
 | `parameters` | Instance-level settings defined by the provider. |
 | `components` | Map of component name to [component settings](#components). Valid names depend on the provider and topology. |
@@ -70,21 +70,22 @@ spec:
 | `maintenance` | How disruptive changes are approved. See [Maintenance](#maintenance). |
 | `deletionPolicy` | What happens to the instance's `Backup` and `Restore` resources when it is deleted: `Cascade` (default) deletes them, `Orphan` keeps them. |
 
-Fields you omit get the provider's defaults.
+Capacity is never defaulted, and only shape fields get a provider default. See [Defaults and required fields](../use/instance_defaults.md) for what each field you omit means, per provider.
 
 ### Components
 
-Each entry in `spec.components` configures one component. The provider decides which fields each component supports — see the topology's `supportedFields` in the `Provider`.
+Each entry in `spec.components` configures one component. The provider decides which fields each component supports — see the topology's `supportedFields` in the `Provider`. An instance has at most 32 components.
 
 | Field | Description |
 | --- | --- |
-| `type` | Component type, when the provider offers several — for example the proxy type. |
+| `type` | Component type, when the provider offers several — for example the proxy type. Can't be empty, and can't be removed once set. |
 | `version`, `image` | Override the version or image of this component. |
-| `replicas` | Number of pods. |
-| `resources` | CPU and memory requests and limits, as in a Kubernetes container. |
-| `storage.size`, `storage.storageClass` | Size and StorageClass of the data volumes. |
-| `service.serviceType` | How the component is exposed: `ClusterIP`, `NodePort` or `LoadBalancer`. `service.annotations` and `service.loadBalancerService` configure the service further. |
-| `schedulingPolicy` | `nodeSelector`, `affinity`, `tolerations`, `topologySpreadConstraints` and `schedulerName`. See [Pod scheduling](../administer/pod_scheduling.md). |
+| `replicas` | Number of pods. When omitted, the provider's default applies. Can't be removed once set. |
+| `resources` | CPU and memory requests and limits, as in a Kubernetes container. When omitted, or `{}`, the component has no requests or limits. Replaced as a whole. |
+| `storage.size` | Size of the data volumes. Required when `storage` is set, and must be greater than 0. Most providers require it on the engine. `storage` can't be removed once set. |
+| `storage.storageClass` | StorageClass of the data volumes. When omitted, the cluster's default StorageClass. Can't be changed or removed once set. |
+| `service.serviceType` | How the component is exposed: `ClusterIP` (default), `NodePort` or `LoadBalancer`. `service.annotations` and `service.loadBalancerService` configure the service further. |
+| `schedulingPolicy` | `nodeSelector`, `affinity`, `tolerations`, `topologySpreadConstraints` and `schedulerName`. When omitted, the provider's documented placement; `{}` means no rules. A set policy replaces the provider's placement as a whole. See [Pod scheduling](../administer/pod_scheduling.md). |
 | `parameters` | Component settings defined by the provider, such as engine configuration. |
 
 ### Maintenance
