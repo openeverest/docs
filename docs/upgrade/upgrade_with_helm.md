@@ -4,7 +4,7 @@ The OpenEverest core and each provider are separate Helm releases with their own
 
 :::warning[Alpha]
 
-Upgrades between OpenEverest 2 preview releases — Developer Previews, Alphas and Betas — are **not supported**. The APIs change between previews without a migration path, so install each preview on a fresh cluster. Upgrading from OpenEverest 1.x to 2 is not supported either; a migration path is planned for the General Availability release.
+Upgrades between OpenEverest 2 preview releases — Developer Previews, Alphas and Betas — are **not supported**. The APIs change between previews without a migration path, so install each preview on a fresh cluster. To upgrade an OpenEverest 1.x installation to 2, use the migration tool instead: see [Upgrade from OpenEverest v1](from_v1/upgrade_from_v1.md).
 
 The procedure below describes how upgrades work, for patch releases and for future releases.
 
