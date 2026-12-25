@@ -77,6 +77,8 @@ helm install <plugin-name> \
   --namespace everest-system
 ```
 
+Before you use a plugin in production, check its [maturity level](maturity.md): Alpha, Beta or Stable.
+
 After installation, the plugin appears in the OpenEverest UI without any additional configuration. When [RBAC](../administer/rbac.md) is enabled, users need the `use` action on `plugin/<name>` to use it.
 
 ## Build your own plugin
