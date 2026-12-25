@@ -52,6 +52,8 @@ This also means a single Provider can surface multiple topologies natively. For 
 
 Browse the available providers in the [Plugin Hub](hub.md), and see [Add providers](../install/install_providers.md) for how to install, upgrade and remove them.
 
+Before you use a provider in production, check its [maturity level](maturity.md): Alpha, Beta or Stable.
+
 ## Build your own provider
 
 The [Provider SDK](https://github.com/openeverest/provider-sdk) is an open Go SDK designed to lower the barrier to building new Providers. It provides the reconciler scaffolding, lifecycle helpers, status utilities, and HTTP server for the validation webhook, so that provider authors focus on database-specific logic rather than Kubernetes plumbing.

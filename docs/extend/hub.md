@@ -61,7 +61,7 @@ plugins:
 
 ## Browsing and installing extensions
 
-Each entry in the Plugin Hub opens a detail view with the extension's description, source repository, maturity, categories, and — for open extensions — installation instructions.
+Each entry in the Plugin Hub opens a detail view with the extension's description, source repository, [maturity level](maturity.md), categories, and — for open extensions — installation instructions.
 
 Installation is currently performed outside the UI using Helm with OCI artifacts. For each extension, the detail view shows a copy-pasteable `helm install` command that installs the newest release that works with your OpenEverest. The command follows this shape:
 
