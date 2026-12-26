@@ -190,6 +190,10 @@ kubectl patch instance orders-db -n demo --type=merge \
   -p '{"spec":{"components":{"engine":{"service":{"serviceType":"ClusterIP"}}}}}'
 ```
 
+`ClusterIP` is the default of `serviceType`, so removing `serviceType` from the
+Instance has the same effect. With GitOps, deleting `serviceType` from the
+manifest in Git returns the component to `ClusterIP`.
+
 Verify that the external Service is gone or has no public address and that the
 cloud provider removes its load-balancer resource. Also remove DNS records and
 temporary firewall rules.

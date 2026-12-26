@@ -106,12 +106,13 @@ presets:
             size: 25Gi
 ```
 
-Each entry has three fields:
+Each entry has these fields:
 
 | Field | Type | Description |
 |-------|------|-------------|
 | `name` | string | Preset name prefix, combined with the provider `shortName` to form the resource name |
 | `enabled` | bool | Set to `false` to exclude the preset from the rendered chart |
+| `default` | bool | Optional. Set to `true` to make the preset the [default preset](#default-presets) of its topology. At most one per topology, and it must set `spec.topology.type`. |
 | `spec` | object | The full `InstancePresetSpec` (provider, version, topology, components, …) |
 
 The rendered resource is named `<shortName>-<preset.name>` (for example, `psmdb-standalone`). Installing the provider chart installs the presets alongside it; disabling an entry removes it on the next chart upgrade.
@@ -130,6 +131,44 @@ A `ClusterInstancePreset` can't know the namespace an instance will be created i
 - leave them out of the `ClusterInstancePreset` and add them to the instance after it is created.
 
 Automatic resolution of namespaced defaults for cluster-wide presets is planned.
+
+## Default presets
+
+A **default preset** is the `ClusterInstancePreset` that clients start from when you create an instance without choosing a preset. The provider names it for each topology, in the `defaultPreset` field of the topology in its `Provider` resource:
+
+```yaml
+apiVersion: core.openeverest.io/v1alpha1
+kind: Provider
+metadata:
+  name: percona-server-mongodb
+spec:
+  topologies:
+    replicaSet:
+      defaultPreset: psmdb-replicaset
+    sharded:
+      defaultPreset: psmdb-sharded
+```
+
+OpenEverest never picks a storage size, CPU or memory for an instance (see [Defaults and required fields](../use/instance_defaults.md)). The default preset is how a new instance gets them without you typing every value:
+
+- **`everestctl instance create --provider X`** uses the default preset of provider X for the topology, writes its values into the instance, and prints which preset it used. `--storage-size`, `--cpu` and `--memory` size the engine instead.
+- **The UI's create form** pre-selects the provider's default topology and opens with that topology's default preset. Every field stays editable, and the form writes every value into the instance. This is separate from picking a preset from the preset list, which creates the instance from it as it is.
+
+Both clients find it the same way. They take the topology you chose, or the provider's default topology, read that topology's `defaultPreset`, and get the `ClusterInstancePreset` of that name:
+
+| What they find | Result |
+| --- | --- |
+| A preset for the provider and the topology | It is used. |
+| No `defaultPreset`, or no preset of that name | `everestctl` fails and asks for `--storage-size` or a preset, and names the missing preset when `defaultPreset` names one. The UI form starts without the preset's values: fill in the sizing fields it leaves empty. |
+| A preset whose `spec.providerRef.name` or `spec.topology.type` doesn't match | Neither client uses it, and both say why. |
+
+The Percona providers and Valkey ship one default preset per topology, with v1's *small* size where OpenEverest 1 had the technology. The provider's chart writes `defaultPreset` from the entry of its `presets` values that sets `default: true` (see [Shipping presets with a provider](#shipping-presets-with-a-provider)). It refuses to install a default preset without `spec.topology.type`, or two default presets for one topology. See the default preset of each topology:
+
+```sh
+kubectl get provider percona-server-mongodb -o json | jq '.spec.topologies | map_values(.defaultPreset)'
+```
+
+A default preset is only a starting point. An instance created from it carries every value explicitly, so changing or replacing the preset later never changes existing instances. To change the default for a topology, change the `presets` values of the provider's chart: add your preset there with `default: true`, and remove `default: true` from the provider's preset. Don't edit `defaultPreset` in the `Provider` itself, because the next upgrade of the chart overwrites it.
 
 ## Using presets in the UI
 
