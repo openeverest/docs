@@ -224,7 +224,7 @@ spec:
 
 :::note
 
-Until the provider publishes its default topology to OpenEverest, the UI and `everestctl` pick `async` when you don't choose a topology. Set `topology.type` to be sure. An instance without `topology.type` runs as `groupreplication`.
+Until the provider publishes its default topology to OpenEverest, the UI and `everestctl` pick `async` when you don't choose a topology, and the UI shows an instance without `topology.type` but can't edit it. Set `topology.type` to be sure. An instance without `topology.type` runs as `groupreplication`.
 
 :::
 
@@ -266,13 +266,13 @@ spec:
 
 :::note
 
-Until the provider publishes its default topology to OpenEverest, the UI and `everestctl` pick `cluster` when you don't choose a topology. Set `topology.type` to be sure. An instance without `topology.type` runs as `replication`.
+Until the provider publishes its default topology to OpenEverest, the UI and `everestctl` pick `cluster` when you don't choose a topology, and the UI shows an instance without `topology.type` but can't edit it. Set `topology.type` to be sure. An instance without `topology.type` runs as `replication`.
 
 :::
 
 ## Default presets
 
-Each provider's chart installs one default `ClusterInstancePreset` per topology, labelled `openeverest.io/default-preset: "true"`. The UI's create form and `everestctl instance create` start from it, and write its values into the instance. See [Default presets](../administer/instance_presets.md#default-presets).
+Each provider's chart installs one default `ClusterInstancePreset` per topology, and names it in the topology's `defaultPreset` in the `Provider`. The UI's create form and `everestctl instance create` start from it, and write its values into the instance. See [Default presets](../administer/instance_presets.md#default-presets).
 
 ## Get a complete manifest
 

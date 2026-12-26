@@ -12,7 +12,7 @@ You can create an instance from the provider's default preset in a few clicks, o
 
     - **Namespace** — where the instance and its resources are created.
     - **Display name** — the name of the instance. It must be unique in the namespace.
-    - **Topology** — shown when the provider offers more than one, for example *replica set* or *sharded* for MongoDB. The provider's default topology is pre-selected.
+    - **Topology** — shown when the provider offers more than one, for example *replica set* or *sharded* for MongoDB. The provider's default topology is pre-selected, or, when the provider declares none, the first topology the form supports.
     - **Preset** — shown when [instance presets](../../administer/instance_presets.md) exist. A preset pre-fills the rest of the form. The form starts from the provider's [default preset](../../administer/instance_presets.md#default-presets) for the topology, and every field stays editable.
 
     The **Summary** on the right shows the configuration the instance will get.
@@ -60,7 +60,7 @@ everestctl instance create --name orders-db --namespace demo --provider percona-
 - `--preset` or `--clusterpreset` start from another preset, and `--set` or `-f` change single fields.
 - `--dry-run=server -o yaml` prints the instance the server would store, without creating it. See [Get a complete manifest](../../use/instance_defaults.md#get-a-complete-manifest).
 
-When the provider ships no default preset for the topology, `everestctl` fails, names `spec.components.engine.storage.size`, and lists the provider's presets: pass `--clusterpreset` or `--storage-size`. To get `everestctl` for OpenEverest 2, see [Users](../../administer/manage_users.md#manage-built-in-users-with-everestctl).
+When the provider names no default preset for the topology, or names one that doesn't exist, `everestctl` fails, names `spec.components.engine.storage.size` and the missing preset, and lists the provider's presets: pass `--clusterpreset` or `--storage-size`. To get `everestctl` for OpenEverest 2, see [Users](../../administer/manage_users.md#manage-built-in-users-with-everestctl).
 
 ## Create an instance with kubectl
 
