@@ -59,7 +59,7 @@ spec:
 | --- | --- |
 | `providerRef.name` | **Required.** Name of the `Provider`. List them with `kubectl get providers`. |
 | `version` | Version bundle to deploy. Defaults to the provider's `defaultVersion`. |
-| `topology.type` | Topology, as defined by the provider in `spec.topologies`. When omitted, the provider's default topology applies; set it explicitly when the provider offers more than one. |
+| `topology.type` | Topology, as defined by the provider in `spec.topologies`. When omitted, the provider's default topology applies, and the instance keeps it in `status.topology.type`. Can't be removed once set. A change is refused unless the provider supports it, and no provider does yet. Set it explicitly, and keep it in Git. See [The topology](../use/instance_defaults.md#the-topology). |
 | `topology.parameters` | Topology-level settings defined by the provider. |
 | `parameters` | Instance-level settings defined by the provider. |
 | `components` | Map of component name to [component settings](#components). Valid names depend on the provider and topology. |
@@ -108,6 +108,7 @@ The status follows the [Kubernetes API conventions](https://github.com/kubernete
 | `phase` | `Pending` — the instance has never served clients; `Provisioned` — it has been available at least once; `Terminating` — it is being deleted. Use it for wording only, never to decide what to do. |
 | `observedGeneration` | The `metadata.generation` of the spec the status describes. While it is lower than `metadata.generation`, the provider has not reported on the latest change yet. It is `-1` until a provider first reports. |
 | `version` | The version bundle that is currently applied. |
+| `topology.type` | The topology the instance runs, recorded before the provider first applies the spec. An instance without `spec.topology.type` keeps this one. |
 | `conditions` | See [Conditions](#conditions). |
 | `components` | For each component: the label selector of its pods, `replicas` (the pods that are not terminating), `readyReplicas`, and `desiredReplicas` (how many pods it will have once the current spec is applied). |
 | `connectionSecretRef` | The Secret with the connection details, named `<instance>-conn`. See [Connect to an instance](../how-tos/general/connect-to-instance.md). |

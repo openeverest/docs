@@ -29,7 +29,7 @@ Shape defaults and documented constants are **frozen** from each provider's firs
 | Sidecar `resources`, such as an exporter or a backup agent | A documented constant of the provider, as limits only. |
 | `replicas`, the number of shards, the proxy type | The provider's default for the topology. |
 | Components that the operator needs, such as a MySQL proxy | Deployed with their defaults, as if you had written `{}`. |
-| `topology.type` | The provider's default topology. |
+| `topology.type` | The provider's default topology, which the instance then keeps. See [The topology](#the-topology). |
 | `version` | The provider's default version. |
 | `service.serviceType` | `ClusterIP`: the component isn't reachable from outside the cluster. |
 | `schedulingPolicy` | The provider's documented placement. `schedulingPolicy: {}` means no placement rules. |
@@ -39,6 +39,13 @@ Shape defaults and documented constants are **frozen** from each provider's firs
 - When you set `resources` on a component that holds data, it must include `limits.memory`, because MongoDB, MySQL, PostgreSQL and Valkey size their caches from the memory they get. A CPU limit is never required, and proxies are exempt.
 - No request may exceed its limit, on any component.
 - `resources` is replaced as a whole: what you set is all the component gets. If you set only limits, Kubernetes sets each missing request to its limit.
+
+### The topology
+
+- Once set, `topology.type` can't be removed.
+- A change of `topology.type` is refused unless the provider supports it, and no provider does yet.
+- An instance without `topology.type` keeps the topology it was created with. The provider records it in `status.topology.type` before it creates anything, and uses it for as long as `topology.type` is unset, even if the provider's default changes later. You can still set `topology.type` to that topology.
+- Commit `topology.type` with the rest of the manifest. `status` isn't kept in Git, nor in most backups of the object, so an instance created again without `topology.type` gets the provider's default topology at that time.
 
 ## Per provider
 
@@ -291,6 +298,8 @@ The `Instance` CRD and the provider refuse writes that would lose data or silent
 
 | Change | Error | What to do |
 | --- | --- | --- |
+| Removing `topology.type` once set | `spec.topology.type: Forbidden: may not be removed once set` | Keep it in the manifest. |
+| Changing `topology.type` | The provider names the topology the instance runs | Set it back to that topology, or, on an instance created without `topology.type`, leave it unset. No provider supports changing the topology yet. |
 | Removing `replicas`, `storage` or a component's `type` once set | `spec.components[engine].replicas: Forbidden: may not be removed once set` | Set the value you want instead. To go back to a default, write the default value. Removing a whole component is allowed. |
 | Changing or removing `storage.storageClass` once set | `may not be changed or removed once set` | A volume's StorageClass can't change. To move to another class, [restore a backup into a new instance](../how-tos/general/restore-from-backup.md#restore-into-a-new-instance). |
 | `storage` without a `size`, or a size of 0 | `spec.components[engine].storage.size: Required value` or `must be greater than 0` | Set the size. |
@@ -298,6 +307,8 @@ The `Instance` CRD and the provider refuse writes that would lose data or silent
 | `resources` without `limits.memory` on a component that holds data | The provider names `limits.memory` | Add a memory limit, or remove `resources` to run without requests or limits. |
 | A request above its limit | The provider names the request | Lower the request or raise the limit. |
 | A Percona XtraDB Cluster `proxysql` proxy with less than 1G of memory | The provider names the proxy's memory | Raise its memory limit, or its request when it sets no limit, to 1G, or remove `resources`. |
+
+If the provider is down when you change `topology.type`, the change can get through, but it isn't applied: the instance is [stalled](../crd/instance.md#when-an-instance-is-stalled) and keeps running its topology until you set `topology.type` back.
 
 A write that changes a component's `type` may drop or change its `storage` in the same write. For example, a Percona XtraDB Cluster proxy that moves from ProxySQL to HAProxy can drop the ProxySQL volume.
 
@@ -318,9 +329,12 @@ A field you leave out means the same on every apply, so re-applying a manifest n
 | You remove from Git | Result |
 | --- | --- |
 | `replicas`, `storage` or a component's `type` | Rejected. Keep them in Git, and change them by setting a new value. |
+| `topology.type` | Rejected. Keep it in Git. |
 | `resources` | No requests or limits. The pods restart. |
 | `schedulingPolicy` | The provider's default placement. |
 | `service.serviceType` | `ClusterIP`. |
+
+Commit `topology.type` even when it is the provider's default: an instance created again from Git without it gets the default topology at that time. See [The topology](#the-topology).
 
 `schedulingPolicy` is replaced as a whole. Setting `schedulingPolicy: {}` means no placement rules, and a `schedulingPolicy` that sets only a `nodeSelector` drops the provider's default anti-affinity. To keep the anti-affinity, write it into the policy too. See [Pod scheduling](../administer/pod_scheduling.md).
 

@@ -8,11 +8,12 @@
 
 The instance shows **Applying changes** while the provider rolls out the change, then returns to **Ready**. A highly available instance usually stays available meanwhile, shown as **Applying changes · available**.
 
-Which settings you can change after creation is decided by the provider. Cards without an **Edit** button are read-only, and some fields — such as the topology — can only be set at creation.
+Which settings you can change after creation is decided by the provider. Cards without an **Edit** button are read-only, and some fields can only be set at creation. The topology is one of them for now: a change is refused unless the provider supports it, and no provider does yet.
 
 Some changes are refused whichever way you make them, in the UI, with `kubectl` or from Git:
 
 - removing `replicas`, `storage` or a component's `type` once set: set a new value instead;
+- removing `topology.type` once set, or changing it;
 - changing the StorageClass of a component's volumes;
 - a storage size of 0, or, for most providers, leaving out the engine's storage size;
 - setting `resources` without a memory limit on a component that holds data, or a request above its limit.
