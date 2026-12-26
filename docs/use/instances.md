@@ -26,7 +26,7 @@ The status column shows one status word. It is the same word in the UI, in `ever
 | **Upgrading**, **Restoring**, **Resizing storage** | A long operation is running. |
 | **Pods starting** | Pods are not ready yet. |
 | **Pods can't be scheduled**, **Crash loop**, **Image can't be pulled** | Pods have a problem. |
-| **Invalid configuration** | The provider rejected the instance's settings. The message names each invalid field. |
+| **Invalid configuration** | The provider rejected the instance's settings. The message names each invalid field. See [Defaults and required fields](instance_defaults.md). |
 | **Secret not found**, **Backup storage not found** | An object the instance uses is missing. |
 | **Provider not found**, **Provider not responding** | No provider is working on the instance. See [When no provider reconciles the instance](../crd/instance.md#when-no-provider-reconciles-the-instance). |
 | **Deleting** | The instance is being deleted. |
