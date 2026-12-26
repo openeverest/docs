@@ -13,7 +13,7 @@ Which settings you can change after creation is decided by the provider. Cards w
 Some changes are refused whichever way you make them, in the UI, with `kubectl` or from Git:
 
 - removing `replicas`, `storage` or a component's `type` once set: set a new value instead;
-- removing `topology.type` once set, or changing it;
+- changing `topology.type`;
 - changing the StorageClass of a component's volumes;
 - a storage size of 0, or, for most providers, leaving out the engine's storage size;
 - setting `resources` without a memory limit on a component that holds data, or a request above its limit.

@@ -59,7 +59,7 @@ spec:
 | --- | --- |
 | `providerRef.name` | **Required.** Name of the `Provider`. List them with `kubectl get providers`. |
 | `version` | Version bundle to deploy. Defaults to the provider's `defaultVersion`. |
-| `topology.type` | Topology, as defined by the provider in `spec.topologies`. When omitted, the provider's default topology applies, and the instance keeps it in `status.topology.type`. Can't be removed once set. A change is refused unless the provider supports it, and no provider does yet. Set it explicitly, and keep it in Git. See [The topology](../use/instance_defaults.md#the-topology). |
+| `topology.type` | Topology, as defined by the provider in `spec.topologies`. When omitted, the provider's default topology applies, and the instance keeps it in `status.topology.type`; removing it later keeps the topology the instance runs. A change is refused unless the provider supports it, and no provider does yet. Set it explicitly, and keep it in Git. See [The topology](../use/instance_defaults.md#the-topology). |
 | `topology.parameters` | Topology-level settings defined by the provider. |
 | `parameters` | Instance-level settings defined by the provider. |
 | `components` | Map of component name to [component settings](#components). Valid names depend on the provider and topology. |

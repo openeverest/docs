@@ -42,9 +42,8 @@ Shape defaults and documented constants are **frozen** from each provider's firs
 
 ### The topology
 
-- Once set, `topology.type` can't be removed.
 - A change of `topology.type` is refused unless the provider supports it, and no provider does yet.
-- An instance without `topology.type` keeps the topology it was created with. The provider records it in `status.topology.type` before it creates anything, and uses it for as long as `topology.type` is unset, even if the provider's default changes later. You can still set `topology.type` to that topology.
+- An instance without `topology.type` keeps the topology it was created with. The provider records it in `status.topology.type` before it creates anything, and uses it for as long as `topology.type` is unset, even if the provider's default changes later. Removing `topology.type` from a running instance therefore changes nothing, and you can still set it to that topology.
 - Commit `topology.type` with the rest of the manifest. `status` isn't kept in Git, nor in most backups of the object, so an instance created again without `topology.type` gets the provider's default topology at that time.
 
 ## Per provider
@@ -298,8 +297,7 @@ The `Instance` CRD and the provider refuse writes that would lose data or silent
 
 | Change | Error | What to do |
 | --- | --- | --- |
-| Removing `topology.type` once set | `spec.topology.type: Forbidden: may not be removed once set` | Keep it in the manifest. |
-| Changing `topology.type` | The provider names the topology the instance runs | Set it back to that topology, or, on an instance created without `topology.type`, leave it unset. No provider supports changing the topology yet. |
+| Changing `topology.type` | The provider names the topology the instance runs | Set it back to that topology, or leave it unset. No provider supports changing the topology yet. |
 | Removing `replicas`, `storage` or a component's `type` once set | `spec.components[engine].replicas: Forbidden: may not be removed once set` | Set the value you want instead. To go back to a default, write the default value. Removing a whole component is allowed. |
 | Changing or removing `storage.storageClass` once set | `may not be changed or removed once set` | A volume's StorageClass can't change. To move to another class, [restore a backup into a new instance](../how-tos/general/restore-from-backup.md#restore-into-a-new-instance). |
 | `storage` without a `size`, or a size of 0 | `spec.components[engine].storage.size: Required value` or `must be greater than 0` | Set the size. |
@@ -329,7 +327,7 @@ A field you leave out means the same on every apply, so re-applying a manifest n
 | You remove from Git | Result |
 | --- | --- |
 | `replicas`, `storage` or a component's `type` | Rejected. Keep them in Git, and change them by setting a new value. |
-| `topology.type` | Rejected. Keep it in Git. |
+| `topology.type` | The instance keeps the topology it runs. |
 | `resources` | No requests or limits. The pods restart. |
 | `schedulingPolicy` | The provider's default placement. |
 | `service.serviceType` | `ClusterIP`. |
