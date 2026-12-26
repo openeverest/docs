@@ -82,8 +82,9 @@ Each entry in `spec.components` configures one component. The provider decides w
 | `version`, `image` | Override the version or image of this component. |
 | `replicas` | Number of pods. When omitted, the provider's default applies. Can't be removed once set. |
 | `resources` | CPU and memory requests and limits, as in a Kubernetes container. When omitted, or `{}`, the component has no requests or limits. Replaced as a whole. |
-| `storage.size` | Size of the data volumes. Required when `storage` is set, and must be greater than 0. Most providers require it on the engine. `storage` can't be removed once set. |
-| `storage.storageClass` | StorageClass of the data volumes. When omitted, the cluster's default StorageClass. Can't be changed or removed once set. |
+| `storage.type` | How long the data lives. `Persistent`, the default, keeps it on volumes of `storage.size` that outlive the pods. `Ephemeral` keeps it only as long as each pod, for example in memory, and is lost when a pod is rescheduled; only providers that support it accept it. Can't be changed once the instance exists. |
+| `storage.size` | Size of the data volumes: capacity you are guaranteed, never a cap. Required with `Persistent`, and must be greater than 0; not allowed with `Ephemeral`. Most providers require `storage` on the engine. `storage` can't be removed once set. |
+| `storage.storageClass` | StorageClass of the data volumes. When omitted, the cluster's default StorageClass. Not allowed with `Ephemeral`. Can't be changed or removed once set. |
 | `service.serviceType` | How the component is exposed: `ClusterIP` (default), `NodePort` or `LoadBalancer`. `service.annotations` and `service.loadBalancerService` configure the service further. |
 | `schedulingPolicy` | `nodeSelector`, `affinity`, `tolerations`, `topologySpreadConstraints` and `schedulerName`. When omitted, the provider's documented placement; `{}` means no rules. A set policy replaces the provider's placement as a whole. See [Pod scheduling](../administer/pod_scheduling.md). |
 | `parameters` | Component settings defined by the provider, such as engine configuration. |

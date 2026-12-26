@@ -12,9 +12,9 @@ This page describes OpenEverest 2.0.0 GA and the provider releases built for it.
 
 OpenEverest fills in a value only if one value works well for most users. This is the test the [Kubernetes API conventions](https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/api-conventions.md#defaulting) set for a default.
 
-- **Capacity is never defaulted.** Storage size, CPU and memory depend on your data and your load, so no value suits most users. The engine's `storage.size` is required. Leaving out `resources`, or setting `resources: {}`, means no requests or limits, as for any Kubernetes container.
+- **Capacity is never defaulted.** Storage size, CPU and memory depend on your data and your load, so no value suits most users. The engine's `storage.size` is required, unless you choose `storage.type: Ephemeral` where the provider supports it. Leaving out `resources`, or setting `resources: {}`, means no requests or limits, as for any Kubernetes container.
 - **Shape has defaults.** The number of replicas, the topology, the number of shards and the proxy type have one default per provider and topology, listed [below](#per-provider).
-- **Some absences have a documented meaning.** For example, a Valkey instance without storage runs in memory only, and sidecars get a documented constant size.
+- **Some absences have a documented meaning.** For example, sidecars get a documented constant size. Leaving out `storage` never means "in memory": you choose that with `storage.type: Ephemeral`.
 - **Clients suggest capacity.** The UI and `everestctl` start from the provider's [default preset](#default-presets) and write its values into the instance, so everything that sizes the instance is in its `spec`.
 
 Shape defaults and documented constants are **frozen** from each provider's first release built for OpenEverest 2.0.0 until its first release built for 2.1. A provider upgrade therefore never reshapes or resizes a running instance through a default. Presets can change between releases: they only affect instances created afterwards, which carry the values explicitly.
@@ -23,8 +23,10 @@ Shape defaults and documented constants are **frozen** from each provider's firs
 
 | Field | When you leave it out |
 | --- | --- |
-| Engine `storage.size` | **Required.** It must be greater than 0. Valkey is the exception: without storage it runs in memory only. |
-| `storage.storageClass` | The cluster's default StorageClass. It can't be changed once set. |
+| Engine `storage` | **Required.** |
+| `storage.type` | `Persistent`: the data is kept on a volume of `storage.size` that outlives the pods. `Ephemeral` keeps it only as long as each pod, for example in memory, and is accepted only by providers that support it (Valkey). It can't be changed once the instance exists. |
+| `storage.size` | **Required** when `storage.type` is `Persistent`. It must be greater than 0. Not allowed with `Ephemeral`. |
+| `storage.storageClass` | The cluster's default StorageClass. It can't be changed once set, and isn't allowed with `Ephemeral`. |
 | Engine and proxy `resources` | No requests or limits. `resources: {}` means the same. |
 | Sidecar `resources`, such as an exporter or a backup agent | A documented constant of the provider, as limits only. |
 | `replicas`, the number of shards, the proxy type | The provider's default for the topology. |
@@ -243,14 +245,14 @@ Provider `valkey`, topologies `replication` (the default) and `cluster`.
 | `topology.type` | `replication` |
 | `topology.parameters.numShards` (`cluster`) | 3 |
 | `engine.replicas` | 1 replica per shard |
-| `engine.storage` | No persistence: the data lives in memory only. Set `storage.size` when you create the instance to keep each node's data on a volume. |
+| `engine.storage` | **Required.** Set `storage.type: Ephemeral` to keep the data in memory only, or `storage.size` to keep each node's data on a volume. |
 | `engine.resources` | No requests or limits |
 | `monitoring.resources` | Limits of 100m CPU and 128Mi memory for the exporter. `resources: {}` means no limits. |
 | `schedulingPolicy` | The members of each shard prefer separate nodes: a preferred pod anti-affinity on `kubernetes.io/hostname`. |
 
-Persistence is chosen at creation: the operator can neither add it to a cluster nor remove it, so the provider rejects setting `storage.size` on an instance created without it, and removing it from one created with it. A `storageClass` needs a `storage.size`. When the engine has a memory limit and its configuration sets no `maxmemory`, the provider sets `maxmemory` to 75% of the limit.
+Persistence is chosen at creation: the operator can neither add it to a cluster nor remove it, so `storage.type` can't change once the instance exists. An instance created by an earlier preview without `storage`, or with a `storage` without a size, keeps running in memory only. When the engine has a memory limit and its configuration sets no `maxmemory`, the provider sets `maxmemory` to 75% of the limit.
 
-**Default presets:** `valkey-dev` (`replication`), a primary and 1 replica, and `valkey-dev-cluster` (`cluster`), 3 shards of a primary and 1 replica. Both set limits of 1 CPU and 2Gi memory and keep the data in memory only.
+**Default presets:** `valkey-dev` (`replication`), a primary and 1 replica, and `valkey-dev-cluster` (`cluster`), 3 shards of a primary and 1 replica. Both set limits of 1 CPU and 2Gi memory and `storage.type: Ephemeral`, so the data lives in memory only.
 
 A minimal instance, a primary and 1 replica in memory only:
 
@@ -268,6 +270,8 @@ spec:
   components:
     engine:
       type: valkey
+      storage:
+        type: Ephemeral
 ```
 
 :::note
@@ -298,10 +302,13 @@ The `Instance` CRD and the provider refuse writes that would lose data or silent
 | Change | Error | What to do |
 | --- | --- | --- |
 | Changing `topology.type` | The provider names the topology the instance runs | Set it back to that topology, or leave it unset. No provider supports changing the topology yet. |
+| Changing `storage.type` | The provider names the type the component has | Set it back. No provider supports changing it yet. |
+| `storage.type: Ephemeral` on a provider that doesn't support it | The provider names the component and the topology | Set `storage.size` instead. |
 | Removing `replicas`, `storage` or a component's `type` once set | `spec.components[engine].replicas: Forbidden: may not be removed once set` | Set the value you want instead. To go back to a default, write the default value. Removing a whole component is allowed. |
 | Changing or removing `storage.storageClass` once set | `may not be changed or removed once set` | A volume's StorageClass can't change. To move to another class, [restore a backup into a new instance](../how-tos/general/restore-from-backup.md#restore-into-a-new-instance). |
-| `storage` without a `size`, or a size of 0 | `spec.components[engine].storage.size: Required value` or `must be greater than 0` | Set the size. |
-| An engine without `storage` | `spec.components[engine].storage.size: Required value` | Set `storage.size`. Valkey is the exception. |
+| `storage` without a `size`, or a size of 0 | `spec.components[engine].storage.size: Required value` or `must be greater than 0` | Set the size, or `storage.type: Ephemeral` where the provider supports it. |
+| A `size` or `storageClass` with `storage.type: Ephemeral` | `may not be set when type is Ephemeral` | Remove them, or use `Persistent`. |
+| An engine without `storage` | The provider names `storage` | Set `storage.size`, or `storage.type: Ephemeral` where the provider supports it. |
 | `resources` without `limits.memory` on a component that holds data | The provider names `limits.memory` | Add a memory limit, or remove `resources` to run without requests or limits. |
 | A request above its limit | The provider names the request | Lower the request or raise the limit. |
 | A Percona XtraDB Cluster `proxysql` proxy with less than 1G of memory | The provider names the proxy's memory | Raise its memory limit, or its request when it sets no limit, to 1G, or remove `resources`. |
@@ -314,7 +321,7 @@ Removing `resources` or `schedulingPolicy` is accepted with a warning: the compo
 
 ### Instances created before storage.size was required
 
-An instance stored by an earlier preview may have a `storage` without a `size`. Its volumes keep the size they have and are never resized, and it stays ready. The provider reports a `StorageSizeRequired` warning, on writes and as a `ValidationWarning` event, that says which size to set. You can still edit such an instance with `kubectl` while you leave `storage` unchanged, but an edit through the OpenEverest API, such as from the UI, must include the size. Set `storage.size` to the size of the volumes.
+An instance stored by an earlier preview may have a `storage` without a `size`. Its volumes keep the size they have and are never resized, and it stays ready. The provider reports a `StorageSizeRequired` warning, on writes and as a `ValidationWarning` event, that says which size to set. You can still edit such an instance, with `kubectl` or through the OpenEverest API, while you leave `storage` unchanged. Set `storage.size` to the size of the volumes.
 
 ## Deleting an instance deletes its data
 
@@ -328,6 +335,7 @@ A field you leave out means the same on every apply, so re-applying a manifest n
 | --- | --- |
 | `replicas`, `storage` or a component's `type` | Rejected. Keep them in Git, and change them by setting a new value. |
 | `topology.type` | The instance keeps the topology it runs. |
+| `storage.type: Ephemeral` | Rejected: the type falls back to `Persistent`, which would change it. |
 | `resources` | No requests or limits. The pods restart. |
 | `schedulingPolicy` | The provider's default placement. |
 | `service.serviceType` | `ClusterIP`. |
