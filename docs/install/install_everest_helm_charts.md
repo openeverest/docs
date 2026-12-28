@@ -28,6 +28,7 @@ Here are the steps to install OpenEverest and deploy additional database namespa
 
     ```sh
     helm install everest openeverest/openeverest \
+    --version "~1.18.0" \
     --namespace everest-system \
     --create-namespace
     ```
@@ -58,13 +59,14 @@ Here are the steps to install OpenEverest and deploy additional database namespa
     Install with PMM enabled  
 
     ```sh
-    helm install everest-core openeverest/openeverest --namespace=everest-system --create-namespace --set pmm.enabled=true
+    helm install everest-core openeverest/openeverest --namespace=everest-system --create-namespace --set pmm.enabled=true --version "~1.18.0"
     ```
 
     Install OpenEverest with TLS enabled:
 
     ```
     helm install everest openeverest/openeverest \
+    --version "~1.18.0" \
     --namespace everest-system \
     --create-namespace
     --set server.tls.enabled=true
@@ -98,6 +100,7 @@ Here are the steps to install OpenEverest and deploy additional database namespa
 
         ```sh
         helm upgrade everest-core openeverest/openeverest \
+        --version "~1.18.0" \
         --namespace everest-system \
         --reuse-values \
         --set server.service.type=LoadBalancer
@@ -138,6 +141,7 @@ Here are the steps to install OpenEverest and deploy additional database namespa
 
         ```sh
         helm upgrade everest-core openeverest/openeverest \
+        --version "~1.18.0" \
         --namespace everest-system \
         --reuse-values \
         --set server.service.type=NodePort
@@ -220,6 +224,7 @@ Here are the steps to install OpenEverest and deploy additional database namespa
     ```sh
     helm install everest \
     openeverest/everest-db-namespace \
+    --version "~1.18.0" \
     --create-namespace \
     --namespace <DB namespace>
     ```
@@ -235,7 +240,7 @@ Here are the steps to install OpenEverest and deploy additional database namespa
 
 You can customize various parameters in the OpenEverest Helm charts for your deployment to meet your specific needs. Refer to the [Helm documentation](https://helm.sh/docs/chart_best_practices/values/) to discover how to configure these parameters.
 
-A few parameters are listed in the following table. For a detailed list of the parameters, see the [README](https://github.com/openeverest/helm-charts/blob/main/charts/everest/README.md#configuration).
+A few parameters are listed in the following table. For a detailed list of the parameters, see the [README](https://github.com/openeverest/helm-charts/blob/v1.x/charts/everest/README.md#configuration).
 
 **openeverest/openeverest chart**
 

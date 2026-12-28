@@ -1,5 +1,6 @@
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import {everestctlVersion} from './_everestctl.js';
 
 # Install OpenEverest using everestctl
 
@@ -36,7 +37,7 @@ Starting from version 1.4.0, `everestctl` now uses the [Helm chart](https://gith
 
 To install and provision OpenEverest to Kubernetes:
 
-1. Download the latest release of [everestctl](https://github.com/openeverest/openeverest/releases/latest) to provision OpenEverest. For detailed installation instructions, see [everestctl installation documentation](install_everestctl.md).
+1. Download <a href={`https://github.com/openeverest/openeverest/releases/tag/v${everestctlVersion}`}>everestctl {everestctlVersion}</a> to provision OpenEverest. For detailed installation instructions, see [everestctl installation documentation](install_everestctl.md).
 
 2. You can install OpenEverest using either the wizard or the headless mode.
 
@@ -144,6 +145,7 @@ To install and provision OpenEverest to Kubernetes:
 
         ```sh
         helm upgrade everest openeverest/openeverest \
+        --version "~1.18.0" \
         --namespace everest-system \
         --reuse-values \
         --set server.service.type=LoadBalancer
@@ -184,6 +186,7 @@ To install and provision OpenEverest to Kubernetes:
 
         ```sh
         helm upgrade everest openeverest/openeverest \
+        --version "~1.18.0" \
         --namespace everest-system \
         --reuse-values \
         --set server.service.type=NodePort
