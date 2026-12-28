@@ -76,7 +76,7 @@ Prometheus Operator selects. For a `kube-prometheus-stack` release named
 `monitoring`, the common label is `release=monitoring`:
 
 ```sh
-helm upgrade everest-core openeverest/openeverest \
+helm upgrade everest-core oci://ghcr.io/openeverest/charts/openeverest \
   --version 2.0.0-alpha.2 \
   --namespace everest-system \
   --reuse-values \

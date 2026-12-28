@@ -15,7 +15,7 @@ When a limit is reached, the API responds with `429 Too Many Requests`. Repeated
 Large installations with many instances and users may need a higher API limit. Set it with Helm:
 
 ```sh
-helm upgrade everest-core openeverest/openeverest \
+helm upgrade everest-core oci://ghcr.io/openeverest/charts/openeverest \
   --version 2.0.0-alpha.2 \
   --namespace everest-system \
   --reuse-values \

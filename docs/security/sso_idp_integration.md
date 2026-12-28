@@ -94,7 +94,7 @@ The configuration is stored in the `everest-settings` ConfigMap in the `everest-
 ### At installation, with Helm
 
 ```sh
-helm install everest-core openeverest/openeverest \
+helm install everest-core oci://ghcr.io/openeverest/charts/openeverest \
   --version 2.0.0-alpha.2 \
   --namespace everest-system \
   --create-namespace \

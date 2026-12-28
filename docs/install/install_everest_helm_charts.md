@@ -5,7 +5,7 @@ import TabItem from '@theme/TabItem';
 
 OpenEverest is installed with Helm in two parts:
 
-1. **The core** — the `openeverest/openeverest` chart. It installs the server (UI and API), the controller, the custom resource definitions and the Plugin Hub into the `everest-system` namespace.
+1. **The core** — the `openeverest` chart, published to `oci://ghcr.io/openeverest/charts`. It installs the server (UI and API), the controller, the custom resource definitions and the Plugin Hub into the `everest-system` namespace.
 2. **One or more providers** — one chart per technology. See [Add providers](install_providers.md).
 
 :::warning[Alpha]
@@ -18,25 +18,25 @@ Check the [prerequisites](prerequisites.md) first.
 
 ## Install the core
 
-1. Add the OpenEverest Helm repository:
+1. Install the chart from the OpenEverest chart registry. OCI charts need no `helm repo add`:
 
     ```sh
-    helm repo add openeverest https://openeverest.github.io/helm-charts/
-    helm repo update
-    ```
-
-2. Install the chart:
-
-    ```sh
-    helm install everest-core openeverest/openeverest \
+    helm install everest-core oci://ghcr.io/openeverest/charts/openeverest \
       --version 2.0.0-alpha.2 \
       --namespace everest-system \
       --create-namespace
     ```
 
-    Always pass `--version`. Without it, Helm installs or upgrades to the newest stable release, OpenEverest 1.x. `--devel` is not enough either: Helm ranks pre-release labels alphabetically, so it picks 2.0.0-dev.4 over 2.0.0-alpha.2. List the available versions with `helm search repo openeverest/openeverest --devel --versions`.
+    Always pass `--version`, so that you install the release this guide describes. To list the available versions, add the OpenEverest Helm repository, which serves the same charts:
 
-3. Check that the core is running:
+    ```sh
+    helm repo add openeverest https://openeverest.io/openeverest
+    helm search repo openeverest/openeverest --devel --versions
+    ```
+
+    If you already have a repository named `openeverest` for OpenEverest 1.x (`https://openeverest.github.io/helm-charts/`), `helm repo add` refuses the name: pick another one, such as `openeverest-v2`, and use it in the search. Don't run `helm repo add --force-update` on the existing one: your OpenEverest 1.x upgrades would then pull OpenEverest 2.
+
+2. Check that the core is running:
 
     ```sh
     kubectl get pods -n everest-system
@@ -49,7 +49,7 @@ Check the [prerequisites](prerequisites.md) first.
     everest-server-7b6db64b79-728z8           1/1     Running   0          40s
     ```
 
-4. [Add at least one provider](install_providers.md). Without providers, OpenEverest has no technology to deploy.
+3. [Add at least one provider](install_providers.md). Without providers, OpenEverest has no technology to deploy.
 
 ## Log in
 
@@ -91,7 +91,7 @@ kubectl port-forward svc/everest 8443:443 -n everest-system
 Change the service type to `LoadBalancer`:
 
 ```sh
-helm upgrade everest-core openeverest/openeverest \
+helm upgrade everest-core oci://ghcr.io/openeverest/charts/openeverest \
   --version 2.0.0-alpha.2 \
   --namespace everest-system \
   --reuse-values \
@@ -132,7 +132,7 @@ ingress:
 ```
 
 ```sh
-helm upgrade everest-core openeverest/openeverest \
+helm upgrade everest-core oci://ghcr.io/openeverest/charts/openeverest \
   --version 2.0.0-alpha.2 \
   --namespace everest-system \
   --reuse-values \
@@ -151,7 +151,7 @@ kubectl get ingress -n everest-system
 Change the service type to `NodePort`:
 
 ```sh
-helm upgrade everest-core openeverest/openeverest \
+helm upgrade everest-core oci://ghcr.io/openeverest/charts/openeverest \
   --version 2.0.0-alpha.2 \
   --namespace everest-system \
   --reuse-values \
@@ -194,8 +194,20 @@ You can pass values with `--set` or with a values file (`-f values.yaml`). The m
 To see every available value:
 
 ```sh
-helm show values openeverest/openeverest --version 2.0.0-alpha.2
+helm show values oci://ghcr.io/openeverest/charts/openeverest --version 2.0.0-alpha.2
 ```
+
+## Verify the chart
+
+Every release signs the chart it pushes to `oci://ghcr.io/openeverest/charts` with [cosign](https://docs.sigstore.dev/cosign/system_config/installation/), keyless, from the OpenEverest release workflow. To check that a chart was built and pushed by that workflow:
+
+```sh
+cosign verify ghcr.io/openeverest/charts/openeverest:2.0.0-alpha.2 \
+  --certificate-identity-regexp '^https://github\.com/openeverest/openeverest/\.github/workflows/release\.yml@' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+The same command verifies the CRD chart, `ghcr.io/openeverest/charts/openeverest-crds`.
 
 ## Next steps
 

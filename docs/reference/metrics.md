@@ -26,7 +26,7 @@ kubectl create clusterrolebinding prometheus-everest-metrics \
 With the Prometheus Operator, the chart can create the ServiceMonitor too:
 
 ```sh
-helm upgrade everest-core openeverest/openeverest \
+helm upgrade everest-core oci://ghcr.io/openeverest/charts/openeverest \
   --version 2.0.0-alpha.2 \
   --namespace everest-system \
   --reuse-values \

@@ -58,7 +58,7 @@ kubectl get providers -o custom-columns='NAME:.metadata.name,BUILT-FOR:.metadata
 To read the window of an OpenEverest release before you install or upgrade to it:
 
 ```sh
-helm show crds openeverest/openeverest --version <version> \
+helm show crds oci://ghcr.io/openeverest/charts/openeverest --version <version> \
   | grep -m2 -E 'openeverest\.io/(min-)?contract-version'
 ```
 

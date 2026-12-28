@@ -8,7 +8,7 @@ OpenEverest is technology-agnostic: the core installs no database operator, no m
 
 | Release | Installed with | Namespace | Components |
 | --- | --- | --- | --- |
-| Core (`everest-core`) | `openeverest/openeverest` chart | `everest-system` | `everest-server`, `everest-controller`, the Plugin Hub, the OpenEverest CRDs |
+| Core (`everest-core`) | `oci://ghcr.io/openeverest/charts/openeverest` chart | `everest-system` | `everest-server`, `everest-controller`, the Plugin Hub, the OpenEverest CRDs |
 | Each provider | The provider's chart | `everest-system` | The provider controller, usually the Kubernetes Operator it drives, its `Provider` resource, backup classes and presets |
 | Each monitoring extension | The extension's chart | `everest-system` | A controller and the `MonitoringClass` it serves |
 | Each generic plugin | The plugin's chart | `everest-system` | The plugin's `Plugin` resource and, optionally, a backend |

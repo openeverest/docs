@@ -43,7 +43,7 @@ Telemetry is on by default in OpenEverest releases. When the server starts, it l
 To turn it off during installation:
 
 ```sh
-helm install everest-core openeverest/openeverest \
+helm install everest-core oci://ghcr.io/openeverest/charts/openeverest \
   --version 2.0.0-alpha.2 \
   --namespace everest-system \
   --create-namespace \
@@ -53,7 +53,7 @@ helm install everest-core openeverest/openeverest \
 Or on an existing installation:
 
 ```sh
-helm upgrade everest-core openeverest/openeverest \
+helm upgrade everest-core oci://ghcr.io/openeverest/charts/openeverest \
   --version 2.0.0-alpha.2 \
   --namespace everest-system \
   --reuse-values \
@@ -73,7 +73,7 @@ Providers may install Operators that have their own telemetry settings. Check th
 To see the exact report, enable dry-run mode. The server then writes the report to its log instead of sending it:
 
 ```sh
-helm upgrade everest-core openeverest/openeverest \
+helm upgrade everest-core oci://ghcr.io/openeverest/charts/openeverest \
   --version 2.0.0-alpha.2 \
   --namespace everest-system \
   --reuse-values \

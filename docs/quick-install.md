@@ -61,18 +61,16 @@ kubectl get nodes
 
 ## 2. Install OpenEverest
 
-Add the OpenEverest Helm repository and install the core into the `everest-system` namespace:
+Install the core from the OpenEverest chart registry into the `everest-system` namespace:
 
 ```sh
-helm repo add openeverest https://openeverest.github.io/helm-charts/
-helm repo update
-helm install everest-core openeverest/openeverest \
+helm install everest-core oci://ghcr.io/openeverest/charts/openeverest \
   --version 2.0.0-alpha.2 \
   --namespace everest-system \
   --create-namespace
 ```
 
-`--version` installs OpenEverest 2.0.0-alpha.2. Without it, Helm installs the newest stable release, OpenEverest 1.x. `--devel` is not enough either: Helm ranks pre-release labels alphabetically, so it picks 2.0.0-dev.4.
+`--version` installs OpenEverest 2.0.0-alpha.2. Always pass it, so that you get the release this guide describes.
 
 Wait until the pods are running:
 

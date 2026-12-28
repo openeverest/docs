@@ -23,11 +23,10 @@ The procedure below describes how upgrades work, for patch releases and for futu
 
 ## 1. Upgrade the custom resource definitions
 
-Helm does not upgrade CRDs during `helm upgrade`, and the OpenEverest chart refuses to upgrade until the CRDs match the target version. Upgrade them first with the `everest-crds` chart:
+Helm does not upgrade CRDs during `helm upgrade`, and the OpenEverest chart refuses to upgrade until the CRDs match the target version. Upgrade them first with the `openeverest-crds` chart:
 
 ```sh
-helm repo update
-helm upgrade --install everest-crds openeverest/everest-crds \
+helm upgrade --install everest-crds oci://ghcr.io/openeverest/charts/openeverest-crds \
   --namespace everest-system \
   --version <version> \
   --take-ownership
@@ -38,7 +37,7 @@ helm upgrade --install everest-crds openeverest/everest-crds \
 ## 2. Upgrade the core
 
 ```sh
-helm upgrade everest-core openeverest/openeverest \
+helm upgrade everest-core oci://ghcr.io/openeverest/charts/openeverest \
   --namespace everest-system \
   --version <version> \
   --reuse-values

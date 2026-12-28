@@ -15,7 +15,7 @@ You can wrap them in an [app of apps](https://argo-cd.readthedocs.io/en/stable/o
 ## Before you begin
 
 - A cluster that meets the [prerequisites](prerequisites.md).
-- Argo CD v2.10 or later, with access to `https://openeverest.github.io/helm-charts/` and the OCI registry `ghcr.io/openeverest/charts`.
+- Argo CD v2.10 or later, with access to the OCI registry `ghcr.io/openeverest/charts`, registered in Argo CD as an OCI Helm repository. It serves the OpenEverest chart and the provider charts.
 
 ## Step 1: Add a health check for instances
 
@@ -74,7 +74,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://openeverest.github.io/helm-charts/
+    repoURL: ghcr.io/openeverest/charts
     chart: openeverest
     targetRevision: 2.0.0-alpha.1
     helm:
