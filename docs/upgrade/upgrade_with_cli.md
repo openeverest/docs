@@ -9,6 +9,12 @@ Bitnami is **restructuring** its container catalog on **September 29, 2025**. To
 
 :::
 
+:::tip[Upgrading to OpenEverest 2]
+
+These steps upgrade OpenEverest within version 1. To upgrade a v1 installation to OpenEverest 2 in place, keeping your databases and their data, use the `everest-v1-to-v2` tool: see [Upgrade from OpenEverest v1](https://openeverest.io/docs/next/upgrade/from_v1/upgrade_from_v1/). OpenEverest 2 is a preview release, not yet meant for production.
+
+:::
+
 OpenEverest regularly releases updates that contain bug fixes, security improvements, and other enhancements to improve the overall performance of your database.
 
 ## Before you upgrade
