@@ -7,7 +7,7 @@ Everything you can do in the OpenEverest UI, you can also do with the REST API. 
 The API is served on the same address as the UI, under `/v1`. For example, with port forwarding:
 
 ```sh
-kubectl port-forward svc/everest 8080:8080 -n everest-system
+kubectl port-forward svc/openeverest-server 8080:8080 -n openeverest-system
 ```
 
 the API is at `http://localhost:8080/v1`. See [Expose OpenEverest](install/install_everest_helm_charts.md#expose-openeverest) for other options.
@@ -72,7 +72,7 @@ Every request is checked against [RBAC](administer/rbac.md). The same authorizat
 
 - `GET /v1/whoami` shows who the server takes the current user to be: subject, groups, roles and how many rules apply to them.
 - `POST /v1/self-access-reviews` answers whether the current user may perform named API operations.
-- `GET /v1/authorization/revision` returns an opaque revision that changes when the user's effective permissions change. Every authenticated response can carry the same value in the `Everest-Authz-Revision` header.
+- `GET /v1/authorization/revision` returns an opaque revision that changes when the user's effective permissions change. Every authenticated response can carry the same value in the `OpenEverest-Authz-Revision` header.
 
 Permission answers are advisory. Authorization is checked again when the operation is sent. A `403` from an RBAC policy can contain several `causes`; use every `field` and `required` grant in those causes when diagnosing the failure.
 

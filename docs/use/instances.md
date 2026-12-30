@@ -16,7 +16,7 @@ When no instance exists yet, the page shows the installed providers instead, so 
 
 ## Instance status
 
-The status column shows one status word. It is the same word in the UI, in `everestctl` and in `kubectl get instances`. Common ones:
+The status column shows one status word. It is the same word in the UI, in the `openeverest` CLI and in `kubectl get instances`. Common ones:
 
 | Status | Meaning |
 | --- | --- |
@@ -56,10 +56,10 @@ kubectl get instances -A
 ```
 
 ```text
-NAMESPACE   NAME            PROVIDER                      VERSION   AVAILABLE   STATUS             AGE
-demo        catalog-db      percona-server-mongodb        8.0.32    False       Creating           14s
-demo        orders-db       provider-percona-postgresql   18.4-1    True        ApplyingChanges    26m
-demo        session-cache   valkey                        9.1       True        Ready              3d
+NAMESPACE   NAME            PROVIDER                 VERSION   AVAILABLE   STATUS             AGE
+demo        catalog-db      percona-server-mongodb   8.0.32    False       Creating           14s
+demo        orders-db       percona-postgresql       18.4-1    True        ApplyingChanges    26m
+demo        session-cache   valkey                   9.1       True        Ready              3d
 ```
 
 `STATUS` is the reason of the `Ready` condition. `kubectl get` shows the reason as one word, for example `ApplyingChanges`, where the UI shows **Applying changes**. Add `-o wide` for the phase, whether the instance is stalled, and the message.

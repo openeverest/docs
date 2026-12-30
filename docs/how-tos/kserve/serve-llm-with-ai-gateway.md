@@ -12,10 +12,11 @@ Authorization: Bearer <model-key>
 {"model":"<model-name>","messages":[...]}
 ```
 
-:::warning[Pre-alpha]
+:::warning[Alpha]
 
-OpenEverest v2 and the KServe provider are pre-alpha. Select a provider release
-that is compatible with the installed OpenEverest release. The provider's
+The KServe provider is alpha, and OpenEverest 2.0.0-rc.1 is a release
+candidate, not intended for production. Select a provider release that is
+compatible with the installed OpenEverest release. The provider's
 preflight checks report incompatible combinations before Helm changes the
 cluster.
 
@@ -106,7 +107,7 @@ address before TLS and DNS are configured:
 ```sh
 helm install provider-kserve \
   oci://ghcr.io/openeverest/charts/provider-kserve \
-  --namespace everest-system \
+  --namespace openeverest-system \
   -f provider-values.yaml \
   --set aiGateway.auth.allowInsecureHTTP=true
 ```
@@ -114,9 +115,9 @@ helm install provider-kserve \
 Wait for the provider to register and read the public address:
 
 ```sh
-kubectl get provider provider-kserve
-kubectl -n everest-system get gateway provider-kserve-ai-gateway
-kubectl -n everest-system get gateway provider-kserve-ai-gateway \
+kubectl get provider kserve
+kubectl -n openeverest-system get gateway provider-kserve-ai-gateway
+kubectl -n openeverest-system get gateway provider-kserve-ai-gateway \
   -o jsonpath='{.status.addresses[0].value}{"\n"}'
 ```
 
@@ -146,7 +147,7 @@ spec:
           gatewayHTTPRoute:
             parentRefs:
               - name: provider-kserve-ai-gateway
-                namespace: everest-system
+                namespace: openeverest-system
                 kind: Gateway
                 sectionName: acme-http01
 ```
@@ -176,10 +177,10 @@ Upgrade without `allowInsecureHTTP`:
 ```sh
 helm upgrade provider-kserve \
   oci://ghcr.io/openeverest/charts/provider-kserve \
-  --namespace everest-system \
+  --namespace openeverest-system \
   -f provider-values.yaml
 
-kubectl -n everest-system wait \
+kubectl -n openeverest-system wait \
   certificate/provider-kserve-ai-gateway-tls \
   --for=condition=Ready --timeout=10m
 ```
@@ -201,14 +202,14 @@ need a wildcard certificate.
 Create `qwen-small.yaml`:
 
 ```yaml title="qwen-small.yaml"
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: qwen-small
   namespace: model-serving
 spec:
   providerRef:
-    name: provider-kserve
+    name: kserve
   topology:
     type: llm
     parameters:
@@ -314,9 +315,9 @@ release, and restart `envoy-gateway`:
 ```sh
 helm upgrade provider-kserve \
   oci://ghcr.io/openeverest/charts/provider-kserve \
-  --namespace everest-system \
+  --namespace openeverest-system \
   -f provider-values.yaml
-kubectl -n everest-system rollout restart deployment/envoy-gateway
+kubectl -n openeverest-system rollout restart deployment/envoy-gateway
 ```
 
 Keep quota counters and semantic-cache data separate. Quota counters must not be

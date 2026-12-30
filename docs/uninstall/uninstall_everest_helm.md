@@ -16,46 +16,58 @@ Delete your instances from the OpenEverest UI first. This lets the providers cle
 
 To uninstall OpenEverest, follow these steps:
 
-1. List the Helm releases in the `everest-system` namespace to identify the OpenEverest core release and any installed providers:
+1. List the Helm releases in the OpenEverest namespace to identify the OpenEverest core release and any installed providers. A fresh installation runs in `openeverest-system`. An installation upgraded from OpenEverest 1.x, and one of 2.0.0 Alpha 2 or an earlier pre-release, runs in `everest-system`: use that namespace, and the release names it lists, in the commands below.
 
     ```sh
-    helm list -n everest-system
+    helm list -n openeverest-system
     ```
 
     <details>
     <summary>Expected output</summary>
 
     ```sh
-    NAME                              NAMESPACE       REVISION  STATUS    CHART
-    everest-core                      everest-system  1         deployed  openeverest-<version>
-    provider-percona-server-mongodb   everest-system  1         deployed  provider-percona-server-mongodb-<version>
+    NAME                              NAMESPACE           REVISION  STATUS    CHART
+    openeverest                       openeverest-system  1         deployed  openeverest-<version>
+    openeverest-crds                  openeverest-system  1         deployed  openeverest-crds-<version>
+    provider-percona-server-mongodb   openeverest-system  1         deployed  provider-percona-server-mongodb-<version>
     ```
 
     </details>
 
-2. Uninstall each provider, monitoring extension and plugin release. Repeat this command for every release listed in the previous step except the core:
+    The core release is the one of chart `openeverest`. `openeverest-crds` is listed only if you installed or upgraded the CRDs with their own chart.
+
+2. Uninstall each provider, monitoring extension and plugin release. Repeat this command for every release listed in the previous step except the core and `openeverest-crds`:
 
     ```sh
-    helm uninstall provider-percona-server-mongodb -n everest-system
+    helm uninstall provider-percona-server-mongodb -n openeverest-system
     ```
 
-3. Uninstall the OpenEverest core release:
+3. Uninstall the OpenEverest core release, and the `openeverest-crds` release if there is one:
 
     ```sh
-    helm uninstall everest-core -n everest-system
+    helm uninstall openeverest -n openeverest-system
+    helm uninstall openeverest-crds -n openeverest-system
     ```
 
-4. Delete the `everest-system` namespace:
+    `helm uninstall openeverest` is refused while OpenEverest still protects objects in use: monitoring destinations, backup storages and Secrets that carry a finalizer only the OpenEverest controller removes. Without the controller, they and their namespaces couldn't be deleted. The log of the check lists the objects it found:
 
     ```sh
-    kubectl delete ns everest-system
+    kubectl logs -n openeverest-system job/openeverest-controller-uninstall-check
+    ```
+
+    Delete those objects, or the namespaces that hold them, while OpenEverest is still running, then uninstall again. To uninstall anyway, run `helm uninstall --no-hooks` and remove the finalizers from the objects left behind by hand.
+
+4. Delete the OpenEverest namespace:
+
+    ```sh
+    kubectl delete ns openeverest-system
     ```
 
 5. Remove the OpenEverest [Custom Resource Definitions (CRDs)](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/).
 
     :::warning[warning]
 
-    Helm does not delete CRDs when you uninstall a release, so this step is required for a complete removal. Deleting a CRD also deletes every custom resource of that type across the cluster. Make sure the CRDs are not used by anything outside OpenEverest before you delete them.
+    Helm does not delete CRDs when you uninstall a release, `openeverest-crds` included, so this step is required for a complete removal. Deleting a CRD also deletes every custom resource of that type across the cluster. Make sure the CRDs are not used by anything outside OpenEverest before you delete them.
 
     :::
 

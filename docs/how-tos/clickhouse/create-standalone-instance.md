@@ -12,7 +12,7 @@ workflow or validating workloads before adding replication and Keeper.
 You need:
 
 - a Kubernetes cluster with a default StorageClass;
-- a compatible OpenEverest installation in `everest-system`;
+- a compatible OpenEverest installation in `openeverest-system` (an installation upgraded from OpenEverest 1.x runs in `everest-system`: use that namespace in the commands below);
 - Helm 3 and `kubectl` configured for the cluster.
 
 Install cert-manager before the provider only if you plan to enable
@@ -26,7 +26,7 @@ Install the Altinity ClickHouse provider and its bundled operator:
 ```sh
 helm install provider-altinity-clickhouse \
   oci://ghcr.io/openeverest/charts/provider-altinity-clickhouse \
-  --namespace everest-system
+  --namespace openeverest-system
 ```
 
 Verify that the provider and standalone preset are available:
@@ -51,7 +51,7 @@ kubectl create namespace clickhouse-demo
 Save this as `analytics-db.yaml`:
 
 ```yaml title="analytics-db.yaml"
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: analytics-db
@@ -126,7 +126,7 @@ conditions and the provider logs:
 
 ```sh
 kubectl describe instance analytics-db -n clickhouse-demo
-kubectl logs -n everest-system \
+kubectl logs -n openeverest-system \
   deployment/provider-altinity-clickhouse
 ```
 

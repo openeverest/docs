@@ -81,7 +81,7 @@ The issuer must write its CA certificate to `ca.crt` in the certificate's Secret
 Create the instance with the issuer, and with the names clients will connect to in `additionalNames`. For example, a PostgreSQL instance of the CloudNativePG provider:
 
 ```yaml
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: orders-db

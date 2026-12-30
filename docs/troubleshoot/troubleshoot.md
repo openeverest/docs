@@ -19,19 +19,21 @@ You can review different logs for additional information depending on the specif
 
 1. **Everest Core Components**
 
-    | Logs                   | Command                                                       |
-    | ---------------------- | ------------------------------------------------------------- |
-    | OpenEverest controller | `kubectl logs -f deploy/everest-controller -n everest-system` |
-    | OpenEverest server     | `kubectl logs -f deploy/everest-server -n everest-system`     |
+    | Logs                   | Command                                                                |
+    | ---------------------- | ---------------------------------------------------------------------- |
+    | OpenEverest controller | `kubectl logs -f deploy/openeverest-controller -n openeverest-system` |
+    | OpenEverest server     | `kubectl logs -f deploy/openeverest-server -n openeverest-system`     |
+
+    The commands on this page use `openeverest-system`, the namespace of a fresh installation. An installation upgraded from OpenEverest 1.x runs in `everest-system`: use that namespace instead.
 
 2. **Providers (database operators)**
 
-    Providers are installed as Helm releases in the `everest-system` namespace, and each provider bundles a database operator. List the installed providers and their operator deployments, then follow the operator logs:
+    Providers are installed as Helm releases in the OpenEverest namespace, and each provider bundles a database operator. List the installed providers and their operator deployments, then follow the operator logs:
 
     ```sh
-    helm list -n everest-system
-    kubectl get deploy -n everest-system
-    kubectl logs -f deploy/<database-operator-deployment> -n everest-system
+    helm list -n openeverest-system
+    kubectl get deploy -n openeverest-system
+    kubectl logs -f deploy/<database-operator-deployment> -n openeverest-system
     ```
 
 3. **Monitoring**
@@ -41,7 +43,7 @@ You can review different logs for additional information depending on the specif
     ```sh
     kubectl get monitoringclasses
     kubectl get monitoringdestinations,monitoringbindings -n <namespace>
-    kubectl logs -f deploy/<monitoring-extension-deployment> -n everest-system
+    kubectl logs -f deploy/<monitoring-extension-deployment> -n openeverest-system
     ```
 
     See [Monitoring](../use/monitoring.md#troubleshoot-monitoring).
@@ -109,9 +111,9 @@ For troubleshooting OpenEverest installation issues with the **Helm chart**, the
         To verify the values used during the chart installation, run the following command:
 
         ```sh
-        helm list -n everest-system
-        NAME            NAMESPACE         REVISION    UPDATED                                 STATUS      CHART                    APP VERSION
-        everest-core    everest-system    1           2026-09-01 16:24:56.577713 +0000 UTC    deployed    openeverest-2.0.0-dev.3   2.0.0-dev.3
+        helm list -n openeverest-system
+        NAME           NAMESPACE             REVISION    UPDATED                                 STATUS      CHART                     APP VERSION
+        openeverest    openeverest-system    1           2026-12-30 16:24:56.577713 +0000 UTC    deployed    openeverest-2.0.0-rc.1    2.0.0-rc.1
         ```
 
     - The OpenEverest installation has many components, so it will fail if any **subcomponent installations fail**. Check the relevant namespace where components are installed, along with the logs and events.
@@ -143,18 +145,18 @@ For troubleshooting OpenEverest installation issues with the **Helm chart**, the
     timed out waiting for the condition
     ```
 
-    During startup, `everest-server` may temporarily restart if Kubernetes API connectivity is not yet available. This does not always indicate an installation failure.
+    During startup, `openeverest-server` may temporarily restart if Kubernetes API connectivity is not yet available. This does not always indicate an installation failure.
 
     Before retrying the installation, verify whether OpenEverest components are still progressing:
 
     ```sh
-    kubectl get pods -n everest-system
+    kubectl get pods -n openeverest-system
     ```
 
     Review logs if required:
 
     ```sh
-    kubectl logs -f deploy/everest-server -n everest-system
+    kubectl logs -f deploy/openeverest-server -n openeverest-system
     ```
 
     :::note
@@ -167,23 +169,23 @@ For detailed information on the installation process, see [Installation overview
 
 ### UI, API and authorization issues
 
-To troubleshoot issues with the OpenEverest UI, API, or authorization, check the everest-server deployment. 
+To troubleshoot issues with the OpenEverest UI, API, or authorization, check the `openeverest-server` deployment.
 
-1. **Check everest-server Pod health**
+1. **Check `openeverest-server` Pod health**
 
-    If the OpenEverest API is not working, check the status of the everest-server pod, specifically its **Status** and **Restarts**.
+    If the OpenEverest API is not working, check the status of the `openeverest-server` pod, specifically its **Status** and **Restarts**.
 
     ```sh
-    kubectl get po -l app.kubernetes.io/name=everest-server -n everest-system
+    kubectl get po -l app.kubernetes.io/name=openeverest,app.kubernetes.io/component=server -n openeverest-system
 
-    NAME                            READY STATUS  RESTARTS AGE
-    everest-server-78699679d4-kgqk5 1/1   Running  0       4d23h
+    NAME                                READY STATUS  RESTARTS AGE
+    openeverest-server-78699679d4-kgqk5 1/1   Running  0       4d23h
     ```
 
-2. **Check `everest-server` logs**
+2. **Check `openeverest-server` logs**
 
     ```sh
-    kubectl logs -f deploy/everest-server -n everest-system
+    kubectl logs -f deploy/openeverest-server -n openeverest-system
     ```
 
 3. **Check authorization**
@@ -195,14 +197,14 @@ To troubleshoot issues with the OpenEverest UI, API, or authorization, check the
     3. Check the exact operation with `POST /v1/self-access-reviews`.
     4. For a form body, retry the write with `dryRun=Authorization`.
     5. Read every `cause.field` and `cause.required` grant in the `403`.
-    6. Confirm that a policy change produced a different `Everest-Authz-Revision`.
+    6. Confirm that a policy change produced a different `OpenEverest-Authz-Revision`.
 
     A denied action may be hidden in the UI. A failed permission review is different: it is unknown, not denied, and can be retried. The API still checks the request if the user submits it.
 
     Inspect the active [RBAC](../administer/rbac.md) policy:
 
     ```sh
-    kubectl get configmap everest-rbac -n everest-system -o yaml
+    kubectl get configmap openeverest-rbac -n openeverest-system -o yaml
     ```
 
     Keep the ConfigMap private when collecting diagnostics: it contains your policy and group assignments. Send the relevant `whoami`, self-access review, or 403 response with tokens and unrelated user data removed. See [Diagnose access](../administer/rbac.md#diagnose-access) for the commands and response meanings.
@@ -212,7 +214,7 @@ To troubleshoot issues with the OpenEverest UI, API, or authorization, check the
     If you experience any access issues or lag in the OpenEverest UI or API, try port-forwarding to the service and check the latency compared to accessing it via a **LoadBalancer** or **NodePort**. 
 
     ```sh
-    kubectl port-forward svc/everest 8080:8080
+    kubectl port-forward svc/openeverest-server 8080:8080 -n openeverest-system
     ```
     Once you have set up the port-forward, access the webpage using [http://localhost:8080](http://localhost:8080).
 
@@ -220,12 +222,12 @@ To troubleshoot issues with the OpenEverest UI, API, or authorization, check the
 
 Here are the common issues related to the database operations:
 
-1. **Check the `everest-controller` logs**
+1. **Check the `openeverest-controller` logs**
 
-    Check the `everest-controller` logs if the `Instance` object has not been created or if there are any issues.
+    Check the `openeverest-controller` logs if the `Instance` object has not been created or if there are any issues.
 
     ```sh
-    kubectl logs -f deploy/everest-controller -n everest-system
+    kubectl logs -f deploy/openeverest-controller -n openeverest-system
     ```
 
 2. **Check the `Instance` object**
@@ -245,9 +247,9 @@ Here are the common issues related to the database operations:
     From the `Instance`, the provider creates the database operator's own custom resource (for example, a `PerconaServerMongoDB`). Inspect it and the provider's operator logs:
 
     ```sh
-    kubectl get <db-cr> <name> -n everest-system
-    kubectl describe <db-cr> <name> -n everest-system
-    kubectl logs -f deploy/<database-operator-deployment> -n everest-system
+    kubectl get <db-cr> <name> -n <namespace>
+    kubectl describe <db-cr> <name> -n <namespace>
+    kubectl logs -f deploy/<database-operator-deployment> -n openeverest-system
     ```
 
 4. **Check the database pod logs**

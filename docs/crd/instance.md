@@ -5,14 +5,14 @@ An `Instance` is one running deployment of a technology. It is namespaced and re
 ## Example
 
 ```yaml
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: orders-db
   namespace: demo
 spec:
   providerRef:
-    name: provider-percona-postgresql
+    name: percona-postgresql
   version: 18.4-1
   topology:
     type: cluster
@@ -33,7 +33,7 @@ spec:
       type: pgbouncer
       replicas: 2
       service:
-        serviceType: LoadBalancer
+        type: LoadBalancer
   backup:
     enabled: true
     classRef:
@@ -46,7 +46,7 @@ spec:
             enabled: true
             cron: "0 2 * * *"
             retention:
-              type: count
+              type: Count
               count: 7
         pitr:
           enabled: true
@@ -85,7 +85,7 @@ Each entry in `spec.components` configures one component. The provider decides w
 | `storage.type` | How long the data lives. `Persistent`, the default, keeps it on volumes of `storage.size` that outlive the pods. `Ephemeral` keeps it only as long as each pod, for example in memory, and is lost when a pod is rescheduled; only providers that support it accept it. Can't be changed once the instance exists. |
 | `storage.size` | Size of the data volumes: capacity you are guaranteed, never a cap. Required with `Persistent`, and must be greater than 0; not allowed with `Ephemeral`. Most providers require `storage` on the engine. `storage` can't be removed once set. |
 | `storage.storageClass` | StorageClass of the data volumes. When omitted, the cluster's default StorageClass. Not allowed with `Ephemeral`. Can't be changed or removed once set. |
-| `service.serviceType` | How the component is exposed: `ClusterIP` (default), `NodePort` or `LoadBalancer`. `service.annotations` and `service.loadBalancerService` configure the service further. |
+| `service.type` | How the component is exposed: `ClusterIP` (default), `NodePort` or `LoadBalancer`. `service.annotations` and `service.loadBalancerSourceRanges` configure the service further. |
 | `schedulingPolicy` | `nodeSelector`, `affinity`, `tolerations`, `topologySpreadConstraints` and `schedulerName`. When omitted, the provider's documented placement; `{}` means no rules. A set policy replaces the provider's placement as a whole. See [Pod scheduling](../administer/pod_scheduling.md). |
 | `parameters` | Component settings defined by the provider, such as engine configuration. |
 
@@ -126,7 +126,7 @@ The status follows the [Kubernetes API conventions](https://github.com/kubernete
 | Condition | Question |
 | --- | --- |
 | `Available` | Can clients use the instance right now? It stays `True` through a rolling change of a highly available instance, and is `False` while a restore replaces the data. |
-| `Ready` | Has the latest spec been carried out in full? Its **reason is the status word** that the UI, `everestctl` and `kubectl get` show — for example `Ready`, `Creating`, `ApplyingChanges`, `Upgrading`, `Restoring`, `CrashLoopBackOff` or `BackupStorageNotFound` — and its message is a sentence you can act on. |
+| `Ready` | Has the latest spec been carried out in full? Its **reason is the status word** that the UI, the `openeverest` CLI and `kubectl get` show — for example `Ready`, `Creating`, `ApplyingChanges`, `Upgrading`, `Restoring`, `CrashLoopBackOff` or `BackupStorageNotFound` — and its message is a sentence you can act on. |
 | `Reconciling` | Is the provider still working on it? Wait. |
 | `Stalled` | Has progress stopped in a way that waiting won't fix? Act. While `Ready` is not `True`, exactly one of `Reconciling` and `Stalled` is `True`. |
 | `NeedsAttention` | Is there a problem someone may want to look at? It is `True` as soon as a check fails, before it is known whether the problem clears by itself. |

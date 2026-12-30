@@ -12,7 +12,7 @@ provider-independent.
 You need:
 
 - a Kubernetes cluster with a default StorageClass;
-- a compatible OpenEverest installation in `everest-system`;
+- a compatible OpenEverest installation in `openeverest-system` (an installation upgraded from OpenEverest 1.x runs in `everest-system`: use that namespace in the commands below);
 - Helm 3 and `kubectl` configured for the cluster.
 
 The provider can generate an instance CA without cert-manager. Install
@@ -25,7 +25,7 @@ Install the Valkey provider and its bundled operator:
 ```sh
 helm install provider-valkey \
   oci://ghcr.io/openeverest/charts/provider-valkey \
-  --namespace everest-system
+  --namespace openeverest-system
 ```
 
 Verify that the provider and development preset are available:
@@ -50,7 +50,7 @@ kubectl create namespace valkey-demo
 Save this as `cache-db.yaml`:
 
 ```yaml title="cache-db.yaml"
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: cache-db
@@ -129,7 +129,7 @@ If the status still does not become Ready, inspect the instance and provider:
 
 ```sh
 kubectl describe instance cache-db -n valkey-demo
-kubectl logs -n everest-system deployment/provider-valkey
+kubectl logs -n openeverest-system deployment/provider-valkey
 ```
 
 ## 5. Write, read, and verify the primary

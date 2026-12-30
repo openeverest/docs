@@ -21,7 +21,7 @@ Tokens stop working when:
 - the user logs out (the refresh token is revoked);
 - the user's password changes;
 - the user is deleted or disabled;
-- an administrator resets the signing keys with `everestctl accounts reset-jwt-keys`, which signs out every built-in user.
+- an administrator resets the signing keys with `openeverest accounts reset-jwt-keys`, which signs out every built-in user.
 
 To change the token lifetimes, set the `ACCESS_TOKEN_TTL` and `REFRESH_TOKEN_TTL` environment variables of the server, for example in your Helm values:
 

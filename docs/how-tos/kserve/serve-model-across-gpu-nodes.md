@@ -28,7 +28,7 @@ lws:
 ```sh
 helm upgrade --install provider-kserve \
   oci://ghcr.io/openeverest/charts/provider-kserve \
-  --namespace everest-system \
+  --namespace openeverest-system \
   -f provider-values.yaml
 ```
 
@@ -36,7 +36,7 @@ If LeaderWorkerSet was installed after the LLM controller started, restart the
 controller so it observes the new CRD:
 
 ```sh
-kubectl -n everest-system rollout restart \
+kubectl -n openeverest-system rollout restart \
   deployment/kserve-llmisvc-controller-manager
 ```
 
@@ -63,14 +63,14 @@ The following model runs one GPU on the head and one GPU on a worker. Replace
 the model and resource sizes for your hardware:
 
 ```yaml title="qwen-two-node.yaml"
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: qwen-two-node
   namespace: model-serving
 spec:
   providerRef:
-    name: provider-kserve
+    name: kserve
   topology:
     type: llm
     parameters:

@@ -13,7 +13,7 @@ provider.
 You need:
 
 - a Kubernetes cluster with a default StorageClass;
-- a compatible OpenEverest installation in `everest-system`;
+- a compatible OpenEverest installation in `openeverest-system` (an installation upgraded from OpenEverest 1.x runs in `everest-system`: use that namespace in the commands below);
 - Helm 3 and `kubectl` configured for the cluster.
 
 Before installing a provider, check the versions and Kubernetes compatibility
@@ -26,7 +26,7 @@ Install the Percona Server for MongoDB provider and its bundled operator:
 ```sh
 helm install provider-percona-server-mongodb \
   oci://ghcr.io/openeverest/charts/provider-percona-server-mongodb \
-  --namespace everest-system
+  --namespace openeverest-system
 ```
 
 Verify that the provider and its replica-set preset are available:
@@ -51,7 +51,7 @@ kubectl create namespace mongodb-demo
 Save this as `catalog-db.yaml`:
 
 ```yaml title="catalog-db.yaml"
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: catalog-db
@@ -130,7 +130,7 @@ conditions and the provider logs:
 
 ```sh
 kubectl describe instance catalog-db -n mongodb-demo
-kubectl logs -n everest-system \
+kubectl logs -n openeverest-system \
   deployment/provider-percona-server-mongodb
 ```
 

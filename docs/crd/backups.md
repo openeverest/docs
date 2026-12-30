@@ -36,7 +36,7 @@ Its only authentication mode is `AccessKey`, whose Secret holds `AWS_ACCESS_KEY_
 A namespaced place to write backups to, of the technology its class describes.
 
 ```yaml
-apiVersion: backup.openeverest.io/v1alpha1
+apiVersion: backup.openeverest.io/v1
 kind: BackupStorage
 metadata:
   name: s3-backups
@@ -115,14 +115,14 @@ kubectl get backupclasses
 | `displayName`, `description` | Shown in the UI. |
 | `executionMode` | Who takes the backups. `ProviderManaged`, the only mode, means the provider and its Operator. |
 | `providerManaged.providerRef.name` | The provider that runs the class. Immutable. |
-| `providerManaged.supportsPITR` | Whether point-in-time recovery is supported. |
+| `providerManaged.pitr` | Whether point-in-time recovery is supported: `Supported` or `None` (the default). |
 | `providerManaged.limits` | Limits per instance, such as the number of storages or of PITR-enabled storages. |
 | `backupStorageClasses[]` | The storage classes the class can write to, each with the `authModes` it supports, an optional `parametersSchema` that narrows the class's parameters, and `tls.customCA` and `tls.insecureSkipVerify` (`Supported` or `None`). |
 | `volumeSnapshot.className` | Whether the provider supports selecting a VolumeSnapshotClass: `Supported` or `None`. The presence of `volumeSnapshot` declares volume snapshot support. |
-| `supportsImport` | Whether backups in a storage can be discovered and imported with a `BackupImport`. |
+| `backupImport` | Whether backups in a storage can be discovered and imported with a `BackupImport`: `Supported` or `None` (the default). |
 | `parametersSchema`, `restoreParametersSchema` | Schemas of the extra parameters accepted by `Backup.spec.parameters` and `Restore.spec.parameters`. |
 
-The class must declare `backupStorageClasses`, `volumeSnapshot`, or both. A snapshot-only class has no BackupStorageClass entries. `supportsImport` and point-in-time recovery require a BackupStorageClass.
+The class must declare `backupStorageClasses`, `volumeSnapshot`, or both. A snapshot-only class has no BackupStorageClass entries. `backupImport` and point-in-time recovery require a BackupStorageClass.
 
 The provider marks the classes it ships as `Accepted`. OpenEverest publishes in `status.providers[]` whether the class can be used with its provider, and in each `BackupStorage`'s `status.backupClasses[]` whether it can write to that storage. Each verdict is `Compatible`, `Pending` (it may still become compatible, for example while the provider starts) or `Incompatible`, with a reason. A `Backup`, `Restore` or `BackupImport` that combines an incompatible class, provider and storage is rejected when it is created.
 
@@ -136,7 +136,7 @@ Backups of an instance are configured in `Instance.spec.backup`:
 | `classRef.name` | The `BackupClass` to use. It must list the instance's provider. |
 | `storages[].storageRef.name` | A `BackupStorage` in the same namespace. |
 | `storages[].schedules[]` | Schedules writing to this storage: `name`, `enabled`, `cron`, and optional `retention` and `parameters`. Schedule names must be unique across storages. |
-| `storages[].schedules[].retention` | `{type: count, count: 7}` keeps the last 7 backups; `{type: time, duration: 30d}` keeps backups for 30 days (`d`, `w` or `m`). Omit to keep all backups. |
+| `storages[].schedules[].retention` | `{type: Count, count: 7}` keeps the last 7 backups; `{type: Time, duration: 30d}` keeps backups for 30 days (`d`, `w` or `m`). Omit to keep all backups. |
 | `storages[].pitr.enabled` | Upload the transaction log to this storage for point-in-time recovery. |
 | `storages[].pitr.parameters` | PITR settings defined by the backup class. |
 | `volumeSnapshot.className` | The VolumeSnapshotClass to use. Allowed only when the BackupClass declares `volumeSnapshot.className: Supported`; omit it for the CSI driver's default class. |
@@ -161,7 +161,7 @@ While a storage can't be used, the provider keeps the last configuration that wo
 One backup of an instance. Schedules create `Backup` resources automatically; create one yourself for an on-demand backup.
 
 ```yaml
-apiVersion: backup.openeverest.io/v1alpha1
+apiVersion: backup.openeverest.io/v1
 kind: Backup
 metadata:
   name: orders-db-before-migration
@@ -198,7 +198,7 @@ For a storage-backed backup, `status.path` is the directory in the bucket where 
 Restores data into an existing instance.
 
 ```yaml
-apiVersion: backup.openeverest.io/v1alpha1
+apiVersion: backup.openeverest.io/v1
 kind: Restore
 metadata:
   name: orders-db-restore-1
@@ -220,12 +220,12 @@ spec:
 | `dataSource.backup.backupRef.name` | The backup to restore. |
 | `dataSource.pointInTime.source.storageRef.name` | The storage holding the transaction log. |
 | `dataSource.pointInTime.source.instanceRef.name` | The instance whose log to use. Defaults to the target instance. |
-| `dataSource.pointInTime.recoveryTarget` | `date` or `latest`. |
-| `dataSource.pointInTime.date` | The time to restore to, when `recoveryTarget` is `date`. |
+| `dataSource.pointInTime.recoveryTarget` | **Required.** `Date` or `Latest`. |
+| `dataSource.pointInTime.date` | The time to restore to, when `recoveryTarget` is `Date`, in RFC 3339 with an explicit UTC offset. |
 | `parameters` | Extra settings defined by the backup class. |
 
 The same `dataSource` structure is used in `Instance.spec.dataSource` to create a new instance from a backup.
 
 ## BackupImport
 
-Scans a backup storage for backups that OpenEverest doesn't know about yet, so they can be imported and used to create instances. The **Import database** page in the UI creates `BackupImport` resources for you. Only backup classes with `supportsImport: true` can be used.
+Scans a backup storage for backups that OpenEverest doesn't know about yet, so they can be imported and used to create instances. The **Import database** page in the UI creates `BackupImport` resources for you. Only backup classes with `backupImport: Supported` can be used.

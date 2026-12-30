@@ -47,34 +47,37 @@ Some sections are optional and have an **Enable** switch. While a section is off
 
 Click **Create** on the last step to create the instance.
 
-## Create an instance with everestctl
+## Create an instance with the openeverest CLI
 
-`everestctl instance create` builds the instance from the provider's default preset for the topology, and prints which preset it used and its sizes:
+`openeverest instance create` builds the instance from the provider's default preset for the topology, and prints which preset it used and its sizes:
 
 ```sh
-everestctl instance create --name orders-db --namespace demo --provider percona-xtradb-cluster
+openeverest auth login --server http://localhost:8080 --username admin
+openeverest instance create --name orders-db --namespace demo --provider percona-xtradb-cluster
 ```
 
-- `--topology` chooses the topology. Without it, `everestctl` uses the provider's default topology.
+`instance create` goes through the OpenEverest API, so log in first with `openeverest auth login`, which stores the session; the server address is the one you [expose OpenEverest](../../install/install_everest_helm_charts.md#expose-openeverest) on. The API commands of the CLI are a preview: their flags and output may still change in a minor release.
+
+- `--topology` chooses the topology. Without it, the CLI uses the provider's default topology.
 - `--storage-size`, `--cpu` and `--memory` size the `engine` component instead of the default preset. `--cpu` and `--memory` set the requests and the limits alike.
 - `--preset` or `--clusterpreset` start from another preset, and `--set` or `-f` change single fields.
 - `--dry-run=server -o yaml` prints the instance the server would store, without creating it. See [Get a complete manifest](../../use/instance_defaults.md#get-a-complete-manifest).
 
-When the provider names no default preset for the topology, or names one that doesn't exist, `everestctl` fails, names `spec.components.engine.storage.size` and the missing preset, and lists the provider's presets: pass `--clusterpreset` or `--storage-size`. To get `everestctl` for OpenEverest 2, see [Users](../../administer/manage_users.md#manage-built-in-users-with-everestctl).
+When the provider names no default preset for the topology, or names one that doesn't exist, `openeverest instance create` fails, names `spec.components.engine.storage.size` and the missing preset, and lists the provider's presets: pass `--clusterpreset` or `--storage-size`. To get the `openeverest` CLI, see [Users](../../administer/manage_users.md#manage-built-in-users-with-the-openeverest-cli).
 
 ## Create an instance with kubectl
 
 An instance is an `Instance` custom resource, so you can also create it with `kubectl` or a GitOps tool. OpenEverest never defaults capacity: most providers require the engine's `storage.size`, and an instance without `resources` runs without requests or limits. Shape, such as the number of replicas, has provider defaults. See [Defaults and required fields](../../use/instance_defaults.md) for each provider's defaults and a minimal manifest. The following example uses the CloudNativePG provider for PostgreSQL:
 
 ```yaml title="orders-db.yaml"
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: orders-db
   namespace: demo
 spec:
   providerRef:
-    name: provider-cloudnative-pg
+    name: cloudnative-pg
   topology:
     type: replicaSet
   components:
@@ -96,10 +99,10 @@ spec:
 kubectl apply -f orders-db.yaml
 ```
 
-If the instance is rejected, the error names the field. See [Why was my change rejected?](../../use/instance_defaults.md#why-was-my-change-rejected). If the provider reports a problem later, the reason is in the instance's status and in the provider's logs. To find the topologies, components and versions a provider supports, look at its `Provider` resource. `everestctl instance create --dry-run=server -o yaml` is a quick way to get a valid starting point.
+If the instance is rejected, the error names the field. See [Why was my change rejected?](../../use/instance_defaults.md#why-was-my-change-rejected). If the provider reports a problem later, the reason is in the instance's status and in the provider's logs. To find the topologies, components and versions a provider supports, look at its `Provider` resource. `openeverest instance create --dry-run=server -o yaml` is a quick way to get a valid starting point.
 
 ```sh
-kubectl get provider provider-cloudnative-pg -o yaml
+kubectl get provider cloudnative-pg -o yaml
 ```
 
 See [Instance](../../crd/instance.md) for the full reference. For a complete, tested PostgreSQL workflow, see [Create a PostgreSQL instance with CloudNativePG](../postgresql/create-cloudnative-pg-instance.md).

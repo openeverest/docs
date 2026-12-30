@@ -53,7 +53,7 @@ stringData:
   AWS_ACCESS_KEY_ID: <access key>
   AWS_SECRET_ACCESS_KEY: <secret key>
 ---
-apiVersion: backup.openeverest.io/v1alpha1
+apiVersion: backup.openeverest.io/v1
 kind: BackupStorage
 metadata:
   name: s3-backups

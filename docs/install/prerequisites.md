@@ -87,11 +87,10 @@ On the machine you install from, you need:
     ```
 
 - [Helm](https://helm.sh/docs/intro/install/) 3. OpenEverest, its providers and its plugins are installed as Helm charts.
-- Optionally, [yq](https://github.com/mikefarah/yq), used in some commands in these docs to read the initial admin password.
 
 :::note
 
-The `everestctl` command-line tool does not install OpenEverest 2 yet. Use Helm.
+Install OpenEverest 2 with Helm, Argo CD or Flux. Its `openeverest` command-line tool manages users, settings and instances, but doesn't install, upgrade or uninstall OpenEverest. `everestctl` is the command-line tool of OpenEverest 1.x.
 
 :::
 

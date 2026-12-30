@@ -12,7 +12,7 @@ are not enabled implicitly.
 You need:
 
 - a Kubernetes cluster in the provider's supported version range;
-- a compatible OpenEverest installation in `everest-system`;
+- a compatible OpenEverest installation in `openeverest-system` (an installation upgraded from OpenEverest 1.x runs in `everest-system`: use that namespace in the commands below);
 - Helm 3 and `kubectl` configured for the cluster;
 - cert-manager for the default TLS setup;
 - a default StorageClass or an explicitly selected StorageClass.
@@ -35,7 +35,7 @@ Install the Neo4j provider and its bundled operator:
 ```sh
 helm install provider-neo4j \
   oci://ghcr.io/openeverest/charts/provider-neo4j \
-  --namespace everest-system
+  --namespace openeverest-system
 ```
 
 Verify that the provider and Community standalone preset are available:
@@ -60,7 +60,7 @@ kubectl create namespace neo4j-demo
 Save this as `graph-db.yaml`:
 
 ```yaml title="graph-db.yaml"
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: graph-db
@@ -136,7 +136,7 @@ certificate resources, and provider logs:
 ```sh
 kubectl describe instance graph-db -n neo4j-demo
 kubectl get certificate,issuer -n neo4j-demo
-kubectl logs -n everest-system deployment/provider-neo4j
+kubectl logs -n openeverest-system deployment/provider-neo4j
 ```
 
 ## 5. Run a Cypher query over TLS

@@ -14,7 +14,7 @@ provided by another PostgreSQL provider, select it in the
 You need:
 
 - a Kubernetes cluster with a default StorageClass;
-- a compatible OpenEverest installation in `everest-system`;
+- a compatible OpenEverest installation in `openeverest-system` (an installation upgraded from OpenEverest 1.x runs in `everest-system`: use that namespace in the commands below);
 - Helm 3 and `kubectl` configured for the cluster;
 - cert-manager, which the provider's Barman Cloud Plugin requires.
 
@@ -37,13 +37,13 @@ Plugin:
 ```sh
 helm install provider-cloudnative-pg \
   oci://ghcr.io/openeverest/charts/provider-cloudnative-pg \
-  --namespace everest-system
+  --namespace openeverest-system
 ```
 
 Verify the provider registered and its preset is available:
 
 ```sh
-kubectl get provider provider-cloudnative-pg
+kubectl get provider cloudnative-pg
 kubectl get clusterinstancepreset postgresql-replicaset
 ```
 
@@ -62,14 +62,14 @@ kubectl create namespace demo
 Save this as `orders-db.yaml`:
 
 ```yaml title="orders-db.yaml"
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: orders-db
   namespace: demo
 spec:
   providerRef:
-    name: provider-cloudnative-pg
+    name: cloudnative-pg
   topology:
     type: replicaSet
   deletionPolicy: Cascade
@@ -113,8 +113,8 @@ kubectl get instances -n demo -w
 Expected final state:
 
 ```text
-NAME        PROVIDER                  AVAILABLE   STATUS   AGE
-orders-db   provider-cloudnative-pg   True        Ready    3m
+NAME        PROVIDER         AVAILABLE   STATUS   AGE
+orders-db   cloudnative-pg   True        Ready    3m
 ```
 
 Verify that CloudNativePG reports a healthy three-instance cluster:
@@ -133,7 +133,7 @@ conditions and the provider logs:
 
 ```sh
 kubectl describe instance orders-db -n demo
-kubectl logs -n everest-system \
+kubectl logs -n openeverest-system \
   deployment/provider-cloudnative-pg
 ```
 

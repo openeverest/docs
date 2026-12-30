@@ -32,7 +32,7 @@ Create and retain a DuckLake Backup:
 
 ```sh
 kubectl --context "$SOURCE_CONTEXT" apply -f - <<EOF
-apiVersion: backup.openeverest.io/v1alpha1
+apiVersion: backup.openeverest.io/v1
 kind: Backup
 metadata:
   name: "$LAKE_BACKUP"
@@ -69,7 +69,7 @@ backup archive, then import it with the catalog provider's `BackupClass`:
 
 ```sh
 cat <<EOF | kubectl --context "$RECOVERY_CONTEXT" apply -f -
-apiVersion: backup.openeverest.io/v1alpha1
+apiVersion: backup.openeverest.io/v1
 kind: BackupImport
 metadata:
   name: "$IMPORT"

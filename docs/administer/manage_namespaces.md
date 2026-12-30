@@ -4,9 +4,9 @@ Instances, backup storages, monitoring destinations and instance presets are cre
 
 ## Which namespaces OpenEverest uses
 
-OpenEverest can use every namespace in the cluster except system namespaces: `kube-system`, `kube-public`, `kube-node-lease`, its own system namespace (`everest-system`) and the system namespaces of managed Kubernetes services such as GKE.
+OpenEverest can use every namespace in the cluster except system namespaces: `kube-system`, `kube-public`, `kube-node-lease`, its own system namespace (`openeverest-system`, or `everest-system` for an installation upgraded from OpenEverest 1.x), the system namespaces of managed Kubernetes services such as GKE, and the `openshift` and `openshift-*` namespaces.
 
-There is nothing to install in a namespace before you use it. Providers run in `everest-system` and manage instances in any namespace.
+There is nothing to install in a namespace before you use it. Providers run in the OpenEverest namespace and manage instances in any namespace.
 
 To add a namespace, create it with `kubectl`:
 
@@ -20,7 +20,7 @@ To remove a namespace, delete its instances first, then delete the namespace wit
 
 :::note
 
-In OpenEverest 1.x, namespaces had to be added with `everestctl namespaces add`, which installed the database operators into each namespace. OpenEverest 2 does not need this: don't use `everestctl namespaces` with OpenEverest 2.
+In OpenEverest 1.x, namespaces had to be added with `everestctl namespaces add`, which installed the database operators into each namespace. OpenEverest 2 does not need this, and its `openeverest` CLI has no `namespaces` command.
 
 :::
 

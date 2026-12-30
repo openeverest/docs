@@ -13,7 +13,7 @@ Users create databases as `Instance` resources, which reference a provider and o
 
 ## Does OpenEverest provide logs for API calls?
 
-Yes, the OpenEverest backend has logs. It runs as an `everest-server` deployment within the `everest-system` namespace.
+Yes, the OpenEverest backend has logs. It runs as the `openeverest-server` deployment in the `openeverest-system` namespace, or in `everest-system` for an installation upgraded from OpenEverest 1.x.
 
 - Accessing these logs helps us verify whether an API call was initiated for a specific user operation.
 
@@ -28,7 +28,7 @@ OpenEverest logs are essential for troubleshooting issues when an operation is *
 Run the following command to retrieve the logs from the pods associated with the deployment:
 
 ```sh
-kubectl logs -f deploy/everest-server -n everest-system
+kubectl logs -f deploy/openeverest-server -n openeverest-system
 ```
 
 ## How to troubleshoot issues between the UI and the OpenEverest API? 
@@ -36,18 +36,18 @@ kubectl logs -f deploy/everest-server -n everest-system
 You can view the logs by running the following command:
 
 ```sh
-kubectl logs -f deploy/everest-server -n everest-system
+kubectl logs -f deploy/openeverest-server -n openeverest-system
 ```
 
 ## How to identify which component is failing?
 
 All communication with OpenEverest resources begins with the API.
 
-The API (`everest-server`) creates and updates OpenEverest resources. Providers reconcile `Instance` resources and hand them to their Operator; `everest-controller` handles backups, restores, monitoring bindings and plugins.
+The API (`openeverest-server`) creates and updates OpenEverest resources. Providers reconcile `Instance` resources and hand them to their Operator; `openeverest-controller` handles backups, restores, monitoring bindings and plugins.
 
 ## Recommended troubleshooting flow
 
-When debugging, start with the API (`everest-server`), continue with the provider of the instance, and then examine the provider's Operator. For backups, restores and monitoring, also check `everest-controller`.
+When debugging, start with the API (`openeverest-server`), continue with the provider of the instance, and then examine the provider's Operator. For backups, restores and monitoring, also check `openeverest-controller`.
 
 ## Does OpenEverest install a monitoring system?
 

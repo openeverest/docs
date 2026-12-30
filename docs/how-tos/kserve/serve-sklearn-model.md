@@ -12,7 +12,7 @@ model download.
 You need:
 
 - a Kubernetes cluster in the provider's supported version range;
-- a compatible OpenEverest installation in `everest-system`;
+- a compatible OpenEverest installation in `openeverest-system` (an installation upgraded from OpenEverest 1.x runs in `everest-system`: use that namespace in the commands below);
 - Helm 3 and `kubectl` configured for the cluster;
 - cert-manager, which KServe requires for admission-webhook certificates;
 - outbound access to the model artifact and serving-runtime image.
@@ -36,7 +36,7 @@ controllers, serving runtimes, and storage-container support:
 ```sh
 helm install provider-kserve \
   oci://ghcr.io/openeverest/charts/provider-kserve \
-  --namespace everest-system
+  --namespace openeverest-system
 ```
 
 Keep the provider's preflight checks enabled. They reject unsupported
@@ -45,7 +45,7 @@ Kubernetes or dependency combinations before the chart changes the cluster.
 Verify that the provider registered and the sklearn serving runtime exists:
 
 ```sh
-kubectl get provider provider-kserve
+kubectl get provider kserve
 kubectl get clusterservingruntime kserve-sklearnserver
 ```
 
@@ -64,14 +64,14 @@ kubectl create namespace kserve-demo
 Save this as `sklearn-iris.yaml`:
 
 ```yaml title="sklearn-iris.yaml"
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: sklearn-iris
   namespace: kserve-demo
 spec:
   providerRef:
-    name: provider-kserve
+    name: kserve
   topology:
     type: predictor
   components:
@@ -116,8 +116,8 @@ kubectl get instances -n kserve-demo -w
 Expected final state:
 
 ```text
-NAME           PROVIDER          AVAILABLE   STATUS   AGE
-sklearn-iris   provider-kserve   True        Ready    1m
+NAME           PROVIDER   AVAILABLE   STATUS   AGE
+sklearn-iris   kserve     True        Ready    1m
 ```
 
 Verify the KServe resource and model-server workload:
@@ -138,7 +138,7 @@ KServe resource, and provider logs:
 ```sh
 kubectl describe instance sklearn-iris -n kserve-demo
 kubectl describe inferenceservice sklearn-iris -n kserve-demo
-kubectl logs -n everest-system \
+kubectl logs -n openeverest-system \
   deployment/provider-kserve
 ```
 
