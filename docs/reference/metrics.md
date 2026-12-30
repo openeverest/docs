@@ -15,21 +15,21 @@ support-report workflow, see
 
 ## Scrape the metrics
 
-The controller serves the metrics at `https://everest-controller-metrics.everest-system.svc:8443/metrics`. Clients must authenticate with a Kubernetes token that is allowed to `get` the `/metrics` URL. The chart creates the `everest-metrics-reader` ClusterRole for that: bind it to the service account your Prometheus runs as.
+The controller serves the metrics at `https://openeverest-controller-metrics.openeverest-system.svc:8443/metrics`, in an installation in the `openeverest-system` namespace. Clients must authenticate with a Kubernetes token that is allowed to `get` the `/metrics` URL. The chart creates the `openeverest-metrics-reader` ClusterRole for that: bind it to the service account your Prometheus runs as.
 
 ```sh
-kubectl create clusterrolebinding prometheus-everest-metrics \
-  --clusterrole=everest-metrics-reader \
+kubectl create clusterrolebinding prometheus-openeverest-metrics \
+  --clusterrole=openeverest-metrics-reader \
   --serviceaccount=<prometheus-namespace>:<prometheus-service-account>
 ```
 
 With the Prometheus Operator, the chart can create the ServiceMonitor too:
 
 ```sh
-helm upgrade everest-core oci://ghcr.io/openeverest/charts/openeverest \
-  --version 2.0.0-alpha.2 \
-  --namespace everest-system \
-  --reuse-values \
+helm upgrade openeverest oci://ghcr.io/openeverest/charts/openeverest \
+  --version 2.0.0-rc.1 \
+  --namespace openeverest-system \
+  --reset-then-reuse-values \
   --set controller.metrics.serviceMonitor.enabled=true \
   --set controller.metrics.serviceMonitor.labels.release=<your-prometheus-release>
 ```
@@ -44,14 +44,14 @@ scrape_configs:
     scheme: https
     static_configs:
       - targets:
-          - everest-controller-metrics.everest-system.svc:8443
+          - openeverest-controller-metrics.openeverest-system.svc:8443
     authorization:
       credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
     tls_config:
       insecure_skip_verify: true
 ```
 
-Bind the Prometheus service account to `everest-metrics-reader` as shown above. Use a proper CA bundle instead of `insecure_skip_verify` if your deployment supplies one.
+Bind the Prometheus service account to `openeverest-metrics-reader` as shown above. Use a proper CA bundle instead of `insecure_skip_verify` if your deployment supplies one.
 
 :::warning
 
@@ -59,7 +59,7 @@ The metrics name every namespace, instance and backup storage in the cluster. An
 
 :::
 
-To turn the endpoint off, set `controller.metricsBindAddress` to `"0"`.
+To turn the endpoint off, set `controller.metrics.enabled=false`. To serve it on another port than 8443, set `controller.metrics.port`.
 
 Only the controller replica that holds the leader election lease reports the inventory, so scraping every replica gives one copy of each series. The other replicas report `openeverest_build_info` only.
 
@@ -79,7 +79,7 @@ The result must be `yes`. You can also scrape from a Pod that uses the Prometheu
 ```sh
 TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
 curl -sk -H "Authorization: Bearer $TOKEN" \
-  https://everest-controller-metrics.everest-system.svc:8443/metrics
+  https://openeverest-controller-metrics.openeverest-system.svc:8443/metrics
 ```
 
 ## Metrics
@@ -98,8 +98,6 @@ Instances, namespaces and providers are named by the `openeverest_instance`, `op
 
 | Metric | Labels | Description |
 | --- | --- | --- |
-| `openeverest_extension_info` | `type`, `name`, `version` | An extension installed through an `InstalledExtension` resource, such as with `everestctl plugin install`. |
-| `openeverest_extension_phase` | `type`, `name`, `phase` | Its phase: `Pending`, `Installed`, `Upgrading`, `Failed` or `Uninstalling`. |
 | `openeverest_plugin_info` | `name`, `version` | A plugin, however it was installed. |
 | `openeverest_provider_info` | `openeverest_provider`, `contract_version` | A provider, however it was installed. |
 | `openeverest_provider_condition` | `openeverest_provider`, `condition`, `status` | Each condition of a provider. |
@@ -197,7 +195,7 @@ openeverest_backup_storage_accepted{status="true"} == 0
 | Symptom | Check |
 | --- | --- |
 | `401 Unauthorized` | The request has no token or the token is invalid. |
-| `403 Forbidden` | Bind the Prometheus service account to `everest-metrics-reader`. |
+| `403 Forbidden` | Bind the Prometheus service account to `openeverest-metrics-reader`. |
 | Certificate verification fails | Use the ServiceMonitor's generated TLS setting, configure a CA, or verify the endpoint's self-signed certificate policy explicitly. |
 | Only `openeverest_build_info` appears | That controller replica is not the leader. Scrape every replica; only the elected leader emits inventory metrics. |
 | An expected inventory series is absent | Check that the object exists and that its current status was observed by the leader. A non-leader emits build information only. |

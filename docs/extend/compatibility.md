@@ -21,7 +21,7 @@ Nobody maintains lists of supported versions: the stamp is a fact about the buil
 
 :::note[Unreleased builds]
 
-A version ending in `.next`, such as `2.0.0-alpha.2.next`, or in `-alpha.0`, such as `2.1.0-alpha.0`, stands for an unreleased OpenEverest build from its `main` branch. You see one only when you run such a build. Extension releases are never built for one, and messages call it "an unreleased OpenEverest build".
+A version ending in `.next`, such as `2.0.0-rc.1.next`, or in `-alpha.0`, such as `2.1.0-alpha.0`, stands for an unreleased OpenEverest build from its `main` branch. You see one only when you run such a build. Extension releases are never built for one, and messages call it "an unreleased OpenEverest build".
 
 :::
 
@@ -144,7 +144,7 @@ To run an extension release outside the window anyway, for example to try a fix 
 ```sh
 helm upgrade --install provider-percona-postgresql \
   oci://ghcr.io/openeverest/charts/provider-percona-postgresql \
-  --namespace everest-system \
+  --namespace openeverest-system \
   --version <version> \
   --set compatibility.acknowledge.coreVersion=<openeverest-version>
 ```

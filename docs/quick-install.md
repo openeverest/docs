@@ -5,9 +5,9 @@ import TabItem from '@theme/TabItem';
 
 This guide creates a local Kubernetes cluster, installs OpenEverest and a provider, and creates your first instance. It takes about fifteen minutes.
 
-:::warning[Alpha]
+:::warning[Release candidate]
 
-OpenEverest 2 is in Alpha and is not intended for production. Install it on a fresh cluster: there is no upgrade path from earlier previews or from OpenEverest 1.x yet, and running 1.x and 2 in the same cluster is not supported.
+OpenEverest 2.0.0-rc.1 is a release candidate and is not intended for production. Install it on a fresh cluster: it can't upgrade an earlier 2.0 preview in place, and the chart refuses to install in a cluster that runs OpenEverest 1.x. To move an OpenEverest 1.x installation to 2, see [Upgrade from OpenEverest v1](upgrade/from_v1/upgrade_from_v1.md).
 
 :::
 
@@ -61,29 +61,32 @@ kubectl get nodes
 
 ## 2. Install OpenEverest
 
-Install the core from the OpenEverest chart registry into the `everest-system` namespace:
+Install the core from the OpenEverest chart registry into the `openeverest-system` namespace:
 
 ```sh
-helm install everest-core oci://ghcr.io/openeverest/charts/openeverest \
-  --version 2.0.0-alpha.2 \
-  --namespace everest-system \
+helm install openeverest oci://ghcr.io/openeverest/charts/openeverest \
+  --version 2.0.0-rc.1 \
+  --namespace openeverest-system \
   --create-namespace
 ```
 
-`--version` installs OpenEverest 2.0.0-alpha.2. Always pass it, so that you get the release this guide describes.
+`--version` installs OpenEverest 2.0.0-rc.1. Always pass it, so that you get the release this guide describes.
 
 Wait until the pods are running:
 
 ```sh
-kubectl get pods -n everest-system
+kubectl get pods -n openeverest-system
 ```
 
 ```text
 NAME                                      READY   STATUS    RESTARTS   AGE
-everest-controller-5474b99686-mw5c9       1/1     Running   0          40s
-everest-core-plugin-hub-566d44f99-k7554   1/1     Running   0          40s
-everest-server-7b6db64b79-728z8           1/1     Running   0          40s
+openeverest-controller-6d9c7b8f5d-4xk2p   1/1     Running   0          40s
+openeverest-controller-6d9c7b8f5d-r7q9m   1/1     Running   0          40s
+openeverest-plugin-hub-566d44f99-k7554    1/1     Running   0          40s
+openeverest-server-7b6db64b79-728z8       1/1     Running   0          40s
 ```
+
+The controller runs two replicas by default, so that its admission webhooks keep answering while one restarts.
 
 ## 3. Add a provider
 
@@ -92,7 +95,8 @@ The core does not run any technology by itself. Install at least one [provider](
 ```sh
 helm install provider-percona-postgresql \
   oci://ghcr.io/openeverest/charts/provider-percona-postgresql \
-  --namespace everest-system
+  --version 0.10.0 \
+  --namespace openeverest-system
 ```
 
 The provider chart also installs the Kubernetes Operator it drives. Check that the provider is registered:
@@ -102,13 +106,15 @@ kubectl get providers
 ```
 
 ```text
-NAME                          AGE
-provider-percona-postgresql   90s
+NAME                 AGE
+percona-postgresql   90s
 ```
+
+The Helm release and the chart are named `provider-percona-postgresql`; the `Provider` it registers, which instances name in `spec.providerRef.name`, is `percona-postgresql`.
 
 :::note[Provider versions]
 
-Providers are released separately from OpenEverest, and each provider release is built for a specific OpenEverest version. Helm installs the newest provider release. If it needs a newer OpenEverest than the one installed, the install fails and names the OpenEverest it needs — see [Match the provider and core versions](install/install_providers.md#install-a-provider) and [Extension compatibility](extend/compatibility.md).
+Providers are released separately from OpenEverest, and each provider release is built for a specific OpenEverest version. Version 0.10.0 of the PostgreSQL provider is built for OpenEverest 2.0.0-rc.1. Without `--version`, Helm installs the newest provider release. If it needs a newer OpenEverest than the one installed, the install fails and names the OpenEverest it needs — see [Match the provider and core versions](install/install_providers.md#install-a-provider) and [Extension compatibility](extend/compatibility.md).
 
 :::
 
@@ -119,16 +125,16 @@ To use other technologies, find their providers in the **Plugin Hub** inside Ope
 1. Get the password of the `admin` user:
 
     ```sh
-    kubectl get secret everest-accounts -n everest-system \
-      -o jsonpath='{.data.users\.yaml}' | base64 --decode | yq '.admin.passwordHash'
+    kubectl get secret openeverest-initial-admin-password -n openeverest-system \
+      -o jsonpath='{.data.password}' | base64 --decode
     ```
 
-    To choose the password yourself, add `--set server.initialAdminPassword=<password>` to the `helm install` command in step 2. Either way, [change it](administer/manage_users.md) after you log in.
+    The server generates this password when it first starts. To choose it yourself, add `--set server.initialAdminPassword=<password>` to the `helm install` command in step 2. Either way, [change it](administer/manage_users.md) after you log in: changing it deletes this Secret.
 
 2. Forward the OpenEverest service to your machine:
 
     ```sh
-    kubectl port-forward svc/everest 8080:8080 -n everest-system
+    kubectl port-forward svc/openeverest-server 8080:8080 -n openeverest-system
     ```
 
 3. Open [http://localhost:8080](http://localhost:8080) and log in as `admin`.
@@ -160,8 +166,8 @@ kubectl get instances -n demo
 ```
 
 ```text
-NAME        PROVIDER                      VERSION   AVAILABLE   STATUS   AGE
-orders-db   provider-percona-postgresql   18.4-1    True        Ready    2m44s
+NAME        PROVIDER             VERSION   AVAILABLE   STATUS   AGE
+orders-db   percona-postgresql   18.4-1    True        Ready    2m44s
 ```
 
 ## Clean up
