@@ -1,13 +1,13 @@
 # Known limitations
 
-OpenEverest 2 is in Alpha. This page lists what is missing or behaves differently from what you might expect. Many of these limitations will be removed before the General Availability release.
+OpenEverest 2.0.0 is in release candidate testing. This page lists what is missing or behaves differently from what you might expect. Many of these limitations will be removed before the General Availability release.
 
 ## Installation and upgrades
 
-- **Not for production.** Use OpenEverest 1.x for production workloads.
-- **No upgrades between preview releases.** The APIs change between Developer Previews, Alphas and Betas without a migration path. Install each one on a fresh cluster.
-- **No migration from OpenEverest 1.x yet.** A migration path is planned for the General Availability release. OpenEverest 1.x and 2 can't run in the same cluster.
-- **Helm only.** `everestctl install`, `uninstall`, `upgrade` and `namespaces` still target OpenEverest 1.x, and `everestctl` is not published as a binary for OpenEverest 2. Commands such as `everestctl accounts` and `everestctl settings` work when built from source.
+- **Not for production yet.** Release candidates are for testing. Use OpenEverest 1.x for production workloads until 2.0.0 is released.
+- **No upgrades between pre-releases.** The APIs changed between Developer Previews, Alphas and release candidates without a migration path. Install each one on a fresh cluster.
+- **Upgrading from OpenEverest 1.x** works in place, from 1.17.0, with `openeverest-v1-to-v2`. See [Upgrade from OpenEverest v1](../upgrade/from_v1/upgrade_from_v1.md) and its [known issues](../upgrade/from_v1/known_issues.md). OpenEverest 1.x and 2 can't run side by side in the same cluster: core refuses to start next to 1.x.
+- **Install with Helm, Argo CD or Flux.** The `openeverest` CLI ships with each release but doesn't install, upgrade or uninstall OpenEverest. `everestctl` stays the CLI of OpenEverest 1.x.
 - **Provider versions must match the core.** A provider built for another OpenEverest release may not work. Each provider's README lists the OpenEverest versions it supports.
 - **One cluster.** OpenEverest manages only the Kubernetes cluster it runs in (`main`).
 

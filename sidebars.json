@@ -580,6 +580,16 @@
         },
         {
           "type": "doc",
+          "id": "release-notes/OpenEverest-2.0.0-rc.1-2026-12-30",
+          "label": "2.0.0 Release Candidate 1"
+        },
+        {
+          "type": "doc",
+          "id": "release-notes/OpenEverest-2.0.0-alpha.2-2026-12-18",
+          "label": "2.0.0 Alpha 2"
+        },
+        {
+          "type": "doc",
           "id": "release-notes/OpenEverest-2.0.0-alpha.1-2026-11-20",
           "label": "2.0.0 Alpha 1"
         },
