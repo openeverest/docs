@@ -13,7 +13,7 @@ You must be on OpenEverest v1 1.17.0 or later.
 - Between removing v1's operators and starting v2's, a few minutes, no operator manages the databases: they keep serving, but nothing handles a failover or takes a backup.
 - v2 can't recover a database to a point in time before its adoption, nor until its first backup under v2. See [Backups after the upgrade](backups.md).
 - Databases with backups in Azure Blob Storage, monitoring by PMM 2, or split-horizon DNS can't be upgraded yet.
-- OpenEverest v2 is a [Developer Preview](https://openeverest.io/blog/v2-developer-preview-release/): don't use it in production yet.
+- OpenEverest 2.0.0 isn't released yet. Its release candidates are for testing: rehearse the upgrade on a copy of your installation, and don't upgrade a production installation before 2.0.0.
 
 ## Before you begin
 
