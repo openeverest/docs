@@ -45,7 +45,7 @@ It reports the release chosen for each engine, or why none qualifies, with the r
 
 ## Read the report
 
-The report has four parts: the installation, the engines, the provider releases and the databases, then every finding with a remedy, grouped by what it is about. For example:
+The report lists the installation, the engines, the provider releases and the databases, then the names that change and those a migrated installation keeps, then every finding with a remedy, grouped by what it is about. For example:
 
 ```text
 OpenEverest v1 1.17.1: Helm release everest in everest-system, revision 2, deployed.
@@ -60,11 +60,20 @@ Provider releases, from the index https://raw.githubusercontent.com/openeverest/
   postgresql  provider-percona-postgresql 0.8.0: the newest release, and it meets every rule.
   psmdb       provider-percona-server-mongodb 0.7.0: the newest release, and it meets every rule.
   pxc         none: no release meets every rule.
+  pmm         monitoring-pmm 0.1.2: the newest release, and it meets every rule.
 
 DATABASE           ENGINE      VERSION    CRVERSION  STATUS  PROVIDER                               BLOCKERS  WARNINGS
 a-team/mig-pxc     pxc         8.4.8-8.1  1.20.0     ready   none                                   0         0
 everest/mig-pg     postgresql  17.11.1-3  3.1.0      ready   provider-percona-postgresql 0.8.0      1         0
 everest/mig-psmdb  psmdb       7.0.43-23  1.23.1     paused  provider-percona-server-mongodb 0.7.0  2         0
+
+Names that change, and those a migrated install keeps:
+V1                                                               V2                                                                CHANGE                                         WHY
+Namespace everest-system                                         Namespace everest-system                                          kept                                           v2 runs where v1 ran: the server's Service and Ingresses are there, and keep their addresses.
+Helm release everest-system/everest                              Helm release everest-system/everest-system                        not carried over; v1's deleted at switch       switch takes v1's release apart object by object, and installs v2's core chart as a release named after the namespace.
+Secret everest-system/everest-accounts                           Secret everest-system/openeverest-accounts                        copied at switch; v1's deleted at finalize     the users and their passwords: each v1 hash keeps its salt, and is rehashed at the user's next login.
+Secret everest/everest-secrets-mig-psmdb                         Secret everest/mig-psmdb-credentials                              copied at adopt; v1's deleted at finalize      the database users' credentials, which the provider has the operator read under v2's name; finalize deletes v1's once the cluster no longer reads it.
+Kind DatabaseCluster.everest.percona.com                         Kind Instance.core.openeverest.io                                 converted at adopt; v1's deleted at finalize   adopt makes an Instance of each database, under its name.
 
 Engine pxc:
   blocker  OperatorVersionsDiffer: percona-xtradb-cluster-operator runs different minor versions in the DB namespaces: 1.19.0 in a-team, 1.20.0 in everest. v2 runs one operator per engine for the whole cluster.
@@ -76,7 +85,7 @@ Database everest/mig-psmdb:
   blocker  ResourcesBelowProviderMinimum: provider-percona-server-mongodb 0.7.0 admits an engine with a CPU limit of at least 600m, a memory limit of at least 512M and a storage size of at least 1G; the database has a CPU limit of 500m.
            Remedy: In v1, raise its CPU limit to at least 600m. Then run assess again.
 
-Result: the upgrade is blocked (8 blockers, 3 warnings).
+Result: the upgrade is blocked (7 blockers, 3 warnings).
 ```
 
 The example is shortened, and the versions in it are only examples. Each finding has:
