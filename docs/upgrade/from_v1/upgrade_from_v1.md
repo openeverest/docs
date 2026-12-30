@@ -3,7 +3,7 @@ import TabItem from '@theme/TabItem';
 
 # Upgrade from OpenEverest v1
 
-The `everest-v1-to-v2` tool upgrades an OpenEverest v1 installation to v2 in place. Your databases keep running and keep their data: the tool replaces v1's control plane with v2, then hands each database over to v2. To move databases to another cluster instead, use the [Migrations plugin](https://github.com/openeverest/plugin-migrations).
+The `openeverest-v1-to-v2` tool upgrades an OpenEverest v1 installation to v2 in place. Your databases keep running and keep their data: the tool replaces v1's control plane with v2, then hands each database over to v2. To move databases to another cluster instead, use the [Migrations plugin](https://github.com/openeverest/plugin-migrations).
 
 You must be on OpenEverest v1 1.17.0 or later.
 
@@ -21,7 +21,7 @@ You must be on OpenEverest v1 1.17.0 or later.
 - [ ] Your kubeconfig points at the v1 cluster, with cluster-admin access.
 - [ ] Argo CD, Flux or Fleet, if they manage OpenEverest's objects, are paused.
 - [ ] You have a maintenance window.
-- [ ] The machine you run the tool on can reach `github.com`, `raw.githubusercontent.com`, `openeverest.github.io` and `ghcr.io`.
+- [ ] The machine you run the tool on can reach `github.com`, `raw.githubusercontent.com` and `ghcr.io`.
 - [ ] You have rehearsed the upgrade on a copy of your installation.
 
 `assess`, in step 2, checks the rest. For the full list, see [Requirements](how_it_works.md#requirements).
@@ -36,25 +36,25 @@ Download the tool of the OpenEverest v2 release you upgrade to. Replace `v2.x.y`
 <TabItem value="linux" label="Linux">
 
 ```sh
-curl -fsSL -o everest-v1-to-v2 \
-  https://github.com/openeverest/openeverest/releases/download/v2.x.y/everest-v1-to-v2-linux-amd64
-chmod +x everest-v1-to-v2
-sudo mv everest-v1-to-v2 /usr/local/bin/
+curl -fsSL -o openeverest-v1-to-v2 \
+  https://github.com/openeverest/openeverest/releases/download/v2.x.y/openeverest-v1-to-v2-linux-amd64
+chmod +x openeverest-v1-to-v2
+sudo mv openeverest-v1-to-v2 /usr/local/bin/
 ```
 
-On ARM, download `everest-v1-to-v2-linux-arm64` instead.
+On ARM, download `openeverest-v1-to-v2-linux-arm64` instead.
 
 </TabItem>
 <TabItem value="macos" label="macOS">
 
 ```sh
-curl -fsSL -o everest-v1-to-v2 \
-  https://github.com/openeverest/openeverest/releases/download/v2.x.y/everest-v1-to-v2-darwin-arm64
-chmod +x everest-v1-to-v2
-sudo mv everest-v1-to-v2 /usr/local/bin/
+curl -fsSL -o openeverest-v1-to-v2 \
+  https://github.com/openeverest/openeverest/releases/download/v2.x.y/openeverest-v1-to-v2-darwin-arm64
+chmod +x openeverest-v1-to-v2
+sudo mv openeverest-v1-to-v2 /usr/local/bin/
 ```
 
-On an Intel Mac, download `everest-v1-to-v2-darwin-amd64` instead. If you downloaded the file with a browser, remove its quarantine: `xattr -d com.apple.quarantine /usr/local/bin/everest-v1-to-v2`.
+On an Intel Mac, download `openeverest-v1-to-v2-darwin-amd64` instead. If you downloaded the file with a browser, remove its quarantine: `xattr -d com.apple.quarantine /usr/local/bin/openeverest-v1-to-v2`.
 
 </TabItem>
 </Tabs>
@@ -64,7 +64,7 @@ Optional: [verify the download](how_it_works.md#install-and-verify-the-tool) wit
 ### Step 2. Check that you can upgrade
 
 ```sh
-everest-v1-to-v2 assess
+openeverest-v1-to-v2 assess
 ```
 
 When nothing blocks the upgrade, the report's last line starts with:
@@ -80,25 +80,25 @@ If you pin a provider release with `--provider`, as the remedy of `NoProviderRel
 ### Step 3. Review what will happen
 
 ```sh
-everest-v1-to-v2 plan
+openeverest-v1-to-v2 plan
 ```
 
-`plan` changes nothing. It lists, for each database, how many pods restart when v2 adopts it and why, and what the upgrade changes in its settings. It writes the v2 objects the upgrade creates to the work directory, `./everest-v1-to-v2-<context>`, for you to review.
+`plan` changes nothing. It lists, for each database, how many pods restart when v2 adopts it and why, and what the upgrade changes in its settings. It writes the v2 objects the upgrade creates to the work directory, `./openeverest-v1-to-v2-<context>`, for you to review.
 
 ### Step 4. Switch the control plane
 
 1. Export v1's state and check that each database has a recent backup:
 
     ```sh
-    everest-v1-to-v2 prepare
+    openeverest-v1-to-v2 prepare
     ```
 
-    If it refuses because a database has no recent backup, run `everest-v1-to-v2 prepare --take-backups` to take one.
+    If it refuses because a database has no recent backup, run `openeverest-v1-to-v2 prepare --take-backups` to take one.
 
 2. Replace v1's control plane with v2:
 
     ```sh
-    everest-v1-to-v2 switch
+    openeverest-v1-to-v2 switch
     ```
 
 3. At the prompt `Type "<context>" to continue:`, type the name of your kubeconfig context.
@@ -108,7 +108,7 @@ everest-v1-to-v2 plan
 4. Check the result:
 
     ```sh
-    everest-v1-to-v2 status
+    openeverest-v1-to-v2 status
     ```
 
     `Rollback to v1:` reads `available`, and `Next:` names `adopt`.
@@ -117,14 +117,14 @@ everest-v1-to-v2 plan
 
     The UI doesn't list the databases yet: v2 adopts them in the next steps.
 
-Not happy? `everest-v1-to-v2 rollback` brings v1 back as it was.
+Not happy? `openeverest-v1-to-v2 rollback` brings v1 back as it was.
 
 ### Step 5. Adopt one database first
 
 Choose a small or non-critical database, and adopt it alone:
 
 ```sh
-everest-v1-to-v2 adopt <namespace>/<name>
+openeverest-v1-to-v2 adopt <namespace>/<name>
 ```
 
 `adopt` lists the pods that restart in the database, and asks you to type the name of your kubeconfig context.
@@ -144,7 +144,7 @@ kubectl get instance <name> -n <namespace>
 ### Step 6. Adopt the rest
 
 ```sh
-everest-v1-to-v2 adopt --all
+openeverest-v1-to-v2 adopt --all
 ```
 
 At the prompt, type the name of your kubeconfig context. `adopt` adopts the databases one at a time, and stops at the first that fails.
@@ -154,7 +154,7 @@ At the prompt, type the name of your kubeconfig context. `adopt` adopts the data
 Once every database has run well under v2 for a while, remove what is left of v1:
 
 ```sh
-everest-v1-to-v2 finalize
+openeverest-v1-to-v2 finalize
 ```
 
 At the prompt, type the name of your kubeconfig context.
@@ -169,13 +169,13 @@ When it's done, delete the work directory: it holds v1's credentials.
 
 ## You're done when
 
-- `everest-v1-to-v2 status` lists every database as `adopted+verified`.
+- `openeverest-v1-to-v2 status` lists every database as `adopted+verified`.
 - The OpenEverest v2 UI lists every database as **Ready**, and you log in with your v1 accounts.
 - Each database has a backup taken under v2. See [Backups after the upgrade](backups.md).
 
 :::tip[Shortcut]
 
-`everest-v1-to-v2 run` runs steps 2 to 6 in one go, and asks you to confirm before the switch and before the first adoption. See [Run every phase at once](how_it_works.md#run-every-phase-at-once).
+`openeverest-v1-to-v2 run` runs steps 2 to 6 in one go, and asks you to confirm before the switch and before the first adoption. See [Run every phase at once](how_it_works.md#run-every-phase-at-once).
 
 :::
 

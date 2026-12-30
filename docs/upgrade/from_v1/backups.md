@@ -129,7 +129,7 @@ This is a manual procedure with the Percona operators' own custom resources, out
 - **The operator version** the database ran on, which the v2 provider runs too. The `assess` report has it:
 
     ```sh
-    jq '.payload.engines[] | {engine, operatorVersions}' everest-v1-to-v2-<context>/assess.json
+    jq '.payload.engines[] | {engine, operatorVersions}' openeverest-v1-to-v2-<context>/assess.json
     ```
 
 ### 2. Prepare the scratch cluster

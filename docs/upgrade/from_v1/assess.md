@@ -1,9 +1,9 @@
 # Assess an installation
 
-`everest-v1-to-v2 assess` reads the v1 installation and reports what blocks its upgrade to v2, and what to look out for. It changes nothing, so run it as often as you like, long before the upgrade.
+`openeverest-v1-to-v2 assess` reads the v1 installation and reports what blocks its upgrade to v2, and what to look out for. It changes nothing, so run it as often as you like, long before the upgrade.
 
 ```sh
-everest-v1-to-v2 assess
+openeverest-v1-to-v2 assess
 ```
 
 It exits with:
@@ -118,7 +118,7 @@ With `--json`, a phase prints its payload as JSON on stdout, and its progress on
 Each finding is an object with `code`, `severity` (`blocker` or `warning`), `message` and `remedy`. For example, to list every blocker with where it is:
 
 ```sh
-everest-v1-to-v2 assess --json 2>/dev/null | jq -r '
+openeverest-v1-to-v2 assess --json 2>/dev/null | jq -r '
   (.findings[] | ["installation"] + [.]),
   (.engines[] | .engine as $e | .findings[] | ["engine " + $e] + [.]),
   (.databases[] | (.namespace + "/" + .name) as $d | .findings[] | [$d] + [.])
@@ -210,8 +210,8 @@ provider-percona-postgresql 0.8.0 is the first release with what adoption needs,
 To upgrade with 0.8.0 anyway, pin it, and accept the warning `ProviderPinBelowFloor`:
 
 ```sh
-everest-v1-to-v2 assess --provider postgresql=0.8.0
-everest-v1-to-v2 plan --provider postgresql=0.8.0
+openeverest-v1-to-v2 assess --provider postgresql=0.8.0
+openeverest-v1-to-v2 plan --provider postgresql=0.8.0
 ```
 
 After adoption, in each database, drop that schema where it is empty, or set the user's search path to `public`, and check the applications that connect as `postgres`:
@@ -236,5 +236,5 @@ The same pin works for any engine when you have checked that adoption works with
 Every other blocker guards the data or the handover of the databases, and can't be ignored; the tool refuses the flag for it. Repeat the flag for several codes, and pass it to every phase, or to `run`:
 
 ```sh
-everest-v1-to-v2 run --ignore-blocker=NoMonitoringRelease --ignore-blocker=NoRecentBackup
+openeverest-v1-to-v2 run --ignore-blocker=NoMonitoringRelease --ignore-blocker=NoRecentBackup
 ```
