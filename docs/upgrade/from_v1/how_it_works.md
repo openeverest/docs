@@ -1,6 +1,6 @@
 # How the upgrade from v1 works
 
-This page is the reference for `everest-v1-to-v2`. To upgrade, follow [Upgrade from OpenEverest v1](upgrade_from_v1.md).
+This page is the reference for `openeverest-v1-to-v2`. To upgrade, follow [Upgrade from OpenEverest v1](upgrade_from_v1.md).
 
 ## The phases
 
@@ -40,7 +40,7 @@ From any step of `switch`, and after it, `rollback` removes v2 and reinstalls v1
 - **Every database ready**, not paused, and with no backup, restore or data import in progress.
 - **A recent backup of each database**: a successful one newer than 24 hours, by default. `prepare` refuses without it, or takes one with `--take-backups`.
 - **cluster-admin access** to the cluster, through a kubeconfig.
-- **Network access** from where the tool runs to the Plugin Hub index (`raw.githubusercontent.com`), the OpenEverest chart repository (`openeverest.github.io`) and the provider charts (`ghcr.io`), or copies of the index and the provider charts passed with `--index` and `--charts`. To learn the version of a PMM server, `assess` also asks the server itself.
+- **Network access** from where the tool runs to the Plugin Hub index (`raw.githubusercontent.com`) and the OpenEverest and provider charts (`ghcr.io`), or copies of the index and the provider charts passed with `--index` and `--charts`. To learn the version of a PMM server, `assess` also asks the server itself.
 - **GitOps paused.** If Argo CD, Flux or Rancher Fleet applies v1's objects, pause it for them first: it would fight the upgrade. `assess` warns about it (`GitOpsManaged`).
 - **A maintenance window**: adoption restarts every database once.
 
@@ -48,7 +48,7 @@ Some installations can't be upgraded yet: databases with split-horizon DNS, back
 
 ## Install and verify the tool
 
-`everest-v1-to-v2` is a single binary for Linux and macOS, on amd64 and arm64. Each OpenEverest v2 release that ships it attaches it to its [GitHub release](https://github.com/openeverest/openeverest/releases), with SHA-256 checksums and a build provenance attestation. The version of the tool is the version of OpenEverest v2 it installs: to upgrade to v2 `2.x.y`, use the tool of release `v2.x.y`.
+`openeverest-v1-to-v2` is a single binary for Linux and macOS, on amd64 and arm64. Each OpenEverest v2 release that ships it attaches it to its [GitHub release](https://github.com/openeverest/openeverest/releases), with SHA-256 checksums and a build provenance attestation. The version of the tool is the version of OpenEverest v2 it installs: to upgrade to v2 `2.x.y`, use the tool of release `v2.x.y`.
 
 1. Download the binary for your platform:
 
@@ -56,48 +56,48 @@ Some installations can't be upgraded yet: databases with split-horizon DNS, back
     VERSION=v2.x.y   # the OpenEverest v2 release to upgrade to
     OS=linux         # or darwin
     ARCH=amd64       # or arm64
-    curl -fsSLO "https://github.com/openeverest/openeverest/releases/download/${VERSION}/everest-v1-to-v2-${OS}-${ARCH}"
-    curl -fsSLO "https://github.com/openeverest/openeverest/releases/download/${VERSION}/everest-v1-to-v2-checksums.txt"
+    curl -fsSLO "https://github.com/openeverest/openeverest/releases/download/${VERSION}/openeverest-v1-to-v2-${OS}-${ARCH}"
+    curl -fsSLO "https://github.com/openeverest/openeverest/releases/download/${VERSION}/openeverest-v1-to-v2-checksums.txt"
     ```
 
 2. Verify it. The release workflow of `openeverest/openeverest` signs a provenance attestation of every binary. Check it with the [GitHub CLI](https://cli.github.com/):
 
     ```sh
-    gh attestation verify "everest-v1-to-v2-${OS}-${ARCH}" \
+    gh attestation verify "openeverest-v1-to-v2-${OS}-${ARCH}" \
       --repo openeverest/openeverest \
       --signer-workflow openeverest/openeverest/.github/workflows/release.yml
     ```
 
-    Without access to GitHub's attestation API, download `everest-v1-to-v2-provenance.sigstore.json` from the release too and add `--bundle everest-v1-to-v2-provenance.sigstore.json`. To check only the checksum:
+    Without access to GitHub's attestation API, download `openeverest-v1-to-v2-provenance.sigstore.json` from the release too and add `--bundle openeverest-v1-to-v2-provenance.sigstore.json`. To check only the checksum:
 
     ```sh
-    sha256sum --check --ignore-missing everest-v1-to-v2-checksums.txt   # macOS: shasum -a 256 -c --ignore-missing
+    sha256sum --check --ignore-missing openeverest-v1-to-v2-checksums.txt   # macOS: shasum -a 256 -c --ignore-missing
     ```
 
 3. Install it:
 
     ```sh
-    chmod +x "everest-v1-to-v2-${OS}-${ARCH}"
-    sudo mv "everest-v1-to-v2-${OS}-${ARCH}" /usr/local/bin/everest-v1-to-v2
+    chmod +x "openeverest-v1-to-v2-${OS}-${ARCH}"
+    sudo mv "openeverest-v1-to-v2-${OS}-${ARCH}" /usr/local/bin/openeverest-v1-to-v2
     ```
 
     On macOS, a binary downloaded with a browser is quarantined, and Gatekeeper refuses to run it. Remove the quarantine attribute:
 
     ```sh
-    xattr -d com.apple.quarantine /usr/local/bin/everest-v1-to-v2
+    xattr -d com.apple.quarantine /usr/local/bin/openeverest-v1-to-v2
     ```
 
 4. Check the version, which is also the OpenEverest version it installs:
 
     ```sh
-    everest-v1-to-v2 version
+    openeverest-v1-to-v2 version
     ```
 
 ## The work directory
 
 The tool works on the cluster of the current kubeconfig context, or of `--context`, and on v1 in the namespace `everest-system`, or `--namespace`. It finds the v1 Helm release by itself; pass `--release` if it can't.
 
-Every phase writes its files to a **work directory**, by default `./everest-v1-to-v2-<context>`, after the kubeconfig context (`--workdir` to change it). Run every phase from the same place, or with the same `--workdir`. It holds:
+Every phase writes its files to a **work directory**, by default `./openeverest-v1-to-v2-<context>`, after the kubeconfig context (`--workdir` to change it). Run every phase from the same place, or with the same `--workdir`. It holds:
 
 | Path | Content |
 | --- | --- |
@@ -113,7 +113,7 @@ The work directory and the export hold credentials of v1 and of the databases. O
 
 :::
 
-`prepare` also keeps a copy of the export in Secrets `everest-v1-to-v2-export-*` of the system namespace, so that `rollback` works without the work directory. `finalize` deletes that copy, unless `--keep-export`.
+`prepare` also keeps a copy of the export in Secrets `openeverest-v1-to-v2-export-*` of the system namespace, so that `rollback` works without the work directory. `finalize` deletes that copy, unless `--keep-export`.
 
 ## Each phase in detail
 
@@ -122,7 +122,7 @@ The work directory and the export hold credentials of v1 and of the databases. O
 ### assess
 
 ```sh
-everest-v1-to-v2 assess
+openeverest-v1-to-v2 assess
 ```
 
 `assess` prints a summary of the engines and databases, the provider release it chose for each engine, and every finding with a remedy. Fix the blockers in v1 and run it again until it exits with 0. See [Assess an installation](assess.md).
@@ -130,7 +130,7 @@ everest-v1-to-v2 assess
 ### plan
 
 ```sh
-everest-v1-to-v2 plan
+openeverest-v1-to-v2 plan
 ```
 
 `plan` refuses while anything blocks the upgrade. It prints, for each database, how many pods adoption restarts and why, what is dropped or changed in the conversion, and a warning about point-in-time recovery for each database that has it. Review the files in `plan/`: they are the Instances, backup storages and settings v2 will have.
@@ -140,7 +140,7 @@ everest-v1-to-v2 plan
 ### prepare
 
 ```sh
-everest-v1-to-v2 prepare
+openeverest-v1-to-v2 prepare
 ```
 
 `prepare` checks that the cluster still matches the plan and that each database has a successful backup newer than `--max-backup-age` (24 hours by default). `--take-backups` takes one through v1 for each database that has none, and waits for it, up to `--backup-timeout` (60 minutes). Then it pulls the charts, records the v1 objects, and exports v1. It changes nothing v1 runs on. If you run `plan` again afterwards, run `prepare` again too.
@@ -148,7 +148,7 @@ everest-v1-to-v2 prepare
 ### switch
 
 ```sh
-everest-v1-to-v2 switch
+openeverest-v1-to-v2 switch
 ```
 
 `switch` prints the cluster, the v1 version, the number of databases and the v2 charts, and asks you to type the name of the kubeconfig context. Then it runs these steps, each recorded in the cluster as it completes:
@@ -179,13 +179,13 @@ After `switch`, the databases run under the v2 operators, but no Instance manage
 ### adopt
 
 ```sh
-everest-v1-to-v2 adopt --all
+openeverest-v1-to-v2 adopt --all
 ```
 
 Or adopt some databases first, by name:
 
 ```sh
-everest-v1-to-v2 adopt sales/orders sales/customers
+openeverest-v1-to-v2 adopt sales/orders sales/customers
 ```
 
 Before it changes anything, `adopt` submits every Instance to admission as a dry run, so that a provider refuses a conversion before any database is touched. Then it prints, for each database still on v1, the pods that roll and why, and a line for each database with point-in-time recovery about the recovery gap (see [Backups after the upgrade](backups.md)). It asks you to type the name of the kubeconfig context: once a database is adopted, rollback is no longer available.
@@ -199,7 +199,7 @@ It stops at the first database that fails. `--continue-on-error` goes on with th
 ### finalize
 
 ```sh
-everest-v1-to-v2 finalize
+openeverest-v1-to-v2 finalize
 ```
 
 `finalize` refuses while a DatabaseCluster has no Instance that controls its cluster and is ready. It then asks you to type the name of the kubeconfig context, deletes v1's custom resources (with orphan propagation, so nothing they own goes with them) and v1's CRDs, checks every database again, and deletes the export the tool kept in the cluster.
@@ -213,7 +213,7 @@ everest-v1-to-v2 finalize
 ## Run every phase at once
 
 ```sh
-everest-v1-to-v2 run
+openeverest-v1-to-v2 run
 ```
 
 `run` runs `assess`, `plan`, `prepare`, `switch` and `adopt --all` in order, stops at the first phase that fails, and stops before `finalize`, which it prints. `--finalize` runs `finalize` too, and `--until <phase>` stops after that phase, for example `--until plan` to review the plan first. `run` takes every flag of the phases it runs.
@@ -225,7 +225,7 @@ Run again, it resumes: it skips the phases that are done, and doesn't plan again
 ## Check the progress
 
 ```sh
-everest-v1-to-v2 status
+openeverest-v1-to-v2 status
 ```
 
 `status` reads the progress the tool keeps in the cluster and changes nothing. It shows the phase and step, the state of each database (`v1`, adopting, adopted and verified, or verification failed), whether rollback to v1 is available, the last failure, and the exact command to run next. For example, during adoption:
@@ -237,7 +237,7 @@ Databases 3: 1 v1, 1 adopting (db-a/users: wait-ready), 1 adopted+verified
           db-a/users: its Instance isn't ready
           db-a/users: handed over at 2026-12-14T14:10:00Z, and no point in time to recover to until v2's first full backup
 Rollback to v1: NOT available (adoption started for db-a/orders, db-a/users)
-Next:     everest-v1-to-v2 adopt --all, or everest-v1-to-v2 adopt <namespace>/<name>
+Next:     openeverest-v1-to-v2 adopt --all, or openeverest-v1-to-v2 adopt <namespace>/<name>
 ```
 
 `status` needs no work directory. `status --json` prints the same as JSON.
@@ -286,10 +286,10 @@ After adoption, an Instance can list pending maintenance, such as raising the op
 | `--context` | The current context | Kubeconfig context to use. |
 | `--namespace` | `everest-system` | Namespace OpenEverest v1 is installed in. |
 | `--release` | Found | Name of the v1 Helm release, by default the release of chart `openeverest` 1.x in `--namespace`. |
-| `--workdir` | `./everest-v1-to-v2-<context>` | Work directory. |
+| `--workdir` | `./openeverest-v1-to-v2-<context>` | Work directory. |
 | `--ignore-blocker` | | Proceed despite the blocker of this code, if it may be ignored. Repeat for several. See [Ignoring a blocker](assess.md#ignoring-a-blocker). |
 | `--json` | | Print the phase's result as JSON on stdout, and the progress on stderr. |
 | `--yes`, `-y` | | Confirm without typing the context name. Phases that change the cluster only. |
 | `--break-lock` | | Take the lock over from another run that is dead. Phases that change the cluster only. |
 
-Run `everest-v1-to-v2 <phase> --help` for the flags of each phase.
+Run `openeverest-v1-to-v2 <phase> --help` for the flags of each phase.

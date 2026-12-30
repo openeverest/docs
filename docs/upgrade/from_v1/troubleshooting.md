@@ -1,6 +1,6 @@
 # Troubleshooting the upgrade from v1
 
-Every failure of `everest-v1-to-v2` says what failed, whether a database is affected now, whether running again is safe, and the command to run next. `everest-v1-to-v2 status` shows the same at any time, and the debug log of each run is in the work directory's `logs/`.
+Every failure of `openeverest-v1-to-v2` says what failed, whether a database is affected now, whether running again is safe, and the command to run next. `openeverest-v1-to-v2 status` shows the same at any time, and the debug log of each run is in the work directory's `logs/`.
 
 ## Exit codes and re-runs
 
@@ -23,7 +23,7 @@ Every phase that changes the cluster records its progress in the cluster as it g
 
 **`assess`, `plan` or `prepare` exits with 2.** Something blocks the upgrade, and nothing changed. Fix each blocker as its remedy says, and run the phase again. See [Assess an installation](assess.md#blockers-and-their-workarounds).
 
-**`prepare` refuses with `NoRecentBackup`.** A database has no successful backup newer than `--max-backup-age` (24 hours). Run `everest-v1-to-v2 prepare --take-backups`, or take a backup in v1. A database without a backup storage can't have one taken: `--ignore-blocker=NoRecentBackup` upgrades it without one.
+**`prepare` refuses with `NoRecentBackup`.** A database has no successful backup newer than `--max-backup-age` (24 hours). Run `openeverest-v1-to-v2 prepare --take-backups`, or take a backup in v1. A database without a backup storage can't have one taken: `--ignore-blocker=NoRecentBackup` upgrades it without one.
 
 **`plan` refuses after `switch` started.** The provider releases are frozen once `switch` starts. Finish the upgrade with the plan you have, or roll back first.
 
@@ -34,7 +34,7 @@ Every phase that changes the cluster records its progress in the cluster as it g
 **`switch` fails at `verify` because a database pod restarted.** `switch` restarts no database pod, so `verify` fails on any restart. If a pod restarted for a reason of its own, such as an OOM kill or a node drain, check the cause, then accept the pod by its exact name and run `switch` again:
 
 ```sh
-everest-v1-to-v2 switch --accept-restarts=<namespace>/<pod>
+openeverest-v1-to-v2 switch --accept-restarts=<namespace>/<pod>
 ```
 
 **`adopt` refuses a database before it changes anything.** `adopt` submits every Instance to admission as a dry run first, and exits with 2 listing each refusal. Nothing changed: fix what the provider refuses, and run `adopt` again.
@@ -43,7 +43,7 @@ everest-v1-to-v2 switch --accept-restarts=<namespace>/<pod>
 
 **`adopt` waits for "a restorable time" of a PostgreSQL database.** After the handover, `adopt` waits until point-in-time recovery of the database is available under v2. The operator reports it only once a transaction commits after v2's first full backup, so an idle database keeps `adopt` waiting, up to `--backup-timeout`. Write to the database, for example with an application or by inserting a row, and `adopt` goes on within a minute or two.
 
-**`adopt` exits with 3.** A database failed its verification after the handover: its cluster, a volume, a credential, or the init image pin isn't as it must be. Don't run anything again. Look at the database `status` names, then run `everest-v1-to-v2 adopt <namespace>/<name>` to check it again.
+**`adopt` exits with 3.** A database failed its verification after the handover: its cluster, a volume, a credential, or the init image pin isn't as it must be. Don't run anything again. Look at the database `status` names, then run `openeverest-v1-to-v2 adopt <namespace>/<name>` to check it again.
 
 **`finalize` refuses.** A DatabaseCluster has no Instance that controls its cluster and is ready. Adopt it, or, to leave it running without OpenEverest, pass `--drop-unadopted`.
 
@@ -52,7 +52,7 @@ everest-v1-to-v2 switch --accept-restarts=<namespace>/<pod>
 ## Roll back
 
 ```sh
-everest-v1-to-v2 rollback
+openeverest-v1-to-v2 rollback
 ```
 
 `rollback` undoes `switch`, from any of its steps, until `adopt` creates the first Instance. It deletes the v2 objects the upgrade created, uninstalls the providers and OpenEverest v2, restores v1's accounts, settings and RBAC policy, the owner references and finalizers `switch` removed and the init images it pinned, reinstalls the v1 Helm releases as they were, has OLM install v1's operators at the versions v1 ran, and checks that every database is ready under v1 with no pod restarted. The databases keep running throughout.
