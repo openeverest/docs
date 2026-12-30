@@ -38,14 +38,14 @@ An installation still has a stable `instance_id` so reports from one installatio
 
 ## Turn telemetry off
 
-Telemetry is on by default in OpenEverest releases. When the server starts, it logs whether telemetry is on, where it sends the report and how to turn it off.
+Telemetry is on by default in OpenEverest releases. Pre-release charts, such as 2.0.0-rc.1, turn it off by default (`telemetry.enabled=false`): set `telemetry.enabled=true` to send reports from one. When the server starts, it logs whether telemetry is on, where it sends the report and how to turn it off.
 
 To turn it off during installation:
 
 ```sh
-helm install everest-core openeverest/openeverest \
-  --version 2.0.0-alpha.2 \
-  --namespace everest-system \
+helm install openeverest oci://ghcr.io/openeverest/charts/openeverest \
+  --version 2.0.0-rc.1 \
+  --namespace openeverest-system \
   --create-namespace \
   --set telemetry.enabled=false
 ```
@@ -53,14 +53,14 @@ helm install everest-core openeverest/openeverest \
 Or on an existing installation:
 
 ```sh
-helm upgrade everest-core openeverest/openeverest \
-  --version 2.0.0-alpha.2 \
-  --namespace everest-system \
-  --reuse-values \
+helm upgrade openeverest oci://ghcr.io/openeverest/charts/openeverest \
+  --version 2.0.0-rc.1 \
+  --namespace openeverest-system \
+  --reset-then-reuse-values \
   --set telemetry.enabled=false
 ```
 
-The older form `--set telemetry=false` works too, as does `everestctl install --disable-telemetry`. `everestctl upgrade` keeps telemetry off once it has been turned off.
+The older form `--set telemetry=false` works too.
 
 You can also set the server's `DISABLE_TELEMETRY` environment variable, or the cross-tool [`DO_NOT_TRACK`](https://consoledonottrack.com) variable. Any `DO_NOT_TRACK` value except an empty value, `0` or `false` opts out.
 
@@ -73,17 +73,17 @@ Providers may install Operators that have their own telemetry settings. Check th
 To see the exact report, enable dry-run mode. The server then writes the report to its log instead of sending it:
 
 ```sh
-helm upgrade everest-core openeverest/openeverest \
-  --version 2.0.0-alpha.2 \
-  --namespace everest-system \
-  --reuse-values \
+helm upgrade openeverest oci://ghcr.io/openeverest/charts/openeverest \
+  --version 2.0.0-rc.1 \
+  --namespace openeverest-system \
+  --reset-then-reuse-values \
   --set telemetry.dryRun=true
 ```
 
 The first report comes five minutes after the server starts:
 
 ```sh
-kubectl logs -n everest-system deploy/everest-server \
+kubectl logs -n openeverest-system deploy/openeverest-server \
   --since=10m | grep "Telemetry dry run"
 ```
 

@@ -16,12 +16,12 @@ To integrate an IdP with OpenEverest, [configure OIDC on the IdP's side](#config
 
 - **Redirect URIs**: 
 
-    * Sign-in redirect URIs should point to `<EVEREST_URL>/login-callback`.
-    * Sign-out redirect URIs should point to `<EVEREST_URL>`.
+    * Sign-in redirect URIs should point to `<OPENEVEREST_URL>/login-callback`.
+    * Sign-out redirect URIs should point to `<OPENEVEREST_URL>`.
  
         :::info[Important]
 
-        IdP providers often require a secure connection (HTTPS). Therefore, the provider might require your `<EVEREST_URL>` to be based on HTTPS. If your provider requires this, consider adding a reverse proxy in front of OpenEverest to provide such functionality.
+        IdP providers often require a secure connection (HTTPS). Therefore, the provider might require your `<OPENEVEREST_URL>` to be based on HTTPS. If your provider requires this, consider adding a reverse proxy in front of OpenEverest to provide such functionality.
 
         :::
 
@@ -53,9 +53,9 @@ Other popular IdPs include Microsoft Azure Active Directory, Auth0, Google Ident
 
     a. App integration name - any value
 
-    b. Sign-in redirect URIs - `<EVEREST_URL>/login-callback`
+    b. Sign-in redirect URIs - `<OPENEVEREST_URL>/login-callback`
 
-    c. Sign-out redirect URIs - `<EVEREST_URL>`
+    c. Sign-out redirect URIs - `<OPENEVEREST_URL>`
 
     d. Grant type - select **Refresh Token** in addition to **Authorization Code**.
 
@@ -73,7 +73,7 @@ Other popular IdPs include Microsoft Azure Active Directory, Auth0, Google Ident
 
     ![!image](../images/okta_client-id.png)
 
-    g. Navigate to **Security → API → Authorization Servers** and copy the `issuerURL` you’d like to use for the Everest authorization. 
+    g. Navigate to **Security → API → Authorization Servers** and copy the `issuerURL` you’d like to use for the OpenEverest authorization. 
 
     ![!image](../images/okta_url.png)
 
@@ -89,27 +89,27 @@ Other popular IdPs include Microsoft Azure Active Directory, Auth0, Google Ident
 
 OpenEverest needs the **issuer URL** of your IdP and the **client ID** of the application you created. Optionally, set the **scopes** to request; the default is `openid`, `profile` and `email`.
 
-The configuration is stored in the `everest-settings` ConfigMap in the `everest-system` namespace. Use one of the following methods.
+The configuration is stored in the `openeverest-settings` ConfigMap in the namespace OpenEverest runs in: `openeverest-system` for a fresh installation, `everest-system` for one upgraded from OpenEverest v1. Use one of the following methods: manage it either with Helm values or in the cluster, not both.
 
-### At installation, with Helm
+### With Helm
 
 ```sh
-helm install everest-core openeverest/openeverest \
-  --version 2.0.0-alpha.2 \
-  --namespace everest-system \
+helm install openeverest oci://ghcr.io/openeverest/charts/openeverest \
+  --version 2.0.0-rc.1 \
+  --namespace openeverest-system \
   --create-namespace \
   --set server.oidc.issuerUrl=https://example.okta.com \
   --set server.oidc.clientId=<client-id>
 ```
 
-Helm writes `everest-settings` only on installation. To change the configuration later, use one of the other methods.
+When `server.oidc` is set, the chart renders `openeverest-settings` from it on every install and upgrade, and puts it back over changes made in the cluster. To change the configuration later, change the values and run `helm upgrade` with `--reset-then-reuse-values`. The other methods apply when `server.oidc` is not set: OpenEverest then creates the ConfigMap itself, and the chart leaves it alone.
 
 ### After installation, with kubectl
 
 1. Edit the ConfigMap:
 
     ```sh
-    kubectl edit configmap everest-settings -n everest-system
+    kubectl edit configmap openeverest-settings -n openeverest-system
     ```
 
     ```yaml
@@ -126,18 +126,18 @@ Helm writes `everest-settings` only on installation. To change the configuration
 2. Restart the server to apply the change:
 
     ```sh
-    kubectl rollout restart deployment/everest-server -n everest-system
+    kubectl rollout restart deployment/openeverest-server -n openeverest-system
     ```
 
-### After installation, with everestctl
+### After installation, with the openeverest CLI
 
 ```sh
-everestctl settings oidc configure \
+openeverest settings oidc configure \
   --issuer-url=https://example.okta.com \
   --client-id=<client-id>
 ```
 
-The command updates `everest-settings` and restarts the server for you. See [Users](../administer/manage_users.md#manage-built-in-users-with-everestctl) for how to get `everestctl` for OpenEverest 2.
+The command updates `openeverest-settings` and restarts the server for you. It finds OpenEverest in `openeverest-system`; for an installation upgraded from v1, add `--openeverest-namespace everest-system`. It refuses when the chart renders the ConfigMap from `server.oidc`, or when Argo CD, Flux or Rancher Fleet manage it: add `--print-values` to print the `server.oidc` values to set instead. Download the `openeverest` binary for your platform, such as `openeverest-linux-amd64`, from the [v2.0.0-rc.1 release](https://github.com/openeverest/openeverest/releases/tag/v2.0.0-rc.1).
 
 :::note
 
@@ -152,7 +152,7 @@ After setting up your OIDC configuration, you can verify the functionality by vi
 
 ![!image](../images/sso_login.png)
 
-If OpenEverest can't use the OIDC configuration, for example because `clientId` is missing, it turns SSO off and the `everest-server` log says why. The server keeps running, so built-in users can still log in.
+If OpenEverest can't use the OIDC configuration, for example because `clientId` is missing, it turns SSO off and the `openeverest-server` log says why. The server keeps running, so built-in users can still log in.
 
 ## How sign-in works
 
@@ -182,7 +182,7 @@ To get a refresh token:
 2. Add the `offline_access` scope to the OIDC configuration of OpenEverest, together with the other scopes you need:
 
     ```sh
-    everestctl settings oidc configure \
+    openeverest settings oidc configure \
     --issuer-url=<your-issuer-url> \
     --client-id=<your-app-client-id> \
     --scopes=openid,profile,email,offline_access
@@ -199,7 +199,7 @@ OpenEverest issues no refresh token of its own to SSO users, so the IdP stays in
 Use the v2.0 issuer URL of your tenant. OpenEverest compares the issuer of every ID token with it, so the multi-tenant endpoints (`common`, `organizations` and `consumers`) don't work.
 
 ```sh
-everestctl settings oidc configure \
+openeverest settings oidc configure \
 --issuer-url=https://login.microsoftonline.com/<tenant-id>/v2.0 \
 --client-id=<your-app-client-id>
 ```

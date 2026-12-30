@@ -1,21 +1,23 @@
 # Install with Argo CD
 
-You can manage OpenEverest, its providers and your database instances with [Argo CD](https://argo-cd.readthedocs.io/). This page shows a tested setup: OpenEverest `2.0.0-alpha.1` and the Percona Server for MongoDB provider `0.6.1` on Argo CD `v3.6`.
+You can manage OpenEverest, its providers and your database instances with [Argo CD](https://argo-cd.readthedocs.io/). This page shows a setup for OpenEverest `2.0.0-rc.1` and the Percona Server for MongoDB provider `0.8.0`, the provider release built for it.
 
-The setup uses three Argo CD Applications, synced in order:
+The setup uses four Argo CD Applications, synced in order:
 
 | Wave | Application | Source |
 |------|-------------|--------|
-| 0 | `openeverest` | OpenEverest Helm chart |
-| 1 | `provider-percona-server-mongodb` | Provider Helm chart |
-| 2 | `databases` | Your Git repository with `Instance` manifests |
+| 0 | `openeverest-crds` | OpenEverest CRD chart |
+| 1 | `openeverest` | OpenEverest Helm chart |
+| 2 | `provider-percona-server-mongodb` | Provider Helm chart |
+| 3 | `databases` | Your Git repository with `Instance` manifests |
 
 You can wrap them in an [app of apps](https://argo-cd.readthedocs.io/en/stable/operator-manual/cluster-bootstrapping/) so the sync waves apply.
 
 ## Before you begin
 
 - A cluster that meets the [prerequisites](prerequisites.md).
-- Argo CD v2.10 or later, with access to `https://openeverest.github.io/helm-charts/` and the OCI registry `ghcr.io/openeverest/charts`.
+- Argo CD v2.10 or later, with access to the OCI registry `ghcr.io/openeverest/charts`, registered in Argo CD as a Helm repository with `enableOCI: "true"`. It serves the OpenEverest chart, the CRD chart and the provider charts. Argo CD 3.3 or later also runs the chart's uninstall check, see [Day-2 operations](#day-2-operations).
+- A cluster without OpenEverest 1.x: the chart refuses to install where it runs. To move OpenEverest 1.x to 2, see [Upgrade from OpenEverest v1](../upgrade/from_v1/upgrade_from_v1.md).
 
 ## Step 1: Add a health check for instances
 
@@ -63,47 +65,60 @@ With it, an instance that is stalled (for example, one rejected by validation) s
 
 ## Step 2: Install OpenEverest
 
+OpenEverest takes two Applications: one for its custom resource definitions (CRDs), from the `openeverest-crds` chart, and one for the core, which leaves the CRDs to the first. Use the same version for both.
+
 ```yaml
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: openeverest
+  name: openeverest-crds
   namespace: argocd
   annotations:
     argocd.argoproj.io/sync-wave: "0"
 spec:
   project: default
   source:
-    repoURL: https://openeverest.github.io/helm-charts/
-    chart: openeverest
-    targetRevision: 2.0.0-alpha.1
-    helm:
-      valuesObject:
-        upgrade:
-          preflightChecks: false
+    repoURL: ghcr.io/openeverest/charts
+    chart: openeverest-crds
+    targetRevision: 2.0.0-rc.1
   destination:
     server: https://kubernetes.default.svc
-    namespace: everest-system
+    namespace: openeverest-system
+  syncPolicy:
+    automated:
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - FailOnSharedResource=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: openeverest
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: default
+  source:
+    repoURL: ghcr.io/openeverest/charts
+    chart: openeverest
+    targetRevision: 2.0.0-rc.1
+    helm:
+      skipCrds: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: openeverest-system
   ignoreDifferences:
     - group: ""
       kind: Secret
-      name: everest-jwt
-      namespace: everest-system
-      jsonPointers: [/data]
-    - group: ""
-      kind: Secret
-      name: everest-accounts
-      namespace: everest-system
-      jsonPointers: [/data]
-      jqPathExpressions: ['.metadata.annotations["insecure-password/admin"]']
-    - group: ""
-      kind: Secret
-      name: everest-controller-webhook-server-cert
-      namespace: everest-system
+      name: openeverest-controller-webhook-tls
+      namespace: openeverest-system
       jsonPointers: [/data]
     - group: admissionregistration.k8s.io
       kind: ValidatingWebhookConfiguration
-      name: everest-controller-validating-webhook-configuration
+      name: openeverest-controller-webhook
       jqPathExpressions: [".webhooks[]?.clientConfig.caBundle"]
   syncPolicy:
     automated:
@@ -113,17 +128,21 @@ spec:
       - CreateNamespace=true
       - RespectIgnoreDifferences=true
       - ServerSideApply=true
+      - FailOnSharedResource=true
 ```
 
 Why these settings are needed:
 
-- **`upgrade.preflightChecks: false`**. The chart runs a pre-upgrade check as a Helm hook. Argo CD runs it as a `PreSync` hook on every sync, the check fails outside `helm upgrade`, and the sync hangs.
-- **`ignoreDifferences` for `everest-jwt` and `everest-accounts`**. The chart generates the JWT signing key and the initial admin password. Argo CD renders the chart with `helm template` on every sync, so it would otherwise replace them with new random values. That would log everyone out and reset the admin password.
-- **The `insecure-password/admin` annotation**. The chart marks the initial admin password as plain text with this annotation. `everestctl accounts set-password` stores a hash and removes the annotation. Without the ignore rule, Argo CD adds the annotation back, OpenEverest then reads the hash as a plain-text password, and the admin can no longer log in.
-- **The webhook certificate and `caBundle`**. These are generated at render time and would change on every sync.
+- **Two Applications, and `skipCrds: true`**. Helm installs the CRDs from the core chart only on the first install and never upgrades them. The `openeverest-crds` Application manages them instead, and `skipCrds` keeps the core Application from managing them too. Sync the CRDs first, on every upgrade: the core refuses to start on CRDs older than it needs.
+- **No `prune` on the CRDs Application**. Argo CD ignores the `helm.sh/resource-policy: keep` annotation the CRDs carry. A CRD that Argo CD prunes, or deletes with the Application, takes every object of its kind with it, every instance and backup included.
+- **The upgrade check**. The `openeverest-crds` chart checks, before anything is applied, that the new release can upgrade the one the cluster runs. Argo CD renders the chart without the cluster, so the chart runs the check again in a Job, `openeverest-crds-upgrade-check`, which Argo CD runs as a `PreSync` hook. It passes on a fresh install. When it refuses an upgrade, its log says why. It needs no setting.
+- **`FailOnSharedResource=true`**. Install OpenEverest once per cluster. Its CRDs and cluster-scoped objects have fixed names, and Argo CD would otherwise take them over from another install with only a warning.
+- **The webhook certificate and `caBundle`**. Unless you set `controller.webhook.certs`, the chart generates the controller's webhook certificate, and the CA that signs it, every time Argo CD renders it. Ignore the `openeverest-controller-webhook-tls` Secret and the webhooks' `caBundle` together: ignoring only one leaves a CA that didn't sign the served certificate, and the webhooks then reject every request.
 - **`RespectIgnoreDifferences=true`**. Makes Argo CD skip the ignored fields when it applies, not only when it compares.
 
-Get the initial admin password as described in [Install OpenEverest](install_everest_helm_charts.md).
+The chart renders no JWT key and no accounts: the server creates the `openeverest-jwt` and `openeverest-accounts` Secrets when it first starts, so they are not part of the Application and need no ignore rules. The server stores only hashes of passwords. It also creates the `openeverest-initial-admin-password` Secret with a random password, unless you set `server.initialAdminPassword`. Then the chart renders that Secret on every sync, and after you change the admin password Argo CD would bring it back with a password that no longer works: set the value only for the first sync, or leave it unset.
+
+Get the initial admin password as described in [Install OpenEverest](install_everest_helm_charts.md#log-in).
 
 ## Step 3: Add a provider
 
@@ -136,16 +155,16 @@ metadata:
   name: provider-percona-server-mongodb
   namespace: argocd
   annotations:
-    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-wave: "2"
 spec:
   project: default
   source:
     repoURL: ghcr.io/openeverest/charts
     chart: provider-percona-server-mongodb
-    targetRevision: 0.6.1
+    targetRevision: 0.8.0
   destination:
     server: https://kubernetes.default.svc
-    namespace: everest-system
+    namespace: openeverest-system
   syncPolicy:
     automated:
       prune: true
@@ -160,7 +179,7 @@ spec:
       - ServerSideApply=true
 ```
 
-The `ghcr.io/openeverest/charts` repository must be registered in Argo CD as an OCI Helm repository. See [Add providers](install_providers.md) for the provider versions that match your OpenEverest version.
+The `ghcr.io/openeverest/charts` repository must be registered in Argo CD as an OCI Helm repository. Provider 0.8.0 is built for OpenEverest 2.0.0-rc.1; see [Extension compatibility](../extend/compatibility.md) for how to find the provider releases that work with your OpenEverest version.
 
 ## Step 4: Manage instances in Git
 
@@ -173,7 +192,7 @@ metadata:
   name: databases
   namespace: argocd
   annotations:
-    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-wave: "3"
 spec:
   project: default
   source:
@@ -201,7 +220,7 @@ spec:
 For example, `databases/mongodb.yaml`:
 
 ```yaml
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: mongodb
@@ -228,31 +247,7 @@ With `selfHeal`, Git is the source of truth. If someone scales the instance in t
 
 ## Day-2 operations
 
-- **RBAC and SSO.** The chart renders the `everest-rbac` ConfigMap, and the `everest-settings` ConfigMap when OIDC is configured, so Argo CD owns them. Set the policy with the `server.rbac.enabled` and `server.rbac.policy` values and SSO with the `server.oidc` values. Argo CD reverts changes made with `kubectl edit`, `everestctl` or the UI. See [RBAC](../administer/rbac.md) and [SSO](../security/sso_idp_integration.md).
-- **Passwords.** `everestctl accounts set-password` works with the ignore rules above.
-- **Upgrades.** Change `targetRevision` in Git. Upgrade providers to versions that support the new OpenEverest version. See [Upgrade with Helm](../upgrade/upgrade_with_helm.md).
-
-:::note[Coming next: fewer ignore rules]
-In an upcoming release, the OpenEverest controller creates the JWT key, the admin account, the RBAC policy and the settings ConfigMap itself, and the chart stops rendering them. With that release:
-
-- you no longer need the `everest-jwt` and `everest-accounts` ignore rules;
-- you can change RBAC and SSO settings in the cluster without Argo CD reverting them.
-
-When you upgrade to that release, Argo CD sees these four objects disappear from the chart and **prunes them**. The controller then creates new ones: a new admin password, a new JWT key that logs everyone out, and the default RBAC policy. To keep them, before you upgrade, mark them so Argo CD doesn't prune them:
-
-```sh
-for r in secret/everest-jwt secret/everest-accounts configmap/everest-rbac configmap/everest-settings; do
-  kubectl -n everest-system annotate "$r" argocd.argoproj.io/sync-options=Prune=false --overwrite
-done
-```
-
-After the upgrade syncs, remove the Argo CD annotations so the Application stops tracking them and shows **Synced**:
-
-```sh
-for r in secret/everest-jwt secret/everest-accounts configmap/everest-rbac configmap/everest-settings; do
-  kubectl -n everest-system annotate "$r" argocd.argoproj.io/sync-options- argocd.argoproj.io/tracking-id-
-done
-```
-
-The release notes for that version will say when this applies.
-:::
+- **RBAC and SSO.** The chart renders the `openeverest-rbac` ConfigMap only when you set `server.rbac.enabled` or `server.rbac.policy`, and the `openeverest-settings` ConfigMap only when you set `server.oidc`. Set them, and Argo CD owns those ConfigMaps: it reverts changes made with `kubectl edit`, the `openeverest` CLI or the UI, and `openeverest settings oidc configure` refuses to change them (its `--print-values` flag prints the values to set instead). Leave them unset, and OpenEverest creates the ConfigMaps itself, outside the Application, so you can change them in the cluster. The rendered ConfigMaps carry `argocd.argoproj.io/sync-options: Prune=false`, so removing the values later leaves them in place. See [RBAC](../administer/rbac.md) and [SSO](../security/sso_idp_integration.md).
+- **Passwords.** `openeverest accounts set-password` needs no ignore rules: the accounts are not part of the Application.
+- **Upgrades.** Change `targetRevision` of both OpenEverest Applications to the same version in Git; the sync waves sync the CRDs first. Upgrade providers to versions that support the new OpenEverest version. OpenEverest 2.0.0-rc.1 can't upgrade an earlier 2.0 preview in place: install it fresh. See [Upgrade with Helm](../upgrade/upgrade_with_helm.md).
+- **Uninstall.** Deleting the `openeverest` Application runs a `PreDelete` hook that refuses while OpenEverest still protects objects in use: monitoring destinations, backup storages and the Secrets they use. Its Job's log, `openeverest-controller-uninstall-check`, lists them: delete them, or their namespaces, first. Argo CD runs `PreDelete` hooks from version 3.3; older versions skip the check and leave those objects with a finalizer that nothing removes.

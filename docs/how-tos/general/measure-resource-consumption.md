@@ -43,7 +43,7 @@ OpenEverest metrics endpoint is scraped by a `ServiceMonitor`, so add a metric
 relabeling to it:
 
 ```sh
-kubectl get servicemonitor everest-controller -n everest-system -o json \
+kubectl get servicemonitor openeverest-controller -n openeverest-system -o json \
   | jq '.spec.endpoints[0].metricRelabelings = [
           {
             "action": "replace",
@@ -76,10 +76,10 @@ Prometheus Operator selects. For a `kube-prometheus-stack` release named
 `monitoring`, the common label is `release=monitoring`:
 
 ```sh
-helm upgrade everest-core openeverest/openeverest \
-  --version 2.0.0-alpha.2 \
-  --namespace everest-system \
-  --reuse-values \
+helm upgrade openeverest oci://ghcr.io/openeverest/charts/openeverest \
+  --version 2.0.0-rc.1 \
+  --namespace openeverest-system \
+  --reset-then-reuse-values \
   --set controller.metrics.serviceMonitor.enabled=true \
   --set controller.metrics.serviceMonitor.labels.release=monitoring
 ```
@@ -91,8 +91,8 @@ objects, the label is not necessary.
 Bind the Prometheus service account to the chart-provided metrics role:
 
 ```sh
-kubectl create clusterrolebinding prometheus-everest-metrics \
-  --clusterrole=everest-metrics-reader \
+kubectl create clusterrolebinding prometheus-openeverest-metrics \
+  --clusterrole=openeverest-metrics-reader \
   --serviceaccount=monitoring:monitoring-kube-prometheus-prometheus
 ```
 
@@ -118,7 +118,7 @@ scrape_configs:
     scheme: https
     static_configs:
       - targets:
-          - everest-controller-metrics.everest-system.svc:8443
+          - openeverest-controller-metrics.openeverest-system.svc:8443
     authorization:
       credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
     tls_config:
@@ -129,7 +129,7 @@ scrape_configs:
         replacement: production-eu
 ```
 
-Bind that Prometheus service account to `everest-metrics-reader`. Use a proper
+Bind that Prometheus service account to `openeverest-metrics-reader`. Use a proper
 CA bundle or certificate instead of `insecure_skip_verify` when your
 installation supplies one.
 
@@ -158,7 +158,7 @@ account:
 TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
 curl -sk \
   -H "Authorization: Bearer $TOKEN" \
-  https://everest-controller-metrics.everest-system.svc:8443/metrics
+  https://openeverest-controller-metrics.openeverest-system.svc:8443/metrics
 ```
 
 ## 4. Import the Grafana dashboard
@@ -306,7 +306,7 @@ scraping frequency does not make these spec-derived metrics billing-grade.
 
 | Symptom | Check |
 | --- | --- |
-| No `openeverest_build_info` | The metrics endpoint is disabled or unreachable. Check the controller Service and the `controller.metricsBindAddress` chart value. |
+| No `openeverest_build_info` | The metrics endpoint is disabled or unreachable. Check the controller Service and the `controller.metrics.enabled` chart value. |
 | Build info exists but inventory metrics do not | Wait for the elected controller to initialize its cache. Confirm Prometheus scrapes every controller replica. |
 | Dashboard has no cluster values | A single-cluster installation may have no `cluster` label. Select **All**. For multiple clusters, configure the scrape-time `metric_relabel_configs` or ServiceMonitor metric relabeling. |
 | Resource totals are lower than container requests | The metric uses Instance specs and does not see all provider-defaulted containers, sidecars or exporters. |
