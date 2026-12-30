@@ -20,13 +20,13 @@ Backups, point-in-time recovery, monitoring, exposure options, editable settings
 - **Suspend, resume and restart** of instances are not available.
 - **Instance logs** and a **components** view are not available in the UI. Use `kubectl logs` and `kubectl get pods`.
 - **Instance presets** can be used but not created or edited in the UI. See [Instance presets](../administer/instance_presets.md).
-- **OpenEverest users and RBAC policies** are managed with `everestctl` or `kubectl`, not in the UI. See [Users](../administer/manage_users.md) and [RBAC](../administer/rbac.md).
+- **OpenEverest users and RBAC policies** are managed with the `openeverest` CLI or `kubectl`, not in the UI. See [Users](../administer/manage_users.md) and [RBAC](../administer/rbac.md).
 
 ## Instance status
 
 - **Spec edits are not checked against running operations.** A spec change, a second restore or a backup during a restore is accepted; the UI holds edits back while a restore, an upgrade or a storage resize runs.
 - **After a provider restart, a stalled instance shows a warning again** for a full deadline (10 or 30 minutes) before it reads as stalled.
-- **`kubectl get instances` shows the last status while the provider hasn't reported on a change yet.** `kubectl describe`, `everestctl` and the UI show the `Unattended` condition when no provider is working on the instance.
+- **`kubectl get instances` shows the last status while the provider hasn't reported on a change yet.** `kubectl describe` and the UI show the `Unattended` condition when no provider is working on the instance.
 - **Argo CD has no built-in health check for instances yet.** Add the custom check from [Install with Argo CD](../install/install_with_argocd.md#step-1-add-a-health-check-for-instances).
 
 ## Lifecycle events
@@ -51,7 +51,7 @@ See [Monitoring](../use/monitoring.md).
 
 ## Passwords
 
-The initial password of the `admin` user is stored in plain text in the `everest-accounts` Secret. Change it after installation with `everestctl accounts set-password`, which stores a hash, or use [single sign-on](../security/sso_idp_integration.md).
+The initial password of the `admin` user is kept in plain text in the `openeverest-initial-admin-password` Secret until it is changed. Change it after installation with `openeverest accounts set-password --username admin`, which deletes that Secret, or use [single sign-on](../security/sso_idp_integration.md). See [The initial admin password](../administer/manage_users.md#the-initial-admin-password).
 
 ## OIDC integration with Microsoft Entra
 
