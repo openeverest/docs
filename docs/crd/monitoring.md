@@ -15,11 +15,12 @@ Short names: `mclass`, `mdest`, `mbind`.
 A cluster-scoped monitoring technology. A [monitoring extension](../extend/monitoring-extensions.md) installs the class and runs the controller that claims it; you rarely create one yourself.
 
 ```yaml
-apiVersion: monitoring.openeverest.io/v1alpha1
+apiVersion: monitoring.openeverest.io/v1
 kind: MonitoringClass
 metadata:
   name: pmm
 spec:
+  controllerName: openeverest.io/monitoring-pmm
   displayName: Percona Monitoring and Management
   providerManaged:
     integration: pmm
@@ -40,6 +41,7 @@ spec:
 
 | Field | Description |
 | --- | --- |
+| `controllerName` | **Required.** The controller that claims the class and sets its `Accepted` condition, a domain-qualified path such as `openeverest.io/monitoring-pmm`. Immutable. |
 | `displayName`, `description` | Shown in the UI. |
 | `providerManaged` | Set when providers fulfil the class with their Operator's native integration. `integration` is matched against the providers' `spec.monitoring.integrations`; `agentImage` and `agentVersion` are the agent the providers run. |
 | `extensionManaged` | Set when the extension fulfils the class from provider-published sources. `requires` lists capabilities every compatible provider must have. `signals` lists optional metrics or logs the class consumes. |
@@ -58,7 +60,7 @@ spec:
 A monitoring server in a namespace. Instances in the same namespace can send to it.
 
 ```yaml
-apiVersion: monitoring.openeverest.io/v1alpha1
+apiVersion: monitoring.openeverest.io/v1
 kind: MonitoringDestination
 metadata:
   name: pmm-prod
@@ -116,7 +118,7 @@ Created by OpenEverest for every entry in an instance's `spec.monitoring.destina
 | `Instance.spec.monitoring.destinations[]` | Up to 8 entries, each with a `name`, a `destinationRef.name` in the instance's namespace and optional `parameters`. Each destination can be listed once. |
 | `Instance.spec.monitoring.sources.metrics.policy` | `OnDemand` (default) or `Always`. |
 | `Instance.spec.monitoring.sources.logs.policy` | `OnDemand` (default) or `Always`. |
-| `Instance.status.monitoring.destinations[]` | Per entry: the resolved `mode` and the `configured` status, `reason` and `message` from the binding. |
+| `Instance.status.monitoring.destinations[]` | Per entry: the resolved `mode`, and the entry's `Configured` and `Ready` conditions. |
 | `Instance.status.monitoring.sources.metrics[]` | Active OpenMetrics endpoints. |
 | `Instance.status.monitoring.sources.connections[]` | Active native database endpoints for monitoring agents. |
 | `Instance.status.monitoring.sources.logs[]` | Active container log streams, including component, kind, pod selector, container, types, format and optional multiline pattern. |

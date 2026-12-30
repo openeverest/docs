@@ -35,14 +35,14 @@ This guide uses all-MiniLM-L6-v2, which produces 384-dimensional vectors.
 Save this as `minilm.yaml`:
 
 ```yaml title="minilm.yaml"
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: minilm
   namespace: model-serving
 spec:
   providerRef:
-    name: provider-kserve
+    name: kserve
   topology:
     type: predictor
   components:
@@ -80,7 +80,7 @@ Instance for semantic-cache data; do not share it with AI Gateway rate-limit
 counters.
 
 ```yaml title="semantic-cache.yaml"
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: semantic-cache

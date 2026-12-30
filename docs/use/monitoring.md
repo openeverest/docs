@@ -90,13 +90,13 @@ Check the provider's declarations and the MonitoringClass before sending logs to
 
 Monitoring extensions are installed with Helm, like providers. Find them under **Integrations** in the [Plugin Hub](../extend/hub.md), or browse the [Hub catalog](https://github.com/openeverest/hub/tree/main/extensions/integrations). The catalog entry shows the chart version, prerequisites, compatibility and install command.
 
-For example, to install the Prometheus extension into `everest-system`:
+For example, to install the Prometheus extension into `openeverest-system` (`everest-system` for an installation upgraded from OpenEverest 1.x), with `<version>` the release the Plugin Hub offers for your OpenEverest:
 
 ```sh
 helm install monitoring-prometheus \
   oci://ghcr.io/openeverest/charts/monitoring-prometheus \
-  --version 0.1.0 \
-  --namespace everest-system
+  --version <version> \
+  --namespace openeverest-system
 ```
 
 Install the prerequisites named by the extension as well. Monitoring extensions connect to an external monitoring system; they do not install a PMM server, Prometheus, Coroot, or VictoriaMetrics backend unless their README explicitly says otherwise.
@@ -127,7 +127,7 @@ This example sends the metrics and Query Analytics of an instance to a PMM 3 ser
 3. Create the destination:
 
     ```yaml
-    apiVersion: monitoring.openeverest.io/v1alpha1
+    apiVersion: monitoring.openeverest.io/v1
     kind: MonitoringDestination
     metadata:
       name: pmm-prod
@@ -208,7 +208,7 @@ Each resource reports a condition that tells you where the problem is:
 | `MonitoringBinding` | `Accepted` — the instance's provider can send to this class. | `DestinationNotFound`, `ClassNotAccepted`, `IntegrationUnsupported`, `Incompatible`, `AuthModeUnsupported` |
 | | `Configured` — the collection is set up. | `Pending`, `MaintenancePending`, `RenderFailed`, `ApplyFailed`, `AgentNotReady`, `EndpointNotServing`, `ServerTooOld` |
 
-Then check the logs of the monitoring extension's controller and of the instance's provider in `everest-system`.
+Then check the logs of the monitoring extension's controller and of the instance's provider in the OpenEverest namespace, `openeverest-system` or `everest-system`.
 
 ## Access control
 

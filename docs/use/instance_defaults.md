@@ -15,7 +15,7 @@ OpenEverest fills in a value only if one value works well for most users. This i
 - **Capacity is never defaulted.** Storage size, CPU and memory depend on your data and your load, so no value suits most users. The engine's `storage.size` is required, unless you choose `storage.type: Ephemeral` where the provider supports it. Leaving out `resources`, or setting `resources: {}`, means no requests or limits, as for any Kubernetes container.
 - **Shape has defaults.** The number of replicas, the topology, the number of shards and the proxy type have one default per provider and topology, listed [below](#per-provider).
 - **Some absences have a documented meaning.** For example, sidecars get a documented constant size. Leaving out `storage` never means "in memory": you choose that with `storage.type: Ephemeral`.
-- **Clients suggest capacity.** The UI and `everestctl` start from the provider's [default preset](#default-presets) and write its values into the instance, so everything that sizes the instance is in its `spec`.
+- **Clients suggest capacity.** The UI and the `openeverest` CLI start from the provider's [default preset](#default-presets) and write its values into the instance, so everything that sizes the instance is in its `spec`.
 
 Shape defaults and documented constants are **frozen** from each provider's first release built for OpenEverest 2.0.0 until its first release built for 2.1. A provider upgrade therefore never reshapes or resizes a running instance through a default. Presets can change between releases: they only affect instances created afterwards, which carry the values explicitly.
 
@@ -33,7 +33,7 @@ Shape defaults and documented constants are **frozen** from each provider's firs
 | Components that the operator needs, such as a MySQL proxy | Deployed with their defaults, as if you had written `{}`. |
 | `topology.type` | The provider's default topology, which the instance then keeps. See [The topology](#the-topology). |
 | `version` | The provider's default version. |
-| `service.serviceType` | `ClusterIP`: the component isn't reachable from outside the cluster. |
+| `service.type` | `ClusterIP`: the component isn't reachable from outside the cluster. |
 | `schedulingPolicy` | The provider's documented placement. `schedulingPolicy: {}` means no placement rules. |
 
 ### Rules for `resources`
@@ -77,7 +77,7 @@ The memory-limit rule applies to the engine and the config servers, not to mongo
 A minimal replica set:
 
 ```yaml
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: catalog-db
@@ -97,7 +97,7 @@ spec:
 A minimal sharded cluster names the config servers and mongos too:
 
 ```yaml
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: catalog-db
@@ -143,7 +143,7 @@ A `proxysql` proxy whose memory is bounded needs at least 1G: its memory limit, 
 A minimal instance:
 
 ```yaml
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: orders-db
@@ -160,7 +160,7 @@ spec:
 
 ### Percona Distribution for PostgreSQL
 
-Provider `provider-percona-postgresql`, topology `cluster`.
+Provider `percona-postgresql`, topology `cluster`.
 
 | Field | When you leave it out |
 | --- | --- |
@@ -180,14 +180,14 @@ When `resources` sets a limit but no request, the request is set to the limit on
 A minimal instance:
 
 ```yaml
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: orders-db
   namespace: demo
 spec:
   providerRef:
-    name: provider-percona-postgresql
+    name: percona-postgresql
   components:
     engine:
       storage:
@@ -216,7 +216,7 @@ Provider `percona-server-mysql`, topologies `groupreplication` (the default) and
 A minimal instance, a group replication cluster of 3 MySQL nodes behind 3 MySQL Router pods:
 
 ```yaml
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: orders-db
@@ -232,7 +232,7 @@ spec:
 
 :::note
 
-Until the provider publishes its default topology to OpenEverest, the UI and `everestctl` pick `async` when you don't choose a topology, and the UI shows an instance without `topology.type` but can't edit it. Set `topology.type` to be sure. An instance without `topology.type` runs as `groupreplication`.
+Until the provider publishes its default topology to OpenEverest, the UI and the `openeverest` CLI pick `async` when you don't choose a topology, and the UI shows an instance without `topology.type` but can't edit it. Set `topology.type` to be sure. An instance without `topology.type` runs as `groupreplication`.
 
 :::
 
@@ -257,7 +257,7 @@ Persistence is chosen at creation: the operator can neither add it to a cluster 
 A minimal instance, a primary and 1 replica in memory only:
 
 ```yaml
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: session-cache
@@ -276,24 +276,24 @@ spec:
 
 :::note
 
-Until the provider publishes its default topology to OpenEverest, the UI and `everestctl` pick `cluster` when you don't choose a topology, and the UI shows an instance without `topology.type` but can't edit it. Set `topology.type` to be sure. An instance without `topology.type` runs as `replication`.
+Until the provider publishes its default topology to OpenEverest, the UI and the `openeverest` CLI pick `cluster` when you don't choose a topology, and the UI shows an instance without `topology.type` but can't edit it. Set `topology.type` to be sure. An instance without `topology.type` runs as `replication`.
 
 :::
 
 ## Default presets
 
-Each provider's chart installs one default `ClusterInstancePreset` per topology, and names it in the topology's `defaultPreset` in the `Provider`. The UI's create form and `everestctl instance create` start from it, and write its values into the instance. See [Default presets](../administer/instance_presets.md#default-presets).
+Each provider's chart installs one default `ClusterInstancePreset` per topology, and names it in the topology's `defaultPreset` in the `Provider`. The UI's create form and `openeverest instance create` start from it, and write its values into the instance. See [Default presets](../administer/instance_presets.md#default-presets).
 
 ## Get a complete manifest
 
-To get a manifest for Git that names every size, have `everestctl` build the instance from the default preset and the server validate it, without creating it:
+To get a manifest for Git that names every size, have `openeverest instance create` build the instance from the default preset and the server validate it, without creating it:
 
 ```sh
-everestctl instance create --name orders-db --namespace demo \
+openeverest instance create --name orders-db --namespace demo \
   --provider percona-xtradb-cluster --dry-run=server -o yaml > orders-db.yaml
 ```
 
-Add `--topology`, `--storage-size`, `--cpu`, `--memory` or `--set` to change what it builds. The output is the instance as the server would store it. Before you commit it, remove the fields the server fills in: `metadata.managedFields`, `metadata.uid`, `metadata.resourceVersion`, `metadata.creationTimestamp`, `metadata.generation` and `status`. A committed `managedFields` breaks the next server-side apply.
+Add `--topology`, `--storage-size`, `--cpu`, `--memory` or `--set` to change what it builds. The output is the instance as the server would store it, without `status` and without the metadata the server fills in (`managedFields`, `uid`, `resourceVersion`, `creationTimestamp` and `generation`), so you can commit it as it is.
 
 ## Why was my change rejected?
 
@@ -338,7 +338,7 @@ A field you leave out means the same on every apply, so re-applying a manifest n
 | `storage.type: Ephemeral` | Rejected: the type falls back to `Persistent`, which would change it. |
 | `resources` | No requests or limits. The pods restart. |
 | `schedulingPolicy` | The provider's default placement. |
-| `service.serviceType` | `ClusterIP`. |
+| `service.type` | `ClusterIP`. |
 
 Commit `topology.type` even when it is the provider's default: an instance created again from Git without it gets the default topology at that time. See [The topology](#the-topology).
 

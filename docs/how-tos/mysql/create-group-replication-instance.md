@@ -14,7 +14,7 @@ version bundles come from the installed provider.
 You need:
 
 - a Kubernetes cluster with a default StorageClass;
-- a compatible OpenEverest installation in `everest-system`;
+- a compatible OpenEverest installation in `openeverest-system` (an installation upgraded from OpenEverest 1.x runs in `everest-system`: use that namespace in the commands below);
 - Helm 3 and `kubectl` configured for the cluster.
 
 Before installing a provider, check the versions and Kubernetes compatibility
@@ -27,7 +27,7 @@ Install the Percona Server for MySQL provider and its bundled operator:
 ```sh
 helm install provider-percona-server-mysql \
   oci://ghcr.io/openeverest/charts/provider-percona-server-mysql \
-  --namespace everest-system
+  --namespace openeverest-system
 ```
 
 Verify that the provider registered:
@@ -51,7 +51,7 @@ kubectl create namespace mysql-demo
 Save this as `inventory-db.yaml`:
 
 ```yaml title="inventory-db.yaml"
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: inventory-db
@@ -136,7 +136,7 @@ conditions and the provider logs:
 
 ```sh
 kubectl describe instance inventory-db -n mysql-demo
-kubectl logs -n everest-system \
+kubectl logs -n openeverest-system \
   deployment/provider-percona-server-mysql
 ```
 

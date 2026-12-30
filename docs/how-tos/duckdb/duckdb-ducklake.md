@@ -34,7 +34,8 @@ support matrix before choosing a backend.
 1. Open **Plugin Hub** in OpenEverest.
 2. Open **DuckLake** and review its prerequisites and compatibility.
 3. Copy the chart command shown by the Hub and install the provider into
-   `everest-system`.
+   `openeverest-system` (`everest-system` for an installation upgraded from
+   OpenEverest 1.x).
 4. Wait for the provider to register:
 
    ```sh
@@ -42,15 +43,15 @@ support matrix before choosing a backend.
    ```
 
 5. Repeat for **DuckDB**. The plugin chart must also install into
-   `everest-system`.
+   `openeverest-system`.
 
 If a provider or plugin is not ready, stop before creating an Instance and
 inspect its pod and events. An installed Helm release alone does not mean the
 extension is compatible with your OpenEverest version.
 
 ```sh
-kubectl get pods -n everest-system
-kubectl get events -n everest-system --sort-by=.lastTimestamp
+kubectl get pods -n openeverest-system
+kubectl get events -n openeverest-system --sort-by=.lastTimestamp
 ```
 
 ## 2. Create a DuckLake Instance

@@ -41,7 +41,7 @@ Instead of keeping a number of backups, you can keep backups for a period, such 
 
 ```yaml
 retention:
-  type: time
+  type: Time
   duration: 30d   # days (d), weeks (w) or months (m)
 ```
 
@@ -50,14 +50,14 @@ retention:
 Backups are configured in the `spec.backup` section of the instance. Each storage entry can have its own schedules and point-in-time recovery settings:
 
 ```yaml
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: orders-db
   namespace: demo
 spec:
   providerRef:
-    name: provider-percona-postgresql
+    name: percona-postgresql
   backup:
     enabled: true
     classRef:
@@ -70,7 +70,7 @@ spec:
             enabled: true
             cron: "0 2 * * *"
             retention:
-              type: count
+              type: Count
               count: 7
         pitr:
           enabled: true
@@ -79,7 +79,7 @@ spec:
 To take a backup on demand, create a `Backup`:
 
 ```yaml
-apiVersion: backup.openeverest.io/v1alpha1
+apiVersion: backup.openeverest.io/v1
 kind: Backup
 metadata:
   name: orders-db-before-migration
@@ -114,7 +114,7 @@ An empty object enables snapshot support. `className: Supported` means the Insta
 Add snapshot configuration to the Instance:
 
 ```yaml
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: orders-db
@@ -132,7 +132,7 @@ spec:
           enabled: true
           cron: "0 * * * *"
           retention:
-            type: count
+            type: Count
             count: 24
 ```
 
@@ -141,7 +141,7 @@ Omit `className` to use the default VolumeSnapshotClass, where the provider supp
 Take one snapshot on demand:
 
 ```yaml
-apiVersion: backup.openeverest.io/v1alpha1
+apiVersion: backup.openeverest.io/v1
 kind: Backup
 metadata:
   name: orders-db-snapshot

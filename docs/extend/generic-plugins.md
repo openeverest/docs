@@ -2,7 +2,7 @@
 
 Generic Plugins extend OpenEverest with new functionality beyond database provisioning. Where a [Provider](providers.md) teaches OpenEverest how to manage a database or storage technology, a Generic Plugin adds new capabilities on top of databases that already exist — without modifying or redeploying the OpenEverest core.
 
-A plugin can contribute UI pages, sidebar entries, instance detail panels, backend API logic, and `everestctl` subcommands. It is installed with Helm and appears in the OpenEverest interface immediately.
+A plugin can contribute UI pages, sidebar entries, instance detail panels and backend API logic. It is installed with Helm and appears in the OpenEverest interface immediately.
 
 ## What you can build
 
@@ -36,7 +36,7 @@ The manifest is a `Plugin` Kubernetes custom resource. It declares the plugin's 
 
 An ESM JavaScript module that registers UI contributions (routes, sidebar entries, instance detail tabs, dashboard widgets, and more) into the OpenEverest web UI shell at startup. The shell dynamically imports the bundle and renders the registered components at the declared extension points.
 
-The host shares only React and its design tokens (`--everest-*` CSS variables) with plugins. Each plugin bundles its own UI library; the `@openeverest/plugin-theme` package themes MUI-based plugins from the host's tokens, including dark mode, so plugin pages look native to OpenEverest. A plugin is loaded only if it is compatible with the running OpenEverest version (`spec.compatibleHostVersions` and `spec.compatibleUiContractVersions`).
+The host shares only React and its design tokens (`--openeverest-*` CSS variables) with plugins. Each plugin bundles its own UI library; the `@openeverest/plugin-theme` package themes MUI-based plugins from the host's tokens, including dark mode, so plugin pages look native to OpenEverest. A plugin is loaded only if it is compatible with the running OpenEverest version (`spec.compatibleHostVersions` and `spec.compatibleUiContractVersions`).
 
 ### Backend pod
 
@@ -74,8 +74,10 @@ Plugins are distributed as Helm charts. Find them in the [Plugin Hub](hub.md), w
 ```bash
 helm install <plugin-name> \
   oci://<registry>/<chart> \
-  --namespace everest-system
+  --namespace openeverest-system
 ```
+
+Use `everest-system` instead for an installation upgraded from OpenEverest 1.x.
 
 Before you use a plugin in production, check its [maturity level](maturity.md): Alpha, Beta or Stable.
 

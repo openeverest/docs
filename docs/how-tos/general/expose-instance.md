@@ -49,21 +49,21 @@ spec:
   components:
     engine:
       service:
-        serviceType: NodePort
+        type: NodePort
 ```
 
 Apply it:
 
 ```sh
 kubectl patch instance orders-db -n demo --type=merge \
-  -p '{"spec":{"components":{"engine":{"service":{"serviceType":"NodePort"}}}}}'
+  -p '{"spec":{"components":{"engine":{"service":{"type":"NodePort"}}}}}'
 ```
 
 For a LoadBalancer:
 
 ```sh
 kubectl patch instance orders-db -n demo --type=merge \
-  -p '{"spec":{"components":{"engine":{"service":{"serviceType":"LoadBalancer","loadBalancerService":{"sourceRanges":["198.51.100.0/24"]}}}}}}'
+  -p '{"spec":{"components":{"engine":{"service":{"type":"LoadBalancer","loadBalancerSourceRanges":["198.51.100.0/24"]}}}}}'
 ```
 
 Replace `198.51.100.0/24` with the client CIDRs. On a cloud load balancer,
@@ -187,11 +187,11 @@ Return the component to its default internal Service:
 
 ```sh
 kubectl patch instance orders-db -n demo --type=merge \
-  -p '{"spec":{"components":{"engine":{"service":{"serviceType":"ClusterIP"}}}}}'
+  -p '{"spec":{"components":{"engine":{"service":{"type":"ClusterIP"}}}}}'
 ```
 
-`ClusterIP` is the default of `serviceType`, so removing `serviceType` from the
-Instance has the same effect. With GitOps, deleting `serviceType` from the
+`ClusterIP` is the default of `service.type`, so removing `service.type` from
+the Instance has the same effect. With GitOps, deleting `service.type` from the
 manifest in Git returns the component to `ClusterIP`.
 
 Verify that the external Service is gone or has no public address and that the

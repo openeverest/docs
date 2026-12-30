@@ -16,7 +16,7 @@ Providers are installed independently of the OpenEverest core and can be upgrade
 
 ### Generic Plugins
 
-A **Generic Plugin** extends OpenEverest with new functionality beyond database provisioning. A plugin can contribute UI pages, sidebar entries, database detail panels, backend API logic, and CLI subcommands — all without rebuilding or redeploying the OpenEverest core.
+A **Generic Plugin** extends OpenEverest with new functionality beyond database provisioning. A plugin can contribute UI pages, sidebar entries, database detail panels and backend API logic — all without rebuilding or redeploying the OpenEverest core.
 
 Generic Plugins cover use cases like SQL query browsers, AI data copilots, external database discovery, data migration tools, and compliance/audit tooling.
 

@@ -10,9 +10,9 @@ Because of this split, new technologies and features are added, upgraded and rel
 graph LR
   U[Users and automation]
 
-  subgraph core [OpenEverest core - everest-system]
-    S[everest-server<br/>Web UI and REST API]
-    C[everest-controller<br/>backups, monitoring bindings, plugins]
+  subgraph core [OpenEverest core - openeverest-system]
+    S[openeverest-server<br/>Web UI and REST API]
+    C[openeverest-controller<br/>backups, monitoring bindings, plugins]
     H[Plugin Hub]
   end
 
@@ -46,10 +46,10 @@ graph LR
 
 ### OpenEverest core
 
-The core is installed with one Helm chart into the `everest-system` namespace:
+The core is installed with one Helm chart, `openeverest`, into the `openeverest-system` namespace (`everest-system` for an installation upgraded from OpenEverest 1.x):
 
-- **everest-server** serves the web UI and the [REST API](../API.md). It authenticates users, enforces [role-based access control](../administer/rbac.md), and reads and writes OpenEverest custom resources on the user's behalf.
-- **everest-controller** runs the technology-agnostic controllers: backup storages, backups, restores and backup imports, monitoring bindings, and plugin registration.
+- **openeverest-server** serves the web UI and the [REST API](../API.md). It authenticates users, enforces [role-based access control](../administer/rbac.md), and reads and writes OpenEverest custom resources on the user's behalf.
+- **openeverest-controller** runs the technology-agnostic controllers: backup storages, backups, restores and backup imports, monitoring bindings, and plugin registration.
 - **Plugin Hub** is a generic plugin bundled with the chart. It shows the catalog of available providers, generic plugins, and integrations inside the UI. See [Plugin Hub](../extend/hub.md).
 
 The UI is a shell. The creation and edit forms for each technology are generated from a schema that the provider ships, and plugins can add their own pages and tabs. When you install a new provider or plugin, its screens appear without any change to the core.
@@ -92,7 +92,7 @@ See [Key concepts](key-concepts.md) and [Custom resources](../crd/crd_guide.md).
 ```mermaid
 sequenceDiagram
   participant User
-  participant Server as everest-server
+  participant Server as openeverest-server
   participant K8s as Kubernetes API
   participant Provider
   participant Operator

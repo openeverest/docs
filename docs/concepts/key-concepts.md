@@ -24,14 +24,14 @@ See [Providers](../extend/providers.md) and [Add providers](../install/install_p
 An instance is one running deployment of a technology: a PostgreSQL cluster, a MongoDB replica set, a Valkey cache. Every instance, whatever the technology, is an `Instance` custom resource in a namespace, and you manage all of them the same way — from the **Instances** page, the API or `kubectl`.
 
 ```yaml
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: orders-db
   namespace: demo
 spec:
   providerRef:
-    name: provider-percona-postgresql
+    name: percona-postgresql
   version: 18.4-1
   topology:
     type: cluster

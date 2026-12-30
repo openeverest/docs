@@ -51,11 +51,11 @@ curl -s -H "Authorization: Bearer $TOKEN" \
       "severity": "Normal",
       "cluster": "main",
       "namespace": "demo",
-      "object": {"apiVersion": "core.openeverest.io/v1alpha1", "kind": "Instance", "name": "orders-db", "uid": "6f1d…"},
+      "object": {"apiVersion": "core.openeverest.io/v1", "kind": "Instance", "name": "orders-db", "uid": "6f1d…"},
       "actor": {"type": "system", "id": "controller"},
       "phase": {"from": "Creating", "to": "Ready"},
       "instance": "orders-db",
-      "provider": "provider-percona-postgresql"
+      "provider": "percona-postgresql"
     }
   ]
 }

@@ -43,14 +43,14 @@ The following CloudNativePG example creates a single PostgreSQL member from an
 existing Backup:
 
 ```yaml title="orders-db-restored.yaml"
-apiVersion: core.openeverest.io/v1alpha1
+apiVersion: core.openeverest.io/v1
 kind: Instance
 metadata:
   name: orders-db-restored
   namespace: demo
 spec:
   providerRef:
-    name: provider-cloudnative-pg
+    name: cloudnative-pg
   topology:
     type: replicaSet
   components:
@@ -205,7 +205,7 @@ recovery point and take a new backup of the current state if it may be needed.
 Create a `Restore` that names the target and the source Backup:
 
 ```yaml
-apiVersion: backup.openeverest.io/v1alpha1
+apiVersion: backup.openeverest.io/v1
 kind: Restore
 metadata:
   name: orders-db-restore-1
@@ -243,8 +243,8 @@ spec:
       source:
         storageRef:
           name: s3-backups
-      recoveryTarget: date
-      date: "<ISO-8601 recovery time>"
+      recoveryTarget: Date
+      date: "<RFC 3339 recovery time, with UTC offset>"
 ```
 
 See [Point-in-time recovery](../../backups_and_restore/pitr.md) for the

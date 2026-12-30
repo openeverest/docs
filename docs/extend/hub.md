@@ -14,7 +14,7 @@ The catalog lives in the [`openeverest/hub`](https://github.com/openeverest/hub)
 Extensions are organized into three groups:
 
 - **Providers** — database, storage and AI operators that OpenEverest manages.
-- **Generic Plugins** — UI, CLI, and backend extensions of OpenEverest itself.
+- **Generic Plugins** — UI and backend extensions of OpenEverest itself.
 - **Integrations** — connections to external systems. The first supported area is monitoring, including [monitoring extensions](monitoring-extensions.md) for PMM, Prometheus, Coroot, and VictoriaMetrics.
 
 ### How the index is generated
@@ -63,13 +63,15 @@ plugins:
 
 Each entry in the Plugin Hub opens a detail view with the extension's description, source repository, [maturity level](maturity.md), categories, and — for open extensions — installation instructions.
 
-Installation is currently performed outside the UI using Helm with OCI artifacts. For each extension, the detail view shows a copy-pasteable `helm install` command that installs the newest release that works with your OpenEverest. The command follows this shape:
+OpenEverest admins, the users allowed to create plugins, can install, upgrade and uninstall extensions from the Plugin Hub itself. For this, the bundled Plugin Hub's pod is bound to `cluster-admin`, since providers ship CRDs and cluster roles. To keep the Plugin Hub browse-only, set the Helm value `plugin-hub.installer.enabled=false` on the OpenEverest chart.
+
+For each extension, the detail view also shows a copy-pasteable `helm install` command, with OCI artifacts, that installs the newest release that works with your OpenEverest. The command follows this shape:
 
 ```bash
 helm install <release-name> \
   <oci-chart-ref> \
   --version <version> \
-  --namespace everest-system
+  --namespace openeverest-system
 ```
 
 For example, installing the Plugin Hub itself manually:
@@ -77,10 +79,10 @@ For example, installing the Plugin Hub itself manually:
 ```bash
 helm install plugin-hub \
   oci://ghcr.io/openeverest/charts/plugin-hub \
-  --namespace everest-system
+  --namespace openeverest-system
 ```
 
-Extensions normally install into the `everest-system` namespace. After installation, the extension appears as installed in the Plugin Hub. Providers become available when creating an instance, while a monitoring extension registers one or more `MonitoringClass` resources that can be selected when configuring monitoring.
+Extensions normally install into the namespace of OpenEverest: `openeverest-system`, or `everest-system` for an installation upgraded from OpenEverest 1.x. After installation, the extension appears as installed in the Plugin Hub. Providers become available when creating an instance, while a monitoring extension registers one or more `MonitoringClass` resources that can be selected when configuring monitoring.
 
 ## Gated and vendor extensions
 
@@ -110,5 +112,5 @@ For the full field reference and step-by-step instructions, see the [publishing 
 - [Spec 007 — Extension Hub](https://github.com/openeverest/specs/blob/main/specs/007-extension-hub.md) — the full design.
 - [Extension compatibility](compatibility.md) — which extension releases work with your OpenEverest.
 - [Providers](providers.md) — database and storage extensions.
-- [Generic Plugins](generic-plugins.md) — UI, CLI, and backend extensions.
+- [Generic Plugins](generic-plugins.md) — UI and backend extensions.
 - [Monitoring extensions](monitoring-extensions.md) — integrations with external monitoring systems.

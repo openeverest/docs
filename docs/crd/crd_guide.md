@@ -19,9 +19,9 @@ Kubernetes RBAC, not OpenEverest RBAC, controls who can change custom resources 
 | `core.openeverest.io` | `Provider`, `Instance`, `InstancePreset`, `ClusterInstancePreset` |
 | `backup.openeverest.io` | `BackupStorageClass`, `BackupStorage`, `BackupClass`, `Backup`, `Restore`, `BackupImport` |
 | `monitoring.openeverest.io` | `MonitoringClass`, `MonitoringDestination`, `MonitoringBinding` |
-| `extensions.openeverest.io` | `Plugin`, `InstalledExtension` |
+| `extensions.openeverest.io` | `Plugin` |
 
-All resources are at version `v1alpha1`. Until General Availability, their schemas can change between releases.
+All resources are at version `v1`, the API version OpenEverest 2.0.0 ships. Manifests that name `v1alpha1`, from 2.0.0 Alpha 2 and earlier pre-releases, must change: there is no conversion. `kubectl get openeverest -n <namespace>` lists every OpenEverest object in a namespace.
 
 ## Resources
 
@@ -56,7 +56,7 @@ kubectl explain monitoringdestination.spec
 The fields that depend on the technology — topology parameters, component parameters, backup and storage parameters — are described by the `Provider`, `BackupClass` and `BackupStorageClass` resources:
 
 ```sh
-kubectl get provider provider-percona-postgresql -o yaml
+kubectl get provider percona-postgresql -o yaml
 kubectl get backupclass pg -o yaml
 kubectl get backupstorageclass s3 -o yaml
 ```

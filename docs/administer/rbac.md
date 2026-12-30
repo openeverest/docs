@@ -6,14 +6,14 @@ RBAC is **disabled** by default: every user who can log in can do everything. En
 
 ## Enable RBAC
 
-RBAC is configured in the `everest-rbac` ConfigMap in the `everest-system` namespace:
+RBAC is configured in the `openeverest-rbac` ConfigMap in the namespace OpenEverest runs in, `openeverest-system` (`everest-system` for an installation upgraded from OpenEverest 1.x):
 
 ```yaml
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: everest-rbac
-  namespace: everest-system
+  name: openeverest-rbac
+  namespace: openeverest-system
 data:
   enabled: "true"
   policy.csv: |
@@ -23,12 +23,12 @@ data:
 Edit it with:
 
 ```sh
-kubectl edit configmap everest-rbac -n everest-system
+kubectl edit configmap openeverest-rbac -n openeverest-system
 ```
 
 OpenEverest watches the ConfigMap and applies changes within seconds, without a restart.
 
-You can also set the initial policy at installation with the Helm values `server.rbac.enabled` and `server.rbac.policy`. Helm writes the ConfigMap only on installation, and never overwrites it afterwards.
+You can also manage the policy with the Helm values `server.rbac.enabled` and `server.rbac.policy`. When either is set, the chart renders the ConfigMap from them on every install and upgrade, so an upgrade puts back the values over any edit; when neither is set, the chart leaves the ConfigMap alone. Manage it from values or by editing it, not both.
 
 :::warning
 
@@ -219,10 +219,10 @@ p, role:team-a, plugin/my-plugin, use, *
 Check a policy file for syntax errors, unknown roles, resources and actions before you apply it:
 
 ```sh
-everestctl settings rbac validate --policy-file policy.csv
+openeverest settings rbac validate --policy-file policy.csv
 ```
 
-The validator does not know the `plugin/<name>` resources yet and reports them as unknown; you can ignore that error. `everestctl` is built from source for OpenEverest 2 — see [Users](manage_users.md#manage-built-in-users-with-everestctl).
+The validator does not know the `plugin/<name>` resources yet and reports them as unknown; you can ignore that error. Without `--policy-file`, it checks the policy in the cluster. To get the `openeverest` CLI, see [Users](manage_users.md#manage-built-in-users-with-the-openeverest-cli).
 
 ## Diagnose access
 
@@ -277,7 +277,7 @@ Review a `403` response's `causes`. Each cause can contain a `field` and the `re
 
 ### 4. Check policy refresh
 
-Every authenticated response can carry `Everest-Authz-Revision`. Read the current value directly:
+Every authenticated response can carry `OpenEverest-Authz-Revision`. Read the current value directly:
 
 ```sh
 curl -s -H "Authorization: Bearer $TOKEN" \

@@ -17,15 +17,15 @@ See [Plugin Hub](../extend/hub.md).
 
 ## Install a provider
 
-Install providers into the same namespace as the OpenEverest core, `everest-system`. For example, to add PostgreSQL:
+Install providers into the same namespace as the OpenEverest core: `openeverest-system`, or `everest-system` for an installation upgraded from OpenEverest 1.x. For example, to add PostgreSQL:
 
 ```sh
 helm install provider-percona-postgresql \
   oci://ghcr.io/openeverest/charts/provider-percona-postgresql \
-  --namespace everest-system
+  --namespace openeverest-system
 ```
 
-Then check that the provider has registered:
+Then check that the provider has registered. The Helm release, chart and image are named `provider-<technology>`, while the `Provider` resource is named after the technology alone, such as `percona-postgresql`:
 
 ```sh
 kubectl get providers
@@ -54,7 +54,7 @@ Providers are upgraded independently of the core, to a release that works with t
 ```sh
 helm upgrade provider-percona-postgresql \
   oci://ghcr.io/openeverest/charts/provider-percona-postgresql \
-  --namespace everest-system \
+  --namespace openeverest-system \
   --version <version>
 ```
 
@@ -65,7 +65,7 @@ See [Upgrade](../upgrade/upgrade_with_helm.md) and [Upgrade order](../extend/com
 Delete all instances of the technology first. Then uninstall the chart:
 
 ```sh
-helm uninstall provider-percona-postgresql --namespace everest-system
+helm uninstall provider-percona-postgresql --namespace openeverest-system
 ```
 
 :::warning
