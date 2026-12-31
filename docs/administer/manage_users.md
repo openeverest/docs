@@ -17,7 +17,7 @@ This page is about the users who log in to OpenEverest. To manage the users *ins
 
 `openeverest accounts` manages built-in users directly through your kubeconfig. It stores passwords as salted PBKDF2-SHA256 hashes.
 
-Download the `openeverest` binary for your platform, such as `openeverest-linux-amd64`, from the [v2.0.0-rc.1 release](https://github.com/openeverest/openeverest/releases/tag/v2.0.0-rc.1). The commands find OpenEverest in `openeverest-system`; for an installation upgraded from OpenEverest 1.x, add `--openeverest-namespace everest-system` or set `OPENEVEREST_NAMESPACE`. `everestctl` is the CLI of OpenEverest 1.x only.
+Download the `openeverest` binary for your platform, such as `openeverest-linux-amd64`, from the [v2.0.0 release](https://github.com/openeverest/openeverest/releases/tag/v2.0.0). The commands find OpenEverest in `openeverest-system`; for an installation upgraded from OpenEverest 1.x, add `--openeverest-namespace everest-system` or set `OPENEVEREST_NAMESPACE`. `everestctl` is the CLI of OpenEverest 1.x only.
 
 | Task | Command |
 | --- | --- |

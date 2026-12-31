@@ -25,9 +25,9 @@ To check where an Instance's recovery window starts, see [Check the recovery win
 | --- | --- | --- | --- |
 | Point-in-time recovery to before the handover | Not in v2. The [runbook](#runbook-recover-to-a-point-in-time-before-the-handover) reaches the end of v1's binary logs, up to about 60 seconds before the handover. | Not in v2. The [runbook](#runbook-recover-to-a-point-in-time-before-the-handover) reaches the end of v1's oplog, up to 10 minutes before the handover. | Not in v2. The [runbook](#runbook-recover-to-a-point-in-time-before-the-handover) reaches the end of v1's WAL archive: the segment in flight at the handover is lost. |
 | First full backup under v2 | Taken by `adopt` right after the Instance is ready. | Taken by `adopt` right after the Instance is ready. | Taken by the operator; `adopt` waits for the recovery window to start. |
-| Restore to a point in the gap | **Don't.** v2 accepts the restore, which then never ends ([provider-percona-xtradb-cluster#99](https://github.com/openeverest/provider-percona-xtradb-cluster/issues/99)). | **Don't.** v2 accepts the restore, which then never ends ([provider-percona-server-mongodb#206](https://github.com/openeverest/provider-percona-server-mongodb/issues/206)). | v2 refuses it. |
+| Restore to a point in the gap | Not possible: the restore fails. | Not possible: the restore fails. | v2 refuses it. |
 | v1's backups | Converted, and kept at their prefix. | Converted, and kept at their prefix. | Converted, and kept at their prefix. |
-| Restore a converted v1 backup | Into a **new** Instance with a memory limit of **2G or more** ([provider-percona-xtradb-cluster#97](https://github.com/openeverest/provider-percona-xtradb-cluster/issues/97)). | Into a **new** Instance, with a **user Secret** holding the database's credentials. | Into a **new** Instance. A restore into the same one hangs ([provider-percona-postgresql#153](https://github.com/openeverest/provider-percona-postgresql/issues/153)). |
+| Restore a converted v1 backup | Into a **new** Instance with a memory limit of **2G or more**. | Into a **new** Instance, with a **user Secret** holding the database's credentials. | Into a **new** Instance. |
 
 Recovering to a point in time before the handover from v2 is tracked in [openeverest/openeverest#3904](https://github.com/openeverest/openeverest/issues/3904).
 
@@ -55,7 +55,7 @@ Restore v1's backups **into a new Instance**, never into the adopted one: restor
 
     Review it before you apply it, and drop its backup schedules if the restored Instance doesn't need them. Then make the changes the engine needs:
 
-    - **PXC**: set the engine's memory limit to 2G or more, enough for the buffer pool v1 configured. Below that, the restore runs out of memory and leaves the cluster paused ([provider-percona-xtradb-cluster#97](https://github.com/openeverest/provider-percona-xtradb-cluster/issues/97)).
+    - **PXC**: set the engine's memory limit to 2G or more, enough for the buffer pool v1 configured. The provider refuses a configuration whose buffer pool doesn't fit the memory limit.
     - **MongoDB**: the backup holds the database's system users, so the new Instance must use the same credentials. Create a Secret labelled `openeverest.io/definition=user` with the keys of the source database's users Secret — `MONGODB_BACKUP_USER`, `MONGODB_BACKUP_PASSWORD`, `MONGODB_CLUSTER_ADMIN_USER`, `MONGODB_CLUSTER_ADMIN_PASSWORD`, `MONGODB_CLUSTER_MONITOR_USER`, `MONGODB_CLUSTER_MONITOR_PASSWORD`, `MONGODB_DATABASE_ADMIN_USER`, `MONGODB_DATABASE_ADMIN_PASSWORD`, `MONGODB_USER_ADMIN_USER` and `MONGODB_USER_ADMIN_PASSWORD` — and set `spec.userSecretRef.name` to it. The source's users Secret is the one its Percona cluster names:
 
         ```sh

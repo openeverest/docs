@@ -2,9 +2,9 @@
 
 OpenEverest is an open-source platform for running data workloads on Kubernetes. It gives you one UI, one API and one access-control model for provisioning and operating databases, caches, vector stores, object storage, AI model serving and other stateful technologies — on any Kubernetes cluster, in the cloud or on-premises.
 
-:::warning[Release candidate]
+:::info[Using OpenEverest 1.x?]
 
-These docs describe OpenEverest 2.0.0-rc.1, a **release candidate** for testing OpenEverest 2.0.0. It is not intended for production: 2.0.0, the first OpenEverest 2 release for production use, follows once the release candidates have been tested. Until then, OpenEverest 1.x remains the supported release — see the [1.x documentation](https://openeverest.io/docs/current/).
+These docs describe OpenEverest 2. See [what's new in 2.0.0](release-notes/OpenEverest-2.0.0-DRAFT.md), and how to [upgrade from OpenEverest 1.x](upgrade/from_v1/upgrade_from_v1.md). The [1.x documentation](https://openeverest.io/docs/1.18/) is still available.
 
 :::
 

@@ -1,8 +1,8 @@
 # Instance presets
 
-:::info[Availability]
+:::info
 
-Instance presets are available in OpenEverest 2.0.0 Developer Preview 3 and later; namespaced `InstancePreset` and cluster-wide `ClusterInstancePreset` since 2.0.0 Alpha 1. In the current release, users can create an instance from a preset in one click. Editing a preset before creating the instance, and managing presets from the UI, arrive in a later release.
+Users can create an instance from a preset in one click. Editing a preset before creating the instance, and managing presets from the UI, aren't available yet. See [Limitations](#limitations).
 
 :::
 

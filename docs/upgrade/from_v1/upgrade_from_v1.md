@@ -12,8 +12,8 @@ You must be on OpenEverest v1 1.17.0 or later.
 - Each database restarts once, when v2 adopts it. A database with a single replica is unavailable while it restarts, typically for 15 to 55 seconds.
 - Between removing v1's operators and starting v2's, a few minutes, no operator manages the databases: they keep serving, but nothing handles a failover or takes a backup.
 - v2 can't recover a database to a point in time before its adoption, nor until its first backup under v2. See [Backups after the upgrade](backups.md).
-- Databases with backups in Azure Blob Storage, monitoring by PMM 2, or split-horizon DNS can't be upgraded yet.
-- OpenEverest 2.0.0 isn't released yet. Its release candidates are for testing: rehearse the upgrade on a copy of your installation, and don't upgrade a production installation before 2.0.0.
+- Some databases can't be upgraded as they are: those that back up to Azure Blob Storage, MongoDB and PostgreSQL databases that back up to Google Cloud Storage, those monitored by PMM 2, and those with split-horizon DNS. `assess` finds them, and [Blockers and their workarounds](assess.md#blockers-and-their-workarounds) says what to do.
+- Rehearse the upgrade on a copy of your installation before you upgrade production.
 
 ## Before you begin
 
@@ -75,7 +75,7 @@ Result: nothing blocks the upgrade
 
 If it ends with `Result: the upgrade is blocked`, fix each blocker in v1 as its `Remedy:` line says, and run `assess` again. [Assess an installation](assess.md) explains each blocker.
 
-If you pin a provider release with `--provider`, as the remedy of `NoProviderRelease` says for PostgreSQL today, pass the same flag to `plan` in the next step.
+If you pin a provider release with `--provider`, pass the same flag to `plan` in the next step.
 
 ### Step 3. Review what will happen
 

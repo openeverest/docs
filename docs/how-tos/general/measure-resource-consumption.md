@@ -77,7 +77,7 @@ Prometheus Operator selects. For a `kube-prometheus-stack` release named
 
 ```sh
 helm upgrade openeverest oci://ghcr.io/openeverest/charts/openeverest \
-  --version 2.0.0-rc.1 \
+  --version 2.0.0 \
   --namespace openeverest-system \
   --reset-then-reuse-values \
   --set controller.metrics.serviceMonitor.enabled=true \

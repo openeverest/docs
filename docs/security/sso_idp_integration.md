@@ -95,7 +95,7 @@ The configuration is stored in the `openeverest-settings` ConfigMap in the names
 
 ```sh
 helm install openeverest oci://ghcr.io/openeverest/charts/openeverest \
-  --version 2.0.0-rc.1 \
+  --version 2.0.0 \
   --namespace openeverest-system \
   --create-namespace \
   --set server.oidc.issuerUrl=https://example.okta.com \
@@ -137,7 +137,7 @@ openeverest settings oidc configure \
   --client-id=<client-id>
 ```
 
-The command updates `openeverest-settings` and restarts the server for you. It finds OpenEverest in `openeverest-system`; for an installation upgraded from v1, add `--openeverest-namespace everest-system`. It refuses when the chart renders the ConfigMap from `server.oidc`, or when Argo CD, Flux or Rancher Fleet manage it: add `--print-values` to print the `server.oidc` values to set instead. Download the `openeverest` binary for your platform, such as `openeverest-linux-amd64`, from the [v2.0.0-rc.1 release](https://github.com/openeverest/openeverest/releases/tag/v2.0.0-rc.1).
+The command updates `openeverest-settings` and restarts the server for you. It finds OpenEverest in `openeverest-system`; for an installation upgraded from v1, add `--openeverest-namespace everest-system`. It refuses when the chart renders the ConfigMap from `server.oidc`, or when Argo CD, Flux or Rancher Fleet manage it: add `--print-values` to print the `server.oidc` values to set instead. Download the `openeverest` binary for your platform, such as `openeverest-linux-amd64`, from the [v2.0.0 release](https://github.com/openeverest/openeverest/releases/tag/v2.0.0).
 
 :::note
 

@@ -4,7 +4,7 @@ You don't have to write every field of an `Instance`. For each field you leave o
 
 :::info[Availability]
 
-This page describes OpenEverest 2.0.0 GA and the provider releases built for it. Earlier 2.0.0 previews filled in storage sizes and resources that the instance didn't set.
+This page describes OpenEverest 2.0.0 and the provider releases built for it. Pre-releases of 2.0.0 filled in storage sizes and resources that the instance didn't set.
 
 :::
 

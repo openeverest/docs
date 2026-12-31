@@ -21,7 +21,7 @@ Kubernetes RBAC, not OpenEverest RBAC, controls who can change custom resources 
 | `monitoring.openeverest.io` | `MonitoringClass`, `MonitoringDestination`, `MonitoringBinding` |
 | `extensions.openeverest.io` | `Plugin` |
 
-All resources are at version `v1`, the API version OpenEverest 2.0.0 ships. Manifests that name `v1alpha1`, from 2.0.0 Alpha 2 and earlier pre-releases, must change: there is no conversion. `kubectl get openeverest -n <namespace>` lists every OpenEverest object in a namespace.
+All resources are at version `v1`. Manifests that name `v1alpha1`, from 2.0.0 Alpha 2 and earlier pre-releases, must change: there is no conversion. `kubectl get openeverest -n <namespace>` lists every OpenEverest object in a namespace.
 
 ## Resources
 

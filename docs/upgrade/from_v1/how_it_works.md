@@ -44,7 +44,7 @@ From any step of `switch`, and after it, `rollback` removes v2 and reinstalls v1
 - **GitOps paused.** If Argo CD, Flux or Rancher Fleet applies v1's objects, pause it for them first: it would fight the upgrade. `assess` warns about it (`GitOpsManaged`).
 - **A maintenance window**: adoption restarts every database once.
 
-Some installations can't be upgraded yet: databases with split-horizon DNS, backups written to Azure Blob Storage, and monitoring by a PMM 2 server. See [Blockers and their workarounds](assess.md#blockers-and-their-workarounds).
+Some installations can't be upgraded yet: databases with split-horizon DNS, backups written to Azure Blob Storage, MongoDB or PostgreSQL backups written to Google Cloud Storage, and monitoring by a PMM 2 server. See [Blockers and their workarounds](assess.md#blockers-and-their-workarounds).
 
 ## Install and verify the tool
 
@@ -257,7 +257,7 @@ During adoption, the operator restarts the database's pods one at a time:
 - **A database with more than one replica stays available.** Connections to the pod that restarts drop and must reconnect, and a primary can move to another member.
 - **A database with a single replica is unavailable while its pod restarts.** The tests observed 15 to 55 seconds. `plan` and the `adopt` confirmation mark these databases: `single replica: brief outage`.
 
-What rolls, and why, depends on the engine and the provider release, for example new pod labels, PostgreSQL resource requests set from the limits ([provider-percona-postgresql#150](https://github.com/openeverest/provider-percona-postgresql/issues/150)) or a new pgBackRest image ([provider-percona-postgresql#151](https://github.com/openeverest/provider-percona-postgresql/issues/151)). `plan` prints it per database, and `adopt` again before you confirm:
+What rolls, and why, depends on the engine and the provider release, for example new pod labels. `plan` prints it per database, and `adopt` again before you confirm:
 
 ```text
 DATABASE      ENGINE  REPLICAS  PODS THAT ROLL  WHY

@@ -1,6 +1,6 @@
 # Install with Argo CD
 
-You can manage OpenEverest, its providers and your database instances with [Argo CD](https://argo-cd.readthedocs.io/). This page shows a setup for OpenEverest `2.0.0-rc.1` and the Percona Server for MongoDB provider `0.8.0`, the provider release built for it.
+You can manage OpenEverest, its providers and your database instances with [Argo CD](https://argo-cd.readthedocs.io/). This page shows a setup for OpenEverest `2.0.0` and the Percona Server for MongoDB provider.
 
 The setup uses four Argo CD Applications, synced in order:
 
@@ -80,7 +80,7 @@ spec:
   source:
     repoURL: ghcr.io/openeverest/charts
     chart: openeverest-crds
-    targetRevision: 2.0.0-rc.1
+    targetRevision: 2.0.0
   destination:
     server: https://kubernetes.default.svc
     namespace: openeverest-system
@@ -104,7 +104,7 @@ spec:
   source:
     repoURL: ghcr.io/openeverest/charts
     chart: openeverest
-    targetRevision: 2.0.0-rc.1
+    targetRevision: 2.0.0
     helm:
       skipCrds: true
   destination:
@@ -161,7 +161,7 @@ spec:
   source:
     repoURL: ghcr.io/openeverest/charts
     chart: provider-percona-server-mongodb
-    targetRevision: 0.8.0
+    targetRevision: <provider-version>
   destination:
     server: https://kubernetes.default.svc
     namespace: openeverest-system
@@ -179,7 +179,7 @@ spec:
       - ServerSideApply=true
 ```
 
-The `ghcr.io/openeverest/charts` repository must be registered in Argo CD as an OCI Helm repository. Provider 0.8.0 is built for OpenEverest 2.0.0-rc.1; see [Extension compatibility](../extend/compatibility.md) for how to find the provider releases that work with your OpenEverest version.
+The `ghcr.io/openeverest/charts` repository must be registered in Argo CD as an OCI Helm repository. Replace `<provider-version>` with the newest provider release that works with your OpenEverest version: see [Extension compatibility](../extend/compatibility.md#find-the-release-that-works) for how to find it.
 
 ## Step 4: Manage instances in Git
 
@@ -249,5 +249,5 @@ With `selfHeal`, Git is the source of truth. If someone scales the instance in t
 
 - **RBAC and SSO.** The chart renders the `openeverest-rbac` ConfigMap only when you set `server.rbac.enabled` or `server.rbac.policy`, and the `openeverest-settings` ConfigMap only when you set `server.oidc`. Set them, and Argo CD owns those ConfigMaps: it reverts changes made with `kubectl edit`, the `openeverest` CLI or the UI, and `openeverest settings oidc configure` refuses to change them (its `--print-values` flag prints the values to set instead). Leave them unset, and OpenEverest creates the ConfigMaps itself, outside the Application, so you can change them in the cluster. The rendered ConfigMaps carry `argocd.argoproj.io/sync-options: Prune=false`, so removing the values later leaves them in place. See [RBAC](../administer/rbac.md) and [SSO](../security/sso_idp_integration.md).
 - **Passwords.** `openeverest accounts set-password` needs no ignore rules: the accounts are not part of the Application.
-- **Upgrades.** Change `targetRevision` of both OpenEverest Applications to the same version in Git; the sync waves sync the CRDs first. Upgrade providers to versions that support the new OpenEverest version. OpenEverest 2.0.0-rc.1 can't upgrade an earlier 2.0 preview in place: install it fresh. See [Upgrade with Helm](../upgrade/upgrade_with_helm.md).
+- **Upgrades.** Change `targetRevision` of both OpenEverest Applications to the same version in Git; the sync waves sync the CRDs first. Upgrade providers to versions that support the new OpenEverest version. See [Upgrade with Helm](../upgrade/upgrade_with_helm.md).
 - **Uninstall.** Deleting the `openeverest` Application runs a `PreDelete` hook that refuses while OpenEverest still protects objects in use: monitoring destinations, backup storages and the Secrets they use. Its Job's log, `openeverest-controller-uninstall-check`, lists them: delete them, or their namespaces, first. Argo CD runs `PreDelete` hooks from version 3.3; older versions skip the check and leave those objects with a finalizer that nothing removes.

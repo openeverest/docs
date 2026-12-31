@@ -16,7 +16,7 @@ The server reads its certificate (`tls.crt`) and key (`tls.key`) from the Secret
 
 :::info[Important]
 
-The examples below use Helm. To enable TLS on an existing installation, use the same values with `helm upgrade openeverest oci://ghcr.io/openeverest/charts/openeverest --version 2.0.0-rc.1 --namespace openeverest-system --reset-then-reuse-values`.
+The examples below use Helm. To enable TLS on an existing installation, use the same values with `helm upgrade openeverest oci://ghcr.io/openeverest/charts/openeverest --version 2.0.0 --namespace openeverest-system --reset-then-reuse-values`.
 
 :::
 
@@ -64,7 +64,7 @@ Here are the steps to set up the OpenEverest server using cert-manager:
 2. Install OpenEverest using the above values:
 
     ```sh
-    helm install openeverest oci://ghcr.io/openeverest/charts/openeverest --version 2.0.0-rc.1 --create-namespace \
+    helm install openeverest oci://ghcr.io/openeverest/charts/openeverest --version 2.0.0 --create-namespace \
     -n openeverest-system \
     -f values.yaml
     ```
@@ -77,7 +77,7 @@ Here are the steps to set up the OpenEverest server using cert-manager:
 When TLS is enabled and the `openeverest-server-tls` Secret is missing, the server creates it at startup, with a self-signed certificate for its service's names. It is meant for trying OpenEverest out, not for production:
 
 ```sh
-helm install openeverest oci://ghcr.io/openeverest/charts/openeverest --version 2.0.0-rc.1 --create-namespace \
+helm install openeverest oci://ghcr.io/openeverest/charts/openeverest --version 2.0.0 --create-namespace \
 -n openeverest-system \
 --set server.tls.enabled=true \
 --set plugins.hub.enabled=false
@@ -106,7 +106,7 @@ Here are the steps to set up the OpenEverest server using custom certificates:
 3. Install OpenEverest with TLS enabled:
 
     ```sh
-    helm install openeverest oci://ghcr.io/openeverest/charts/openeverest --version 2.0.0-rc.1 \
+    helm install openeverest oci://ghcr.io/openeverest/charts/openeverest --version 2.0.0 \
     -n openeverest-system \
     --set server.tls.enabled=true \
     --set plugin-hub.openeverest.url=https://openeverest.example.com

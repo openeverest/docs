@@ -2,9 +2,9 @@
 
 A monitoring extension connects OpenEverest instances to one monitoring technology, such as PMM, Prometheus or VictoriaMetrics. The OpenEverest core contains no monitoring backend: every monitoring technology is added by an extension, in the same way that every data technology is added by a [provider](providers.md).
 
-:::info[Work in progress]
+:::note[Maturity]
 
-The monitoring extension API is new in OpenEverest 2.0 and is still evolving.
+Monitoring extensions are new in OpenEverest 2. Each one has its own [maturity level](maturity.md), shown in the Plugin Hub. Check it before you rely on one in production.
 
 :::
 

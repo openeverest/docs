@@ -14,9 +14,8 @@ Authorization: Bearer <model-key>
 
 :::warning[Alpha]
 
-The KServe provider is alpha, and OpenEverest 2.0.0-rc.1 is a release
-candidate, not intended for production. Select a provider release that is
-compatible with the installed OpenEverest release. The provider's
+The KServe provider is alpha and not intended for production. Select a
+provider release that is compatible with the installed OpenEverest release. The provider's
 preflight checks report incompatible combinations before Helm changes the
 cluster.
 
