@@ -28,6 +28,12 @@ kubectl edit configmap openeverest-rbac -n openeverest-system
 
 OpenEverest watches the ConfigMap and applies changes within seconds, without a restart.
 
+:::warning
+
+If the new policy is invalid, OpenEverest rejects all of it and keeps enforcing the previous policy. It only logs `Invalid RBAC policy detected, keeping the previous policy` in the `openeverest-server` log. If RBAC was disabled before, it stays disabled, and every user can still do everything. If `openeverest-server` restarts while the policy is invalid, it does not start. [Validate a policy](#validate-a-policy) before you apply it.
+
+:::
+
 You can also manage the policy with the Helm values `server.rbac.enabled` and `server.rbac.policy`. When either is set, the chart renders the ConfigMap from them on every install and upgrade, so an upgrade puts back the values over any edit; when neither is set, the chart leaves the ConfigMap alone. Manage it from values or by editing it, not both.
 
 :::warning
@@ -106,9 +112,8 @@ g, admin, role:admin
 | `monitoring-classes` | `<cluster>/<class>` | Monitoring technologies (read-only). |
 | `monitoring-bindings` | `<cluster>/<namespace>/<name>` | Links between instances and destinations (read-only). |
 | `secrets` | `<cluster>/<namespace>/<secret>` | Labelled Secrets, such as backup storage and monitoring credentials. `read` never returns their data. See [Secrets and credentials](../security/secrets.md). |
-| `plugins` | `<cluster>/<plugin>` | Registered plugins. |
-| `plugin/<name>` | `*` | Using a plugin's pages and API. |
-| `installed-extensions` | `<cluster>/<name>` | Extensions installed from the Plugin Hub. |
+| `config-maps` | `<cluster>/<namespace>/<name>` | ConfigMaps managed by OpenEverest. |
+| `plugins` | `<cluster>/<plugin>` | Plugins: `read` lists a plugin, so that the UI loads it, `use` opens its pages and calls its API, and `create` on every plugin of the cluster lets the user install extensions from the [Plugin Hub](../extend/hub.md). |
 | `platform-events` | `*` | Login and logout [events](events.md) (`read` only). |
 | `clusters` | `<cluster>` | Managed Kubernetes clusters. |
 
@@ -123,7 +128,7 @@ OpenEverest currently manages one Kubernetes cluster, which is always called `ma
 | `read-connection` | Read an instance's credentials. **`read` does not include it**, so read-only users can see an instance without seeing its password. |
 | `read-events` | Read the [lifecycle events](events.md) about an object. **`read` does not include it.** |
 | `create-from-preset` | Create an instance only as an exact copy of an [instance preset](instance_presets.md). Users with `create` can create instances with any settings and don't need it. |
-| `use` | Use a plugin (on the `plugin/<name>` resource), or reference a Secret from a backup storage or a monitoring destination (on `secrets`). |
+| `use` | Use a plugin's pages and API (on `plugins`), or reference a Secret from a backup storage or a monitoring destination (on `secrets`). |
 | `*` | All actions. |
 
 ### Permission dependencies
@@ -140,7 +145,8 @@ A workflow can need more than one policy rule. The request checks the target obj
 | Reference a Secret | `use` on the selected Secret. |
 | Read database credentials | `read-connection` on the Instance. `read` alone is not enough. |
 | Clone or restore from another Instance | The operation's own grant, plus `read-connection` on the source Instance. |
-| Install a plugin | `create` on `installed-extensions`; the plugin may also require an install review to pass. |
+| Use a plugin | `read` and `use` on the plugin, for example `main/my-plugin`. |
+| Install, upgrade or uninstall extensions from the Plugin Hub | `create` on `plugins` for every plugin of the cluster: `main/*` or `*/*`. A grant for some plugins only is not enough. To open the Plugin Hub, the user also needs `read` and `use` on `main/plugin-hub`. |
 
 The server reports the missing grants it can identify from the request. It does not reveal whether an object exists when the caller is not allowed to see it.
 
@@ -153,7 +159,7 @@ Objects are paths that start with the cluster name. Use `*` to match any value i
 | `*/*/*` | Every instance in every namespace. |
 | `main/team-a/*` | Every instance in the `team-a` namespace. |
 | `main/team-a/orders-db` | Only the `orders-db` instance. |
-| `main/*` | Every namespace (for `namespaces`) or every provider (for `providers`). |
+| `main/*` | Every namespace (for `namespaces`), every provider (for `providers`) or every plugin (for `plugins`). |
 
 ## Examples
 
@@ -211,8 +217,23 @@ Developers can create instances in `dev` only from presets, because they have `c
 ### Access to a plugin
 
 ```text
-p, role:team-a, plugin/my-plugin, use, *
+p, role:team-a, plugins, read, main/my-plugin
+p, role:team-a, plugins, use, main/my-plugin
 ```
+
+Members of `role:team-a` see `my-plugin` in the UI and can use its pages and API. To grant every plugin, use `main/*`. The object always has two segments: `plugins, use, *` is invalid.
+
+### Install extensions from the Plugin Hub
+
+```text
+p, role:hub-admin, plugins, create, main/*
+p, role:hub-admin, plugins, read, main/*
+p, role:hub-admin, plugins, use, main/plugin-hub
+p, role:hub-admin, providers, read, */*
+g, carol, role:hub-admin
+```
+
+Carol can open the Plugin Hub and install, upgrade and uninstall extensions with it. The Plugin Hub shows as installed only the providers and plugins that the user can read. Users who have `read` and `use` on `main/plugin-hub` but not `create` on `main/*` can browse the Plugin Hub, but not install anything.
 
 ## Validate a policy
 
@@ -222,7 +243,7 @@ Check a policy file for syntax errors, unknown roles, resources and actions befo
 openeverest settings rbac validate --policy-file policy.csv
 ```
 
-The validator does not know the `plugin/<name>` resources yet and reports them as unknown; you can ignore that error. Without `--policy-file`, it checks the policy in the cluster. To get the `openeverest` CLI, see [Users](manage_users.md#manage-built-in-users-with-the-openeverest-cli).
+An invalid policy is never applied, so fix every error the validator reports. A warning that a line grants nothing, such as a line naming the removed `installed-extensions` resource, means that OpenEverest ignores that line. Without `--policy-file`, it checks the policy in the cluster. To get the `openeverest` CLI, see [Users](manage_users.md#manage-built-in-users-with-the-openeverest-cli).
 
 ## Diagnose access
 
