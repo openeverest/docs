@@ -7,12 +7,12 @@ Sources of the OpenEverest documentation published at
 | URL | Content |
 | --- | --- |
 | `/docs/` | Redirects to `/docs/current/` |
-| `/docs/current/` | Latest stable release (for example 1.17) |
-| `/docs/<version>/` | A specific release, for example `/docs/1.16/` or `/docs/2.0.0-dev.4/` |
+| `/docs/current/` | Latest stable release (for example 2.0) |
+| `/docs/<version>/` | A specific release, for example `/docs/1.18/` or `/docs/2.0.0-rc.1/` |
 | `/docs/next/` | Unreleased docs from the `main` branch |
 | `/docs/versions` | List of all published versions |
 
-The URL of the latest stable version (for example `/docs/1.17/`) redirects to
+The URL of the latest stable version (for example `/docs/2.0/`) redirects to
 `/docs/current/`.
 
 ## Branches and tags
@@ -85,6 +85,13 @@ run publishes all versions.
 >
 > The `github-pages` environment allows deployments from `main` and from `v*`
 > tags (**Settings → Environments → github-pages**).
+>
+> A tag's run can succeed and still leave the site as it was, when the commit
+> `main` points at was already deployed: Pages keeps serving that commit's
+> earlier build. Check the new version with `curl` (a browser follows the 404
+> page's redirect to the newest version and looks fine), and if it isn't there,
+> a later push to `main` publishes it: its run assembles every tag again.
+> Running the workflow by hand on the same commit doesn't help.
 
 **A release from `main` (2.x):**
 
