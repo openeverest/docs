@@ -11,17 +11,34 @@ The setup uses four Argo CD Applications, synced in order:
 | 2 | `provider-percona-server-mongodb` | Provider Helm chart |
 | 3 | `databases` | Your Git repository with `Instance` manifests |
 
-You can wrap them in an [app of apps](https://argo-cd.readthedocs.io/en/stable/operator-manual/cluster-bootstrapping/) so the sync waves apply.
+Sync waves order the Applications only inside a parent Application, so wrap the four in an [app of apps](https://argo-cd.readthedocs.io/en/stable/operator-manual/cluster-bootstrapping/). The parent also needs the `Application` health check from Step 1 to wait for each wave.
 
 ## Before you begin
 
 - A cluster that meets the [prerequisites](prerequisites.md).
-- Argo CD v2.10 or later, with access to the OCI registry `ghcr.io/openeverest/charts`, registered in Argo CD as a Helm repository with `enableOCI: "true"`. It serves the OpenEverest chart, the CRD chart and the provider charts. Argo CD 3.3 or later also runs the chart's uninstall check, see [Day-2 operations](#day-2-operations).
+- Argo CD 3.3 or later. Older versions don't run the chart's [uninstall check](#uninstall).
+- The OCI registry `ghcr.io/openeverest/charts`, registered in Argo CD as a Helm repository. It serves the OpenEverest chart, the CRD chart and the provider charts:
+
+    ```yaml
+    apiVersion: v1
+    kind: Secret
+    metadata:
+      name: openeverest-charts
+      namespace: argocd
+      labels:
+        argocd.argoproj.io/secret-type: repository
+    stringData:
+      name: openeverest
+      type: helm
+      url: ghcr.io/openeverest/charts
+      enableOCI: "true"
+    ```
+
 - A cluster without OpenEverest 1.x: the chart refuses to install where it runs. To move OpenEverest 1.x to 2, see [Upgrade from OpenEverest v1](../upgrade/from_v1/upgrade_from_v1.md).
 
 ## Step 1: Add a health check for instances
 
-Argo CD doesn't know how to read the health of an OpenEverest `Instance`. Without a health check, an Application reports **Healthy** even when an instance failed validation. Add this check to the `argocd-cm` ConfigMap:
+Argo CD doesn't know how to read the health of an OpenEverest `Instance`. Without a health check, an Application reports **Healthy** even when an instance failed validation. Argo CD also [doesn't assess the health of an `Application`](https://argo-cd.readthedocs.io/en/stable/operator-manual/health/#argocd-app) by default, so an app of apps creates all its Applications at once instead of waiting for each wave. Merge these two checks into your existing `argocd-cm` ConfigMap, and keep its `app.kubernetes.io/part-of: argocd` label: Argo CD doesn't find the ConfigMap without it.
 
 ```yaml
 apiVersion: v1
@@ -29,7 +46,18 @@ kind: ConfigMap
 metadata:
   name: argocd-cm
   namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: argocd
 data:
+  resource.customizations.health.argoproj.io_Application: |
+    hs = { status = "Progressing", message = "" }
+    if obj.status ~= nil and obj.status.health ~= nil then
+      hs.status = obj.status.health.status
+      if obj.status.health.message ~= nil then
+        hs.message = obj.status.health.message
+      end
+    end
+    return hs
   resource.customizations.health.core.openeverest.io_Instance: |
     hs = { status = "Progressing", message = "Waiting for the provider to report on this Instance" }
     if obj.status == nil then
@@ -61,7 +89,7 @@ data:
     return hs
 ```
 
-With it, an instance that is stalled (for example, one rejected by validation) shows as **Degraded** with the reason. An instance that is being created or updated shows as **Progressing**. An instance that is ready shows as **Healthy**.
+With the `Instance` check, an instance that is stalled (for example, one that failed validation) shows as **Degraded** with the reason. An instance that is being created or updated shows as **Progressing**. An instance that is ready shows as **Healthy**. If the provider's admission webhook rejects a manifest, the sync itself fails with the reason.
 
 ## Step 2: Install OpenEverest
 
@@ -146,7 +174,7 @@ Get the initial admin password as described in [Install OpenEverest](install_eve
 
 ## Step 3: Add a provider
 
-Install the provider in a later sync wave. Add a `retry` policy: on the first sync, the provider's resources depend on OpenEverest CRDs that the Kubernetes API may not serve yet. Argo CD doesn't retry a failed sync of the same revision on its own.
+Install the provider in a later sync wave. Add a `retry` policy: the provider's resources depend on OpenEverest CRDs that the Kubernetes API may not serve yet, and by default Argo CD stops after five retries.
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1
@@ -165,6 +193,16 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: openeverest-system
+  ignoreDifferences:
+    - group: ""
+      kind: Secret
+      name: provider-percona-server-mongodb-admission-cert
+      namespace: openeverest-system
+      jsonPointers: [/data]
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+      name: provider-percona-server-mongodb.openeverest.io
+      jqPathExpressions: [".webhooks[]?.clientConfig.caBundle"]
   syncPolicy:
     automated:
       prune: true
@@ -176,10 +214,13 @@ spec:
         factor: 2
         maxDuration: 3m
     syncOptions:
+      - RespectIgnoreDifferences=true
       - ServerSideApply=true
 ```
 
-The `ghcr.io/openeverest/charts` repository must be registered in Argo CD as an OCI Helm repository. Replace `<provider-version>` with the newest provider release that works with your OpenEverest version: see [Extension compatibility](../extend/compatibility.md#find-the-release-that-works) for how to find it.
+Like the core chart, the provider chart generates its webhook certificate and CA every time Argo CD renders it, so ignore both here too. Otherwise a sync can replace the CA before the provider serves the new certificate, and until it does, Kubernetes admits instances without the provider's validation. You don't need the ignore rules if you set `admission.certs` or `admission.certManager.enabled`.
+
+Replace `<provider-version>` with the newest provider release that works with your OpenEverest version: see [Extension compatibility](../extend/compatibility.md#find-the-release-that-works) for how to find it.
 
 ## Step 4: Manage instances in Git
 
@@ -245,9 +286,51 @@ spec:
 
 With `selfHeal`, Git is the source of truth. If someone scales the instance in the UI or with `kubectl`, Argo CD reverts the change. Make changes in Git.
 
+:::warning[Removing a manifest deletes the database]
+
+With `prune: true`, Argo CD deletes an instance, and by default its data, when its manifest disappears from Git. To prevent that, leave `prune` out, or add the `argocd.argoproj.io/sync-options: Prune=false` annotation to the `Instance`.
+
+:::
+
 ## Day-2 operations
 
 - **RBAC and SSO.** The chart renders the `openeverest-rbac` ConfigMap only when you set `server.rbac.enabled` or `server.rbac.policy`, and the `openeverest-settings` ConfigMap only when you set `server.oidc`. Set them, and Argo CD owns those ConfigMaps: it reverts changes made with `kubectl edit`, the `openeverest` CLI or the UI, and `openeverest settings oidc configure` refuses to change them (its `--print-values` flag prints the values to set instead). Leave them unset, and OpenEverest creates the ConfigMaps itself, outside the Application, so you can change them in the cluster. The rendered ConfigMaps carry `argocd.argoproj.io/sync-options: Prune=false`, so removing the values later leaves them in place. See [RBAC](../administer/rbac.md) and [SSO](../security/sso_idp_integration.md).
 - **Passwords.** `openeverest accounts set-password` needs no ignore rules: the accounts are not part of the Application.
 - **Upgrades.** Change `targetRevision` of both OpenEverest Applications to the same version in Git; the sync waves sync the CRDs first. Upgrade providers to versions that support the new OpenEverest version. See [Upgrade with Helm](../upgrade/upgrade_with_helm.md).
-- **Uninstall.** Deleting the `openeverest` Application runs a `PreDelete` hook that refuses while OpenEverest still protects objects in use: monitoring destinations, backup storages and the Secrets they use. Its Job's log, `openeverest-controller-uninstall-check`, lists them: delete them, or their namespaces, first. Argo CD runs `PreDelete` hooks from version 3.3; older versions skip the check and leave those objects with a finalizer that nothing removes.
+
+## Uninstall
+
+:::warning
+
+Deleting the `databases` Application this way deletes your instances and, by default, their data. Back up anything you want to keep first.
+
+:::
+
+Delete the Applications in reverse order, and wait for each one to be gone before you delete the next. The provider and OpenEverest have to be running to clean up the instances: without them, an `Instance` stays stuck on its finalizer.
+
+1. If you use an app of apps, delete the parent without its children, so it doesn't bring them back:
+
+    ```sh
+    argocd app delete <parent-app> --cascade=false
+    ```
+
+2. Delete the instances, the provider and OpenEverest:
+
+    ```sh
+    argocd app delete databases --wait
+    argocd app delete provider-percona-server-mongodb --wait
+    argocd app delete openeverest --wait
+    ```
+
+    `kubectl delete application` removes only the Application and leaves its resources running, unless the Application has the `resources-finalizer.argocd.argoproj.io` finalizer.
+
+    Deleting `openeverest` runs a `PreDelete` hook that refuses while OpenEverest still protects objects in use: monitoring destinations, backup storages and the Secrets they use. The Application then reports a `DeletionError`, and the log of the `openeverest-controller-uninstall-check` Job lists the objects. Delete them, or their namespaces, and the deletion continues.
+
+3. Delete the CRDs, which also deletes every object of their kinds in the cluster, and the namespace with the ConfigMaps and Secrets OpenEverest created itself:
+
+    ```sh
+    argocd app delete openeverest-crds --wait
+    kubectl delete ns openeverest-system
+    ```
+
+    The CRDs of the provider's Operator can stay behind. See [Remove CRDs](../uninstall/uninstall_everest_helm.md#remove-crds).
