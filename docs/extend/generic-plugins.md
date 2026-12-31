@@ -81,7 +81,7 @@ Use `everest-system` instead for an installation upgraded from OpenEverest 1.x.
 
 Before you use a plugin in production, check its [maturity level](maturity.md): Alpha, Beta or Stable.
 
-After installation, the plugin appears in the OpenEverest UI without any additional configuration. When [RBAC](../administer/rbac.md) is enabled, users need the `use` action on `plugin/<name>` to use it.
+After installation, the plugin appears in the OpenEverest UI without any additional configuration. When [RBAC](../administer/rbac.md) is enabled, users need `read` and `use` on the `plugins` resource for the plugin, for example `p, role:team-a, plugins, read, main/my-plugin` and `p, role:team-a, plugins, use, main/my-plugin`. See [Access to a plugin](../administer/rbac.md#access-to-a-plugin).
 
 ## Build your own plugin
 

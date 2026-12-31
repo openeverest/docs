@@ -63,7 +63,7 @@ plugins:
 
 Each entry in the Plugin Hub opens a detail view with the extension's description, source repository, [maturity level](maturity.md), categories, and — for open extensions — installation instructions.
 
-OpenEverest admins, the users allowed to create plugins, can install, upgrade and uninstall extensions from the Plugin Hub itself. For this, the bundled Plugin Hub's pod is bound to `cluster-admin`, since providers ship CRDs and cluster roles. To keep the Plugin Hub browse-only, set the Helm value `plugin-hub.installer.enabled=false` on the OpenEverest chart.
+OpenEverest admins, the users with `create` on every plugin of the cluster (see [RBAC](../administer/rbac.md#install-extensions-from-the-plugin-hub)), can install, upgrade and uninstall extensions from the Plugin Hub itself. For this, the bundled Plugin Hub's pod is bound to `cluster-admin`, since providers ship CRDs and cluster roles. To keep the Plugin Hub browse-only, set the Helm value `plugin-hub.installer.enabled=false` on the OpenEverest chart.
 
 For each extension, the detail view also shows a copy-pasteable `helm install` command, with OCI artifacts, that installs the newest release that works with your OpenEverest. The command follows this shape:
 

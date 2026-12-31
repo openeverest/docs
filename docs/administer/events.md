@@ -98,7 +98,7 @@ Reading events needs the `read-events` action on the object the event is about, 
 | Instances | `instances`, `read-events` on `<cluster>/<namespace>/<instance>` |
 | Backups, restores | `backups` or `restores`, `read-events` on `<cluster>/<namespace>/<backup or restore>`. Unlike other backup permissions, the object is the backup or the restore itself, not its instance. |
 | Backup storages, monitoring destinations, backup imports | `backup-storages`, `monitoring-destinations` or `backup-imports`, `read-events` on `<cluster>/<namespace>/<name>` |
-| Providers, plugins, installed extensions, namespaces | `providers`, `plugins`, `installed-extensions` or `namespaces`, `read-events` on `<cluster>/<name>` |
+| Providers, plugins, namespaces | `providers`, `plugins` or `namespaces`, `read-events` on `<cluster>/<name>` |
 | Logins and logouts | `platform-events`, `read` on `*` |
 
 `role:admin` has all of them. The API returns only the events the user may read. For example, to let an auditor read every event:
