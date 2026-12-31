@@ -286,6 +286,32 @@
         },
         {
           "type": "category",
+          "label": "MariaDB",
+          "collapsed": true,
+          "link": {
+            "type": "doc",
+            "id": "how-tos/mariadb/index"
+          },
+          "items": [
+            {
+              "type": "doc",
+              "id": "how-tos/mariadb/create-galera-cluster",
+              "label": "Create a Galera cluster"
+            },
+            {
+              "type": "doc",
+              "id": "how-tos/mariadb/split-reads-and-writes-with-maxscale",
+              "label": "Split reads and writes with MaxScale"
+            },
+            {
+              "type": "doc",
+              "id": "how-tos/mariadb/recover-to-a-point-in-time",
+              "label": "Recover to a point in time"
+            }
+          ]
+        },
+        {
+          "type": "category",
           "label": "MongoDB",
           "collapsed": true,
           "link": {
