@@ -4,7 +4,7 @@ OpenEverest is an open-source platform for running data workloads on Kubernetes.
 
 :::info[Using OpenEverest 1.x?]
 
-These docs describe OpenEverest 2. See [what's new in 2.0.0](release-notes/OpenEverest-2.0.0-DRAFT.md), and how to [upgrade from OpenEverest 1.x](upgrade/from_v1/upgrade_from_v1.md). The [1.x documentation](https://openeverest.io/docs/1.18/) is still available.
+These docs describe OpenEverest 2. See [what's new in 2.0.0](release-notes/OpenEverest-2.0.0-2026-12-31.md), and how to [upgrade from OpenEverest 1.x](upgrade/from_v1/upgrade_from_v1.md). The [1.x documentation](https://openeverest.io/docs/1.18/) is still available.
 
 :::
 

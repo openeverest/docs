@@ -97,9 +97,9 @@ You don't have to upgrade today. OpenEverest 1 stays supported for another year:
 
 | When | What happens |
 | --- | --- |
-| Until April 2027 | OpenEverest 1 is supported as before. |
-| From April 2027 | Maintenance mode: security patches and critical fixes only. |
-| January 2028 | End of life. No further releases. |
+| Until 31 March 2027 | OpenEverest 1 is supported as before. |
+| From 31 March 2027 | Maintenance mode: security patches and critical fixes only. |
+| 31 December 2027 | End of life. No further releases. |
 
 ## Known limitations
 
