@@ -2,11 +2,12 @@
 
 The OpenEverest core and each provider are separate Helm releases with their own versions. You upgrade them separately: first the core, then the providers. See [Upgrade order](../extend/compatibility.md#upgrade-order) for why.
 
-:::warning[Release candidate]
+:::note[What this page covers]
 
-Upgrades between OpenEverest 2 preview releases — Developer Previews, Alphas, Betas and release candidates — are **not supported**. The APIs change between previews without a migration path, so install each preview on a fresh cluster: OpenEverest 2.0.0-rc.1 can't upgrade an earlier preview in place, and the `openeverest-crds` chart refuses to try. To upgrade an OpenEverest 1.x installation to 2, use the migration tool instead: see [Upgrade from OpenEverest v1](from_v1/upgrade_from_v1.md).
+This page is for upgrades from one OpenEverest 2 release to a newer one, starting from 2.0.0.
 
-The procedure below describes how upgrades work, for patch releases and for future releases.
+- To upgrade OpenEverest 1.x, use the migration tool instead: see [Upgrade from OpenEverest v1](from_v1/upgrade_from_v1.md).
+- Upgrades from OpenEverest 2 pre-releases (Developer Previews, Alphas and release candidates) to 2.0.0 aren't supported. Install 2.0.0 on a fresh cluster.
 
 :::
 

@@ -1,11 +1,10 @@
 # Known limitations
 
-OpenEverest 2.0.0 is in release candidate testing. This page lists what is missing or behaves differently from what you might expect. Many of these limitations will be removed before the General Availability release.
+This page lists what is missing in OpenEverest 2.0.0, or behaves differently from what you might expect.
 
 ## Installation and upgrades
 
-- **Not for production yet.** Release candidates are for testing. Use OpenEverest 1.x for production workloads until 2.0.0 is released.
-- **No upgrades between pre-releases.** The APIs changed between Developer Previews, Alphas and release candidates without a migration path. Install each one on a fresh cluster.
+- **No upgrades from pre-releases.** Upgrading a Developer Preview, Alpha or release candidate of OpenEverest 2 to 2.0.0 isn't supported. Install 2.0.0 on a fresh cluster.
 - **Upgrading from OpenEverest 1.x** works in place, from 1.17.0, with `openeverest-v1-to-v2`. See [Upgrade from OpenEverest v1](../upgrade/from_v1/upgrade_from_v1.md) and its [known issues](../upgrade/from_v1/known_issues.md). OpenEverest 1.x and 2 can't run side by side in the same cluster: core refuses to start next to 1.x.
 - **Install with Helm, Argo CD or Flux.** The `openeverest` CLI ships with each release but doesn't install, upgrade or uninstall OpenEverest. `everestctl` stays the CLI of OpenEverest 1.x.
 - **Provider versions must match the core.** A provider built for another OpenEverest release may not work. Each provider's README lists the OpenEverest versions it supports.
@@ -18,7 +17,7 @@ Backups, point-in-time recovery, monitoring, exposure options, editable settings
 ## UI
 
 - **Suspend, resume and restart** of instances are not available.
-- **Instance logs** and a **components** view are not available in the UI. Use `kubectl logs` and `kubectl get pods`.
+- **Instance logs** and a **components** view are not built into the UI. Install the Inspector plugin from the [Plugin Hub](../extend/hub.md), or use `kubectl logs` and `kubectl get pods`.
 - **Instance presets** can be used but not created or edited in the UI. See [Instance presets](../administer/instance_presets.md).
 - **OpenEverest users and RBAC policies** are managed with the `openeverest` CLI or `kubectl`, not in the UI. See [Users](../administer/manage_users.md) and [RBAC](../administer/rbac.md).
 
@@ -44,7 +43,7 @@ Backups, point-in-time recovery, monitoring, exposure options, editable settings
 
 ## Monitoring
 
-- Monitoring extensions are in early development. Each provider supports a different set of them; see the compatibility the `MonitoringClass` reports for each provider.
+- Monitoring extensions are at an early [maturity level](../extend/maturity.md). Each provider supports a different set of them; see the compatibility the `MonitoringClass` reports for each provider.
 - OpenEverest does not collect Kubernetes infrastructure metrics (nodes, pods, kube-state-metrics).
 
 See [Monitoring](../use/monitoring.md).

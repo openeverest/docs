@@ -112,8 +112,8 @@ For troubleshooting OpenEverest installation issues with the **Helm chart**, the
 
         ```sh
         helm list -n openeverest-system
-        NAME           NAMESPACE             REVISION    UPDATED                                 STATUS      CHART                     APP VERSION
-        openeverest    openeverest-system    1           2026-12-30 16:24:56.577713 +0000 UTC    deployed    openeverest-2.0.0-rc.1    2.0.0-rc.1
+        NAME           NAMESPACE             REVISION    UPDATED                                 STATUS      CHART                APP VERSION
+        openeverest    openeverest-system    1           2026-12-30 16:24:56.577713 +0000 UTC    deployed    openeverest-2.0.0    2.0.0
         ```
 
     - The OpenEverest installation has many components, so it will fail if any **subcomponent installations fail**. Check the relevant namespace where components are installed, along with the logs and events.

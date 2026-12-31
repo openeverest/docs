@@ -2,12 +2,6 @@
 
 The `monitoring.openeverest.io` API group holds the resources that connect instances to monitoring systems. For a task-oriented guide, see [Monitoring](../use/monitoring.md).
 
-:::info[Work in progress]
-
-These resources are new in OpenEverest 2.0. Fields may change before General Availability.
-
-:::
-
 Short names: `mclass`, `mdest`, `mbind`.
 
 ## MonitoringClass

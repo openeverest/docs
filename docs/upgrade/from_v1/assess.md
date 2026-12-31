@@ -155,7 +155,7 @@ openeverest-v1-to-v2 assess --json 2>/dev/null | jq -r '
 | `OperatorVersionsDiffer` | The DB namespaces run different minor versions of the engine's operator. v2 runs one operator per engine for the whole cluster. | In v1, upgrade the operator in the namespaces that are behind. |
 | `OperatorUpgradeInProgress` | OLM is upgrading the operator in a DB namespace. | Wait until OLM is done. |
 | `OperatorNotReady` | The operator's ClusterServiceVersion isn't `Succeeded`. | Fix the operator in v1. |
-| `NoProviderRelease` | No release of the engine's provider meets every rule. The message says why for each release. | Follow the remedy. Most often: upgrade v1's operators to the minor version the newest provider release bundles. Otherwise wait for a release, or see [PostgreSQL provider release](#postgresql-provider-release). |
+| `NoProviderRelease` | No release of the engine's provider meets every rule. The message says why for each release. | Follow the remedy. Most often: upgrade v1's operators to the minor version the newest provider release bundles. Otherwise wait for a release. |
 | `CRVersionOutsideWindow` | A database's CR version is outside the window of the operator the provider release bundles. | If it is older, upgrade its CRD version in v1, in the settings of its namespace. If it is newer, wait for a provider release whose operator manages it. |
 
 ### Databases
@@ -210,27 +210,13 @@ In v1, point the database's backup schedules and point-in-time recovery at Amazo
 v2 supports PMM 3 only. `assess` asks each PMM server its version (`GET /v1/version`, with the monitoring config's API key; it only reads). A server whose URL names a Service of the cluster is reached through a port-forward, which needs permission to create `pods/portforward` in its namespace.
 
 - **A PMM 2 server** blocks each database it monitors (`PMM2Monitoring`). Upgrade the PMM server to PMM 3, or turn monitoring off for the database in v1. With `--ignore-blocker=PMM2Monitoring`, the database is upgraded without monitoring.
-- **No release of monitoring-pmm can take monitoring over** (`NoMonitoringRelease`) until a release built for the target OpenEverest is published ([monitoring-pmm#27](https://github.com/openeverest/monitoring-pmm/issues/27)). Until then, turn monitoring off for the database in v1, or pass `--ignore-blocker=NoMonitoringRelease` to upgrade the monitored databases without monitoring; `plan` notes it on each. Set monitoring up again in v2 afterwards.
+- **No release of monitoring-pmm can take monitoring over** (`NoMonitoringRelease`) when none of its published releases works with the target OpenEverest. Wait for one, turn monitoring off for the database in v1, or pass `--ignore-blocker=NoMonitoringRelease` to upgrade the monitored databases without monitoring; `plan` notes it on each. Set monitoring up again in v2 afterwards.
 
 ### PostgreSQL provider release
 
-provider-percona-postgresql 0.8.0 is the first release with what adoption needs, but its adoption creates a schema named `postgres` in each database, which comes before `public` in the `postgres` user's default `search_path` (`"$user", public`): from then on, tables and other objects that user creates or looks up without a schema name go to `postgres`, not `public` ([provider-percona-postgresql#152](https://github.com/openeverest/provider-percona-postgresql/issues/152)). So the tool doesn't choose it by itself, and PostgreSQL databases block with `NoProviderRelease` until a fixed release is out.
+The tool takes PostgreSQL databases over with provider-percona-postgresql 0.8.1 or later, and picks the newest release that qualifies by itself.
 
-To upgrade with 0.8.0 anyway, pin it, and accept the warning `ProviderPinBelowFloor`:
-
-```sh
-openeverest-v1-to-v2 assess --provider postgresql=0.8.0
-openeverest-v1-to-v2 plan --provider postgresql=0.8.0
-```
-
-After adoption, in each database, drop that schema where it is empty, or set the user's search path to `public`, and check the applications that connect as `postgres`:
-
-```sql
-DROP SCHEMA postgres;                          -- where it is empty
-ALTER ROLE postgres SET search_path = public;  -- or this
-```
-
-The same pin works for any engine when you have checked that adoption works with a release below the floor. It can't pin a release the Plugin Hub index marks as broken for adoption.
+Don't pin 0.8.0: its adoption creates a schema named `postgres` in each database, and unqualified names of the `postgres` user then resolve to it instead of `public` ([provider-percona-postgresql#152](https://github.com/openeverest/provider-percona-postgresql/issues/152)).
 
 ## Ignoring a blocker
 

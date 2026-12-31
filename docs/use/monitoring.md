@@ -4,9 +4,9 @@ OpenEverest installs no monitoring system, agents or metrics stack. Instead, it 
 
 For metrics about OpenEverest itself, such as how many instances there are, which ones need attention and when they were last backed up, see [OpenEverest metrics](../reference/metrics.md).
 
-:::info[Work in progress]
+:::note[Maturity]
 
-Monitoring extensions are new in OpenEverest 2.0. Names, fields and behavior may change before General Availability.
+Monitoring extensions are released separately from OpenEverest. Each one has its own [maturity level](../extend/maturity.md), shown in the Plugin Hub. Check it before you rely on one in production.
 
 :::
 
@@ -216,4 +216,4 @@ With [RBAC](../administer/rbac.md) enabled, users need `read` on `monitoring-des
 
 ## Monitoring endpoints (removed)
 
-The **Settings** > **Monitoring endpoints** page and the `MonitoringConfig` resource of the previous monitoring model were removed in OpenEverest 2.0.0 Alpha 1. Use monitoring destinations instead: **Settings** > **Monitoring destinations** in the UI.
+The **Settings** > **Monitoring endpoints** page and the `MonitoringConfig` resource of OpenEverest 1.x don't exist in OpenEverest 2. Use monitoring destinations instead: **Settings** > **Monitoring destinations** in the UI.

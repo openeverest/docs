@@ -36,6 +36,12 @@ function loadVersionsMeta(): VersionsMeta {
 const versionsMeta = loadVersionsMeta();
 const lastVersion = versionsMeta.lastVersion ?? 'current';
 
+// The newest minor of an older major line (1.x once 2.0 is out) is still
+// supported, so it doesn't get the "unmaintained" banner.
+function isNewestOfMajor(v: VersionMeta): boolean {
+  return versionsMeta.versions.find((o) => o.major === v.major && !o.prerelease)?.name === v.name;
+}
+
 const versionsConfig: NonNullable<DocsOptions['versions']> = {
   current: {
     label: 'Next',
@@ -51,7 +57,11 @@ for (const v of versionsMeta.versions) {
     // Docusaurus' "unreleased" banner is meant for the unreleased "next" docs.
     versionsConfig[v.name] = {label: `${v.label} (preview)`, path: v.name, banner: 'none'};
   } else {
-    versionsConfig[v.name] = {label: v.label, path: v.name, banner: 'unmaintained'};
+    versionsConfig[v.name] = {
+      label: v.label,
+      path: v.name,
+      banner: isNewestOfMajor(v) ? 'none' : 'unmaintained',
+    };
   }
 }
 const lastVersionPath = lastVersion === 'current' ? 'next' : 'current';

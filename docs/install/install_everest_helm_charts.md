@@ -8,9 +8,10 @@ OpenEverest is installed with Helm in two parts:
 1. **The core** — the `openeverest` chart, published to `oci://ghcr.io/openeverest/charts`. It installs the server (UI and API), the controller, the custom resource definitions and the Plugin Hub into the namespace you install it in, `openeverest-system` in this guide.
 2. **One or more providers** — one chart per technology. See [Add providers](install_providers.md).
 
-:::warning[Release candidate]
+:::note[Clusters that already run OpenEverest]
 
-OpenEverest 2.0.0-rc.1 is a release candidate and is not intended for production. Install it on a fresh cluster: it can't upgrade an earlier 2.0 preview in place, and the chart refuses to install in a cluster that runs OpenEverest 1.x. To move an OpenEverest 1.x installation to 2, use `openeverest-v1-to-v2`: see [Upgrade from OpenEverest v1](../upgrade/from_v1/upgrade_from_v1.md). An installation it upgrades stays in the `everest-system` namespace and keeps the name of its v1 Helm release: use those in the commands below.
+- **OpenEverest 1.x**: the chart refuses to install next to it. Use `openeverest-v1-to-v2` instead: see [Upgrade from OpenEverest v1](../upgrade/from_v1/upgrade_from_v1.md). An installation it upgrades stays in the `everest-system` namespace and keeps the name of its v1 Helm release: use those in the commands below.
+- **A pre-release of OpenEverest 2**: upgrading it to 2.0.0 isn't supported. Install 2.0.0 on a fresh cluster.
 
 :::
 
@@ -22,7 +23,7 @@ Check the [prerequisites](prerequisites.md) first.
 
     ```sh
     helm install openeverest oci://ghcr.io/openeverest/charts/openeverest \
-      --version 2.0.0-rc.1 \
+      --version 2.0.0 \
       --namespace openeverest-system \
       --create-namespace
     ```
@@ -33,7 +34,7 @@ Check the [prerequisites](prerequisites.md) first.
 
     ```sh
     helm repo add openeverest https://openeverest.io/openeverest
-    helm search repo openeverest/openeverest --devel --versions
+    helm search repo openeverest/openeverest --versions
     ```
 
     If you already have a repository named `openeverest` for OpenEverest 1.x (`https://openeverest.github.io/helm-charts/`), `helm repo add` refuses the name: pick another one, such as `openeverest-v2`, and use it in the search. Don't run `helm repo add --force-update` on the existing one: your OpenEverest 1.x upgrades would then pull OpenEverest 2.
@@ -97,7 +98,7 @@ Change the service type to `LoadBalancer`:
 
 ```sh
 helm upgrade openeverest oci://ghcr.io/openeverest/charts/openeverest \
-  --version 2.0.0-rc.1 \
+  --version 2.0.0 \
   --namespace openeverest-system \
   --reset-then-reuse-values \
   --set server.service.type=LoadBalancer
@@ -138,7 +139,7 @@ ingress:
 
 ```sh
 helm upgrade openeverest oci://ghcr.io/openeverest/charts/openeverest \
-  --version 2.0.0-rc.1 \
+  --version 2.0.0 \
   --namespace openeverest-system \
   --reset-then-reuse-values \
   -f openeverest-values.yaml
@@ -157,7 +158,7 @@ Change the service type to `NodePort`:
 
 ```sh
 helm upgrade openeverest oci://ghcr.io/openeverest/charts/openeverest \
-  --version 2.0.0-rc.1 \
+  --version 2.0.0 \
   --namespace openeverest-system \
   --reset-then-reuse-values \
   --set server.service.type=NodePort
@@ -190,7 +191,7 @@ You can pass values with `--set` or with a values file (`-f values.yaml`). On `h
 | `server.apiRequestsRateLimit` | `100` | API requests allowed per second. See [API rate limiting](../use/API_rate_limit.md). |
 | `ingress.*` | disabled | Ingress for the UI and API. |
 | `plugins.hub.enabled` | `true` | Install the [Plugin Hub](../extend/hub.md). |
-| `telemetry.enabled` | `true`; `false` in pre-release charts such as 2.0.0-rc.1 | Send anonymous usage data. See [Telemetry](../reference/telemetry.md). |
+| `telemetry.enabled` | `true`; `false` in pre-release charts | Send anonymous usage data. See [Telemetry](../reference/telemetry.md). |
 | `telemetry.url` | empty | Override the destination to which the server sends telemetry. |
 | `telemetry.interval` | `24h` | Reporting interval. The minimum is `1h`. |
 | `telemetry.dryRun` | `false` | Write the report to the server log instead of sending it. |
@@ -200,7 +201,7 @@ You can pass values with `--set` or with a values file (`-f values.yaml`). On `h
 To see every available value:
 
 ```sh
-helm show values oci://ghcr.io/openeverest/charts/openeverest --version 2.0.0-rc.1
+helm show values oci://ghcr.io/openeverest/charts/openeverest --version 2.0.0
 ```
 
 ## Verify the chart
@@ -208,7 +209,7 @@ helm show values oci://ghcr.io/openeverest/charts/openeverest --version 2.0.0-rc
 Every release signs the chart it pushes to `oci://ghcr.io/openeverest/charts` with [cosign](https://docs.sigstore.dev/cosign/system_config/installation/), keyless, from the OpenEverest release workflow. To check that a chart was built and pushed by that workflow:
 
 ```sh
-cosign verify ghcr.io/openeverest/charts/openeverest:2.0.0-rc.1 \
+cosign verify ghcr.io/openeverest/charts/openeverest:2.0.0 \
   --certificate-identity-regexp '^https://github\.com/openeverest/openeverest/\.github/workflows/release\.yml@' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```

@@ -5,9 +5,9 @@ import TabItem from '@theme/TabItem';
 
 This guide creates a local Kubernetes cluster, installs OpenEverest and a provider, and creates your first instance. It takes about fifteen minutes.
 
-:::warning[Release candidate]
+:::note
 
-OpenEverest 2.0.0-rc.1 is a release candidate and is not intended for production. Install it on a fresh cluster: it can't upgrade an earlier 2.0 preview in place, and the chart refuses to install in a cluster that runs OpenEverest 1.x. To move an OpenEverest 1.x installation to 2, see [Upgrade from OpenEverest v1](upgrade/from_v1/upgrade_from_v1.md).
+Use a cluster without OpenEverest 1.x: the chart refuses to install next to it. To move an OpenEverest 1.x installation to 2, see [Upgrade from OpenEverest v1](upgrade/from_v1/upgrade_from_v1.md).
 
 :::
 
@@ -65,12 +65,12 @@ Install the core from the OpenEverest chart registry into the `openeverest-syste
 
 ```sh
 helm install openeverest oci://ghcr.io/openeverest/charts/openeverest \
-  --version 2.0.0-rc.1 \
+  --version 2.0.0 \
   --namespace openeverest-system \
   --create-namespace
 ```
 
-`--version` installs OpenEverest 2.0.0-rc.1. Always pass it, so that you get the release this guide describes.
+Always pass `--version`, so that you get the release this guide describes.
 
 Wait until the pods are running:
 
@@ -95,7 +95,6 @@ The core does not run any technology by itself. Install at least one [provider](
 ```sh
 helm install provider-percona-postgresql \
   oci://ghcr.io/openeverest/charts/provider-percona-postgresql \
-  --version 0.10.0 \
   --namespace openeverest-system
 ```
 
@@ -114,7 +113,7 @@ The Helm release and the chart are named `provider-percona-postgresql`; the `Pro
 
 :::note[Provider versions]
 
-Providers are released separately from OpenEverest, and each provider release is built for a specific OpenEverest version. Version 0.10.0 of the PostgreSQL provider is built for OpenEverest 2.0.0-rc.1. Without `--version`, Helm installs the newest provider release. If it needs a newer OpenEverest than the one installed, the install fails and names the OpenEverest it needs — see [Match the provider and core versions](install/install_providers.md#install-a-provider) and [Extension compatibility](extend/compatibility.md).
+Providers are released separately from OpenEverest, and each provider release is built for a specific OpenEverest version. Without `--version`, Helm installs the newest provider release. If it needs a newer OpenEverest than the one installed, the install fails and names the OpenEverest it needs — see [Match the provider and core versions](install/install_providers.md#install-a-provider) and [Extension compatibility](extend/compatibility.md).
 
 :::
 

@@ -18,7 +18,7 @@ New to OpenEverest? Start with the [Quickstart](../quick-install.md).
 
 - `assess` reports what blocks the upgrade and how to fix it in v1.
 - `plan` changes nothing. It lists, for each database, which pods restart and why, and writes the v2 objects it will create for you to review.
-- `switch` replaces the control plane, carrying over accounts, the JWT key, settings, RBAC policy, backup storages, schedules and point-in-time recovery. `rollback` returns to v1 until you finalize.
+- `switch` replaces the control plane, carrying over accounts, the JWT key, settings, RBAC policy, backup storages, schedules and point-in-time recovery. `rollback` returns to v1 until the first database is adopted.
 - `adopt` hands each database over, one at a time, and converts v1's backups so v2 can restore them. `finalize` then removes what is left of v1.
 
 Each database restarts once when v2 adopts it. v2 can't recover a database to a point in time before its adoption, nor until its first backup under v2. Migrated installations keep running in `everest-system`.
