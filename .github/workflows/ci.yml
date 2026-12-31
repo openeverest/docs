@@ -29,9 +29,11 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      # Builds the PR's docs as "next" together with all published versions,
-      # so broken links or MDX errors fail the PR.
-      - name: Assemble versions from tags
-        run: npm run versions
+      # Builds the PR's docs as "next", so broken links or MDX errors fail
+      # the PR. Unlike main, release-1.x doesn't assemble the published
+      # versions from the tags: they include the 2.x docs, which link pages
+      # only main's site config serves (the API reference), so they would
+      # fail every PR here for links it can't change. The deployed site is
+      # built from main, whose CI builds every version.
       - name: Build the site
         run: npm run build
