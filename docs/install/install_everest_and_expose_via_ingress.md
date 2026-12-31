@@ -1,5 +1,6 @@
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import {everestctlVersion} from './_everestctl.js';
 
 # Install OpenEverest and expose via Ingress controller
 
@@ -37,6 +38,7 @@ Here are the steps to install OpenEverest and deploy additional database namespa
 
     ```sh
     helm install everest openeverest/openeverest \
+      --version "~1.18.0" \
       -n everest-system \
       --set ingress.enabled=true \
       --set ingress.ingressClassName="" \
@@ -101,6 +103,7 @@ Here are the steps to install OpenEverest and deploy additional database namespa
 
     ```sh
     helm install everest openeverest/openeverest \
+      --version "~1.18.0" \
       -n everest-system \
       -f everest-values.yaml
     ```
@@ -114,6 +117,7 @@ Here are the steps to install OpenEverest and deploy additional database namespa
 
     ```sh
     helm install everest openeverest/openeverest \
+    --version "~1.18.0" \
     --namespace everest-system \
     --create-namespace
     --set server.tls.enabled=true
@@ -156,6 +160,7 @@ Here are the steps to install OpenEverest and deploy additional database namespa
     ```sh
     helm install everest \
     openeverest/everest-db-namespace \
+    --version "~1.18.0" \
     --create-namespace \
     --namespace <DB namespace>
     ```
@@ -181,7 +186,7 @@ Starting from version 1.4.0, `everestctl` now uses the [Helm chart](https://gith
 
 To install and provision OpenEverest to Kubernetes:
 
-1. Download the latest release of [everestctl](https://github.com/openeverest/openeverest/releases/latest) to provision OpenEverest. For detailed installation instructions, see [everestctl installation documentation](install_everestctl.md).
+1. Download <a href={`https://github.com/openeverest/openeverest/releases/tag/v${everestctlVersion}`}>everestctl {everestctlVersion}</a> to provision OpenEverest. For detailed installation instructions, see [everestctl installation documentation](install_everestctl.md).
 
 2. Install OpenEverest:
 

@@ -1,5 +1,7 @@
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import CodeBlock from '@theme/CodeBlock';
+import {everestctlVersion} from './_everestctl.js';
 
 # Install everestctl
 
@@ -9,7 +11,7 @@ Installing `everestctl` is only necessary if you want to use it to install OpenE
 
 :::
 
-You can download the latest version of `everestctl` visiting the latest release page in [this repository](https://github.com/openeverest/openeverest/releases/latest).
+The download commands on this page fetch `everestctl` {everestctlVersion}. Its binaries are also on its <a href={`https://github.com/openeverest/openeverest/releases/tag/v${everestctlVersion}`}>release page</a>.
 
 <Tabs>
 <TabItem value="homebrew-macos-and-linux" label="Homebrew (macOS and Linux)">
@@ -39,11 +41,9 @@ The simplest way to install `everestctl` on macOS or Linux is via Homebrew. This
 
 To install `everestctl` on Linux or WSL, run the following commands:
 
-1. Download the latest version of `everestctl`.
+1. Download `everestctl` {everestctlVersion}.
 
-    ```sh
-    curl -sSL -o everestctl-linux-amd64 https://github.com/openeverest/openeverest/releases/latest/download/everestctl-linux-amd64
-    ```
+    <CodeBlock language="sh">{`curl -sSL -o everestctl-linux-amd64 https://github.com/openeverest/openeverest/releases/download/v${everestctlVersion}/everestctl-linux-amd64`}</CodeBlock>
 
 2. Install `everestctl` binary to /usr/local/bin/.
 
@@ -62,11 +62,9 @@ To install `everestctl` on Linux or WSL, run the following commands:
 
 To install `everestctl` on macOS with Apple Silicon, run the following commands:
 
-1. Download the latest version of `everestctl` for Apple Silicon.
+1. Download `everestctl` {everestctlVersion} for Apple Silicon.
 
-    ```sh
-    curl -sSL -o everestctl-darwin-arm64 https://github.com/openeverest/openeverest/releases/latest/download/everestctl-darwin-arm64
-    ```
+    <CodeBlock language="sh">{`curl -sSL -o everestctl-darwin-arm64 https://github.com/openeverest/openeverest/releases/download/v${everestctlVersion}/everestctl-darwin-arm64`}</CodeBlock>
 
 2. Install `everestctl` binary to /usr/local/bin/.
 
@@ -84,11 +82,9 @@ To install `everestctl` on macOS with Apple Silicon, run the following commands:
 
 To install `everestctl` on macOS with an Intel CPU, run the following commands:
 
-1. Download the latest version of `everestctl` for Intel CPUs.
+1. Download `everestctl` {everestctlVersion} for Intel CPUs.
 
-    ```sh
-    curl -sSL -o everestctl-darwin-amd64 https://github.com/openeverest/openeverest/releases/latest/download/everestctl-darwin-amd64
-    ```
+    <CodeBlock language="sh">{`curl -sSL -o everestctl-darwin-amd64 https://github.com/openeverest/openeverest/releases/download/v${everestctlVersion}/everestctl-darwin-amd64`}</CodeBlock>
 
 2. Install `everestctl` binary to /usr/local/bin/.
 

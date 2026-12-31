@@ -74,6 +74,7 @@ To install OpenEverest using Helm follow these steps:
 
     ```sh
     helm install everest openeverest/openeverest \
+    --version "~1.18.0" \
     --namespace everest-system \
     --create-namespace
     ```
@@ -95,6 +96,7 @@ To install OpenEverest using Helm follow these steps:
 
         ```sh
         helm install everest openeverest/openeverest \
+          --version "~1.18.0" \
           -n everest-system \
           --set ingress.enabled=true \
           --set ingress.ingressClassName="" \
@@ -140,6 +142,7 @@ To install OpenEverest using Helm follow these steps:
 
     ```sh
     helm install everest openeverest/openeverest \
+    --version "~1.18.0" \
     -n everest-system \
     -f everest-values.yaml
     ```
@@ -155,6 +158,7 @@ To install OpenEverest using Helm follow these steps:
 
     ```sh
     helm install everest openeverest/openeverest \
+    --version "~1.18.0" \
     --namespace everest-system \
     --create-namespace
     --set server.tls.enabled=true
@@ -201,6 +205,7 @@ Once you have successfully installed OpenEverest, proceed with the following ste
 
         ```sh
         helm install everest openeverest/openeverest \
+        --version "~1.18.0" \
         --set service.type=LoadBalancer
         ```
 

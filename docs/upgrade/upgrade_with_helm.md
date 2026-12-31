@@ -55,6 +55,7 @@ To migrate, run the following commands:
 
     ```sh
     helm upgrade everest-core openeverest/openeverest \
+      --version "~1.18.0" \
       --namespace everest-system \
       --reuse-values
     ```
@@ -63,6 +64,7 @@ To migrate, run the following commands:
 
     ```sh
     helm upgrade <RELEASE_NAME> openeverest/everest-db-namespace \
+      --version "~1.18.0" \
       --namespace <DB_NAMESPACE> \
       --reuse-values
     ```
@@ -85,6 +87,7 @@ To update the CRDs, run the following command:
 helm repo update
 helm upgrade --install everest-crds \
     openeverest/everest-crds \
+    --version "~1.18.0" \
     --namespace everest-system \
     --take-ownership
 ```

@@ -51,6 +51,7 @@ Here are the steps to set up the OpenEverest server using cert-manager:
 
     ```sh
     helm install everest-core openeverest/openeverest --create-namespace \
+    --version "~1.18.0" \
     -n everest-system \
     -f values.yaml
     ```
@@ -64,6 +65,7 @@ Use self-signed certificates (automatically generated during installation):
 
 ```sh
 helm install everest-core openeverest/openeverest --create-namespace \
+--version "~1.18.0" \
 -n everest-system \
 --set server.tls.enabled=true
 ```
@@ -92,6 +94,7 @@ Here are the steps to set up the OpenEverest server using custom certificates:
 
     ```sh
     helm install everest-core openeverest/openeverest --create-namespace \
+    --version "~1.18.0" \
     -n everest-system \
     -f values.yaml
     ```

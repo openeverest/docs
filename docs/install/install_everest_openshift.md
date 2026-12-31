@@ -13,6 +13,7 @@ Here are the steps to install OpenEverest with OpenShift compatibility enabled:
 
     ```sh
     helm install everest openeverest/openeverest \
+        --version "~1.18.0" \
         --namespace everest-system \
         --create-namespace \
         --set compatibility.openshift=true \
@@ -56,6 +57,7 @@ Here are the steps to install OpenEverest with OpenShift compatibility enabled:
     ```sh
     helm install everest \
         openeverest/everest-db-namespace \
+        --version "~1.18.0" \
         --create-namespace \
         --namespace everest \
         --set compatibility.openshift=true
@@ -84,6 +86,7 @@ Here are the steps to install OpenEverest with OpenShift compatibility enabled:
 
         ```
         helm install everest openeverest/openeverest \
+        --version "~1.18.0" \
         --set service.type=LoadBalancer
         ```
 
